@@ -515,7 +515,7 @@ def generate_subtitles(
 
     header = """
 [Script Info]
-Title: DarkPsychologyyy V3.1
+Title: DarkPsychologyyy V5.3
 ScriptType: v4.00+
 PlayResX: 1080
 PlayResY: 1920
@@ -627,7 +627,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         encoding="utf-8"
     )
 
-    print("V3.1 subtitles generated")
+    print("V5.3 subtitles generated")
 
     return subtitle_path
 
@@ -988,7 +988,7 @@ def test_character(
 def animation_test():
 
     print(
-        "Running API-free V3.1 animation test"
+        "Running API-free V5.3 animation test"
     )
 
     background = create_test_background()
@@ -1114,7 +1114,7 @@ def animation_test():
     )
 
     print(
-        f"V3.1 test completed: {test_video}"
+        f"V5.3 test completed: {test_video}"
     )
 
 
@@ -1172,10 +1172,19 @@ def validate_audio_segments(
 def main():
 
     print("=" * 60)
-    print("DarkPsychologyyy Production Engine V3.1")
+    print("DarkPsychologyyy Production Engine V5.3")
     print("=" * 60)
 
     BACKGROUND_CACHE.clear()
+
+    # Prepare local CMU motion files before any paid API calls.
+    from motion_library import get_motion
+    run("python", BASE / "download_motions.py")
+    for name in ("walk_normal", "walk_variant_01", "walk_variant_02"):
+        motion = get_motion(name)
+        if motion.get("fps") != FPS or not motion.get("frames"):
+            raise RuntimeError(f"Invalid motion cache: {name}")
+    print("V5.3 local motion cache ready")
 
     if TEST_MODE:
 
@@ -1207,7 +1216,7 @@ def main():
     # STEP 1: Generate story and cast.
 
     print(
-        "STEP 1: V3.1 script generation"
+        "STEP 1: V5.3 script generation"
     )
 
     script = generate_script()
@@ -1317,7 +1326,7 @@ def main():
     # STEP 4: Animate characters and props.
 
     print(
-        "STEP 4: V3.1 character animation"
+        "STEP 4: V5.3 character animation"
     )
 
     scene_paths = []
@@ -1426,7 +1435,7 @@ def main():
     final_duration = duration(final_video)
 
     production_report = {
-        "version": "3.1",
+        "version": "5.3",
         "title": script["title"],
         "topic": script["topic"],
         "scenes": len(scene_paths),
@@ -1455,7 +1464,7 @@ def main():
     )
 
     print("=" * 60)
-    print("V3.1 VIDEO PRODUCTION COMPLETED")
+    print("V5.3 VIDEO PRODUCTION COMPLETED")
     print(f"Title: {script['title']}")
     print(f"Topic: {script['topic']}")
     print(f"Scenes: {len(scene_paths)}")
