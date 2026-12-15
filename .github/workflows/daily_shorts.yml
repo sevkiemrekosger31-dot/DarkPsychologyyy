@@ -1,0 +1,261 @@
+
+name: DarkPsychologyyy - 2 Daily Shorts
+
+on:
+  workflow_dispatch:
+    inputs:
+      upload:
+        description: "Upload video to YouTube?"
+        required: true
+        type: boolean
+        default: false
+
+      publish:
+        description: "Publish publicly?"
+        required: true
+        type: boolean
+        default: false
+
+  schedule:
+    - cron: '0 0,12,13,23 * * *'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: darkpsychologyyy-production
+  cancel-in-progress: false
+
+jobs:
+
+  generate-short:
+
+    runs-on: ubuntu-latest
+
+    timeout-minutes: 90
+
+    env:
+      TZ: America/New_York
+
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+
+      FISH_API_KEY: ${{ secrets.FISH_API_KEY }}
+      FISH_VOICE_ID: ${{ vars.FISH_VOICE_ID }}
+
+      FISH_MODEL: s3-pro-free
+
+      CLAUDE_MODEL: claude-sonnet-4-6
+
+      IMAGE_MODEL: gpt-image-1-mini
+      IMAGE_QUALITY: medium
+
+      YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+      YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+      YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+      YOUTUBE_CHANNEL_ID: ${{ secrets.YOUTUBE_CHANNEL_ID }}
+
+      AUTO_PUBLISH: ${{ vars.AUTO_PUBLISH }}
+
+    steps:
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check publishing schedule
+        id: gate
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          SCHEDULE: ${{ github.event.schedule }}
+          MANUAL_UPLOAD: ${{ inputs.upload }}
+          MANUAL_PUBLISH: ${{ inputs.publish }}
+
+        run: |
+          python3 - <<'PY'
+          import os
+          from datetime import datetime, timezone
+          from zoneinfo import ZoneInfo
+
+          event = os.getenv("EVENT_NAME", "")
+          auto = os.getenv("AUTO_PUBLISH", "").lower() == "true"
+
+          now = datetime.now(timezone.utc)
+          local = now.astimezone(ZoneInfo("America/New_York"))
+
+          generate = False
+          upload = False
+          privacy = "private"
+
+          if event == "workflow_dispatch":
+
+              generate = True
+
+              upload = (
+                  os.getenv("MANUAL_UPLOAD", "").lower()
+                  == "true"
+              )
+
+              publish = (
+                  os.getenv("MANUAL_PUBLISH", "").lower()
+                  == "true"
+              )
+
+              if upload and publish:
+                  privacy = "public"
+
+          elif event == "schedule":
+
+              if auto and local.hour in (8, 19):
+
+                  generate = True
+                  upload = True
+                  privacy = "public"
+
+          print("New York time:", local)
+          print("Generate:", generate)
+          print("Upload:", upload)
+          print("Privacy:", privacy)
+
+          with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+
+              f.write(f"generate={str(generate).lower()}\n")
+              f.write(f"upload={str(upload).lower()}\n")
+              f.write(f"privacy={privacy}\n")
+
+          PY
+
+      - name: Set up Python
+        if: steps.gate.outputs.generate == 'true'
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+
+      - name: Install FFmpeg and fonts
+        if: steps.gate.outputs.generate == 'true'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fonts-dejavu-core
+
+          ffmpeg -version
+          ffprobe -version
+
+      - name: Install Python dependencies
+        if: steps.gate.outputs.generate == 'true'
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Validate production settings
+        if: steps.gate.outputs.generate == 'true'
+        run: |
+          python - <<'PY'
+          import os
+
+          required = [
+              "ANTHROPIC_API_KEY",
+              "OPENAI_API_KEY",
+              "FISH_API_KEY",
+              "FISH_VOICE_ID"
+          ]
+
+          missing = [
+              key for key in required
+              if not os.getenv(key)
+          ]
+
+          if missing:
+              raise SystemExit(
+                  "Missing settings: " + ", ".join(missing)
+              )
+
+          print("Production settings validated.")
+          PY
+
+      - name: Check Python syntax
+        if: steps.gate.outputs.generate == 'true'
+        run: |
+          python -m py_compile generate_script.py
+          python -m py_compile voice_engine.py
+          python -m py_compile animation_engine.py
+          python -m py_compile generate_short.py
+          python -m py_compile upload_youtube.py
+
+      - name: Generate DarkPsychologyyy Short
+        if: steps.gate.outputs.generate == 'true'
+        run: |
+          python -u generate_short.py
+
+      - name: Validate generated video
+        if: steps.gate.outputs.generate == 'true'
+        run: |
+          test -s output/short.mp4
+          test -s output/metadata.json
+
+          ffprobe \
+            -v error \
+            -show_entries format=duration \
+            -show_entries stream=codec_type,width,height \
+            -of json \
+            output/short.mp4
+
+      - name: Save video artifact
+        if: steps.gate.outputs.generate == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: DarkPsychologyyy-${{ github.run_id }}
+          path: |
+            output/short.mp4
+            output/script.json
+            output/metadata.json
+            output/voice_metadata.json
+            output/captions.ass
+          retention-days: 7
+          if-no-files-found: error
+
+      - name: Upload to YouTube
+        if: steps.gate.outputs.upload == 'true'
+        env:
+          YOUTUBE_PRIVACY_STATUS: ${{ steps.gate.outputs.privacy }}
+        run: |
+          python -u upload_youtube.py \
+            output/short.mp4 \
+            output/metadata.json
+
+      - name: Save upload result
+        if: steps.gate.outputs.upload == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: YouTube-Upload-${{ github.run_id }}
+          path: output/upload_result.json
+          retention-days: 7
+
+      - name: Save topic history
+        if: steps.gate.outputs.upload == 'true'
+        run: |
+          if [ -f topic_history.json ]; then
+
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+            git add topic_history.json
+
+            if ! git diff --cached --quiet; then
+
+              git commit -m "Update published topic history"
+              git push
+
+            fi
+
+          fi
+
+      - name: Save debugging files
+        if: failure() && steps.gate.outputs.generate == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: Debug-${{ github.run_id }}
+          path: |
+            output/*.json
+            output/*.ass
+          retention-days: 3
+          if-no-files-found: ignore
