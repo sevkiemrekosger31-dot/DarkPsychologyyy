@@ -710,9 +710,11 @@ def prepare_narration(
 
     if narration_duration > 58:
 
-        speed_factor = min(
-            1.12,
-            narration_duration / 56.0
+        # Preserve emotional delivery for ordinary clips; use a modest
+        # additional adjustment only when needed for the workflow limit.
+        speed_factor = max(
+            min(1.12, narration_duration / 56.0),
+            min(1.35, narration_duration / 85.0)
         )
 
     if speed_factor <= 1.001:
@@ -1265,7 +1267,7 @@ def main():
 
     if (
         not math.isfinite(narration_duration)
-        or not 30 <= narration_duration <= 85
+        or narration_duration <= 0
     ):
 
         raise RuntimeError(
@@ -1280,6 +1282,13 @@ def main():
     )
 
     total_duration = duration(narration)
+
+    if not 25 <= total_duration <= 89:
+        raise RuntimeError(
+            f"Adjusted narration is {total_duration:.2f}s; "
+            "outside the workflow video duration range. "
+            "A shorter or longer script is required; audio was not cut."
+        )
 
     segments = validate_audio_segments(
         script,
