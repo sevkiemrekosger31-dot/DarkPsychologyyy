@@ -1,0 +1,101 @@
+
+name: DarkPsychologyyy - Blender V4 Test
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: blender-v4-test
+  cancel-in-progress: false
+
+jobs:
+  blender-test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Blender and FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            blender \
+            ffmpeg \
+            xvfb \
+            libgl1-mesa-dri
+
+      - name: Check Blender version
+        run: |
+          blender --version
+          ffmpeg -version
+
+      - name: Validate Python files
+        run: |
+          python3 -m py_compile \
+            blender_engine.py \
+            blender_motions.py \
+            blender_test.py
+
+      - name: Prepare output directory
+        run: |
+          mkdir -p output/blender_frames
+
+      - name: Render Blender V4 animation
+        env:
+          LIBGL_ALWAYS_SOFTWARE: "1"
+        run: |
+          xvfb-run -a blender \
+            --background \
+            --factory-startup \
+            --python-exit-code 1 \
+            --python blender_test.py
+
+      - name: Verify rendered frames
+        run: |
+          FRAME_COUNT=$(find output/blender_frames \
+            -name 'frame_*.png' | wc -l)
+
+          echo "Rendered frames: $FRAME_COUNT"
+
+          if [ "$FRAME_COUNT" -ne 480 ]; then
+            echo "ERROR: Expected 480 frames."
+            exit 1
+          fi
+
+      - name: Create test video
+        run: |
+          ffmpeg -y \
+            -framerate 30 \
+            -start_number 1 \
+            -i output/blender_frames/frame_%04d.png \
+            -c:v libx264 \
+            -preset fast \
+            -crf 18 \
+            -pix_fmt yuv420p \
+            -movflags +faststart \
+            output/blender_v4_test.mp4
+
+      - name: Verify final video
+        run: |
+          test -s output/blender_v4_test.mp4
+
+          ffprobe \
+            -v error \
+            -show_entries format=duration,size \
+            -of default=noprint_wrappers=1 \
+            output/blender_v4_test.mp4
+
+      - name: Upload Blender test video
+        uses: actions/upload-artifact@v4
+        with:
+          name: DarkPsychologyyy-Blender-V4-Test
+          path: |
+            output/blender_v4_test.mp4
+            output/blender_test.blend
+          retention-days: 7
+          if-no-files-found: error
