@@ -1,12 +1,13 @@
 
 import os
 import json
+import math
 import base64
 import subprocess
 from pathlib import Path
 
 from openai import OpenAI
-from PIL import Image, ImageOps
+from PIL import Image, ImageOps, ImageDraw
 
 from generate_script import generate_script
 from voice_engine import generate_voice
@@ -19,13 +20,8 @@ BACKGROUNDS = OUTPUT / "backgrounds"
 ANIMATIONS = OUTPUT / "animations"
 MUSIC_DIR = BASE / "music"
 
-for folder in [
-    OUTPUT,
-    BACKGROUNDS,
-    ANIMATIONS
-]:
+for folder in (OUTPUT, BACKGROUNDS, ANIMATIONS):
     folder.mkdir(parents=True, exist_ok=True)
-
 
 W = 1080
 H = 1920
@@ -41,18 +37,35 @@ IMAGE_QUALITY = os.getenv(
     "medium"
 )
 
-client = OpenAI(
-    api_key=os.environ["OPENAI_API_KEY"],
-    timeout=180.0,
-    max_retries=2
-)
+TEST_MODE = os.getenv(
+    "ANIMATION_TEST",
+    "false"
+).lower() == "true"
+
+client = None
+
+
+def get_client():
+
+    global client
+
+    if client is None:
+
+        client = OpenAI(
+            api_key=os.environ["OPENAI_API_KEY"],
+            timeout=180.0,
+            max_retries=2
+        )
+
+    return client
 
 
 def run(*args):
 
     subprocess.run(
         list(map(str, args)),
-        check=True
+        check=True,
+        cwd=BASE
     )
 
 
@@ -77,14 +90,52 @@ def duration(path):
         str(path)
     ])
 
-    return float(result.decode().strip())
+    return float(
+        result.decode().strip()
+    )
 
 
 def background_prompt(scene, script):
 
+    ground = float(
+        scene.get("ground_y", 0.76)
+    )
+
+    characters = scene.get(
+        "characters",
+        []
+    )
+
+    layout = []
+
+    for index, character in enumerate(
+        characters,
+        start=1
+    ):
+
+        x = round(
+            float(character.get("x", 0.5)) * 100
+        )
+
+        y = round(
+            float(
+                character.get("ground_y", ground)
+            ) * 100
+        )
+
+        layout.append(
+            f"Character {index}: "
+            f"horizontal position {x}%, "
+            f"foot contact at {y}% "
+            "of image height."
+        )
+
+    layout_text = "\n".join(layout)
+
     return f"""
-Create a beautiful cinematic 2D illustrated
-background for an emotional stickman animation.
+Create an exceptional cinematic hand-drawn
+2D illustrated background for an emotional
+stick figure animated short film.
 
 CHANNEL:
 DarkPsychologyyy
@@ -92,53 +143,99 @@ DarkPsychologyyy
 STORY:
 {script["topic"]}
 
-CURRENT SCENE:
+CURRENT ENVIRONMENT:
 {scene["background"]}
 
-EMOTION:
+EMOTIONAL ATMOSPHERE:
 {scene["emotion"]}
 
-CHARACTER ACTION FOR COMPOSITION:
-{scene["character_action"]}
-
-SCENE CONTEXT:
+ADDITIONAL CONTEXT:
 {scene["visual_prompt"]}
 
-IMPORTANT:
+CHARACTER PLACEMENT GUIDE:
+{layout_text}
 
-Generate the environment ONLY.
+These positions are composition guides only.
 
-Do not draw any people.
-Do not draw any stick figures.
-Do not draw human silhouettes.
-Do not draw faces or human reflections.
+DO NOT draw the characters.
 
-The animated stickman characters will be
-added separately by our animation engine.
+ABSOLUTE REQUIREMENTS:
+
+Environment only.
+
+No people.
+No stick figures.
+No human silhouettes.
+No faces.
+No human reflections.
+No human shadows.
+No text.
+No letters.
+No logos.
+No watermarks.
+
+GROUND AND PERSPECTIVE:
+
+Create a continuous visible floor or ground
+plane across the lower half of the image.
+
+The animated characters will stand with
+their feet approximately {ground * 100:.0f}%
+down from the top of the image.
+
+This location MUST be on a walkable floor.
+
+Keep the foreground between 18% and 82%
+of image width clear of furniture and obstacles.
+
+The floor must extend below the foot contact
+line toward the bottom of the image.
+
+Do not place the foot contact line on a wall,
+table, sofa, bed, staircase or floating platform.
+
+Use simple frontal or gentle perspective.
+
+Do not use overhead camera angles.
+Do not use extreme low camera angles.
+Do not use tilted horizons.
+
+Furniture may appear in the background
+or at the edges of the composition.
 
 ART DIRECTION:
 
-Hand-drawn cinematic 2D illustration.
+Premium hand-drawn cinematic 2D illustration.
+
 Beautiful atmospheric lighting.
+
 Soft illustrated textures.
-Warm cream and brown tones for comforting scenes.
-Muted blue and gray tones for sad scenes.
-Subtle shadows and emotional atmosphere.
-Clear foreground and background separation.
-Visually engaging storytelling composition.
 
-Leave sufficient open space around the
-central lower-middle area for animated
-stickman characters.
+Subtle environmental details.
 
-Keep the perspective suitable for simple
-2D character animation.
+Strong emotional atmosphere.
 
-Portrait composition.
-No text.
-No subtitles.
-No logos.
-No watermarks.
+Warm amber and cream lighting for love,
+comfort, safety and hope.
+
+Muted blue and gray lighting for sadness,
+isolation and emotional exhaustion.
+
+Maintain readable contrast.
+
+Keep the character area visually clean.
+
+Do not make the foreground completely black.
+
+Use visual storytelling through the environment.
+
+The scene should feel like a frame from
+a thoughtful animated short film.
+
+Portrait vertical composition.
+
+Keep important objects away from the edges.
+
 No photorealism.
 No 3D rendering.
 """
@@ -157,10 +254,10 @@ def generate_background(scene, script):
     )
 
     print(
-        f"Generating background {scene_id}"
+        f"Generating V2 background {scene_id}"
     )
 
-    response = client.images.generate(
+    response = get_client().images.generate(
         model=IMAGE_MODEL,
         prompt=background_prompt(
             scene,
@@ -171,7 +268,11 @@ def generate_background(scene, script):
         n=1
     )
 
-    image_data = response.data[0].b64_json if response.data else None
+    image_data = (
+        response.data[0].b64_json
+        if response.data
+        else None
+    )
 
     if not image_data:
 
@@ -183,17 +284,16 @@ def generate_background(scene, script):
         base64.b64decode(image_data)
     )
 
-    image = Image.open(
-        raw_path
-    ).convert("RGB")
+    with Image.open(raw_path) as source:
 
-    image = ImageOps.fit(
-        image,
-        (W, H),
-        method=Image.Resampling.LANCZOS
-    )
+        image = ImageOps.fit(
+            source.convert("RGB"),
+            (W, H),
+            method=Image.Resampling.LANCZOS,
+            centering=(0.5, 0.5)
+        )
 
-    image.save(final_path)
+        image.save(final_path)
 
     return final_path
 
@@ -229,7 +329,7 @@ def ass_time(seconds):
 def escape_ass(text):
 
     return (
-        text
+        str(text)
         .replace("\\", "/")
         .replace("{", "(")
         .replace("}", ")")
@@ -237,13 +337,16 @@ def escape_ass(text):
     )
 
 
-def generate_subtitles(voice_metadata):
+def generate_subtitles(
+    voice_metadata,
+    speed_factor=1.0
+):
 
     subtitle_path = OUTPUT / "captions.ass"
 
     header = """
 [Script Info]
-Title: DarkPsychologyyy
+Title: DarkPsychologyyy V2
 ScriptType: v4.00+
 PlayResX: 1080
 PlayResY: 1920
@@ -252,7 +355,7 @@ ScaledBorderAndShadow: yes
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Default,DejaVu Sans,65,&H00FFFFFF,&H0000DFFF,&H00141414,&H00000000,-1,0,0,0,100,100,0,0,1,5,2,2,110,110,420,1
+Style: Default,DejaVu Sans,58,&H00FFFFFF,&H0000DFFF,&H00141414,&H00000000,-1,0,0,0,100,100,0,0,1,5,2,2,100,160,300,1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
@@ -267,14 +370,24 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         if not words:
             continue
 
-        start = float(segment["start"])
-        end = float(segment["end"])
+        start = (
+            float(segment["start"])
+            / speed_factor
+        )
+
+        end = (
+            float(segment["end"])
+            / speed_factor
+        )
 
         segment_duration = end - start
 
+        if segment_duration <= 0:
+            continue
+
         groups = [
-            words[i:i + 4]
-            for i in range(0, len(words), 4)
+            words[i:i + 3]
+            for i in range(0, len(words), 3)
         ]
 
         word_duration = (
@@ -354,12 +467,20 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         encoding="utf-8"
     )
 
-    print("Subtitles generated")
+    print(
+        "V2 subtitles generated"
+    )
 
     return subtitle_path
 
 
 def concatenate_scenes(scene_paths):
+
+    if not scene_paths:
+
+        raise RuntimeError(
+            "No animated scenes available"
+        )
 
     concat_path = OUTPUT / "video_concat.txt"
 
@@ -401,17 +522,17 @@ def select_music(script):
         "emotional_piano"
     )
 
-    for extension in [
+    for extension in (
         ".mp3",
         ".wav",
         ".m4a"
-    ]:
+    ):
 
         candidate = MUSIC_DIR / (
             mood + extension
         )
 
-        if candidate.exists():
+        if candidate.is_file():
             return candidate
 
     print(
@@ -420,6 +541,65 @@ def select_music(script):
     )
 
     return None
+
+
+def prepare_narration(
+    narration,
+    narration_duration
+):
+
+    speed_factor = 1.0
+
+    # Preserve the emotional voice.
+    # Avoid aggressive speed changes.
+
+    if narration_duration > 58:
+
+        speed_factor = min(
+            1.12,
+            narration_duration / 56.0
+        )
+
+    if speed_factor <= 1.001:
+
+        return narration, 1.0
+
+    adjusted_path = (
+        OUTPUT / "narration_adjusted.wav"
+    )
+
+    run(
+        "ffmpeg",
+        "-y",
+        "-loglevel", "error",
+        "-i", narration,
+        "-af", f"atempo={speed_factor:.6f}",
+        "-c:a", "pcm_s16le",
+        "-ar", "48000",
+        adjusted_path
+    )
+
+    actual_duration = duration(
+        adjusted_path
+    )
+
+    if actual_duration <= 0:
+
+        raise RuntimeError(
+            "Adjusted narration is empty"
+        )
+
+    actual_factor = (
+        narration_duration / actual_duration
+    )
+
+    print(
+        f"Narration adjusted: "
+        f"{narration_duration:.2f}s "
+        f"to {actual_duration:.2f}s"
+    )
+
+    return adjusted_path, actual_factor
 
 
 def render_final_video(
@@ -445,7 +625,7 @@ def render_final_video(
     video_filter = (
         "[0:v]"
         "tpad=stop_mode=clone:"
-        f"stop_duration={total_duration},"
+        "stop_duration=1,"
         f"{subtitle_filter}[v]"
     )
 
@@ -464,6 +644,11 @@ def render_final_video(
                 "volume",
                 0.08
             )
+        )
+
+        volume = max(
+            0.0,
+            min(0.15, volume)
         )
 
         fade_start = max(
@@ -525,14 +710,22 @@ def render_final_video(
         cwd=BASE
     )
 
+    if (
+        not final_video.exists()
+        or final_video.stat().st_size == 0
+    ):
+
+        raise RuntimeError(
+            "Final video was not created"
+        )
+
     return final_video
 
 
 def create_metadata(script):
 
-    hashtags = script.get(
-        "hashtags",
-        []
+    hashtags = list(
+        script.get("hashtags", [])
     )
 
     if "#Shorts" not in hashtags:
@@ -569,60 +762,351 @@ def create_metadata(script):
     return metadata_path
 
 
+def create_test_background():
+
+    path = (
+        BACKGROUNDS / "animation_test.png"
+    )
+
+    image = Image.new(
+        "RGB",
+        (W, H),
+        (190, 178, 160)
+    )
+
+    draw = ImageDraw.Draw(image)
+
+    draw.rectangle(
+        (0, 1100, W, H),
+        fill=(133, 115, 98)
+    )
+
+    draw.line(
+        (0, 1100, W, 1100),
+        fill=(90, 75, 60),
+        width=8
+    )
+
+    draw.rectangle(
+        (110, 180, 420, 750),
+        fill=(93, 120, 140),
+        outline=(75, 65, 55),
+        width=15
+    )
+
+    draw.line(
+        (265, 180, 265, 750),
+        fill=(75, 65, 55),
+        width=10
+    )
+
+    draw.line(
+        (110, 465, 420, 465),
+        fill=(75, 65, 55),
+        width=10
+    )
+
+    image.save(path)
+
+    return path
+
+
+def animation_test():
+
+    print(
+        "Running API-free animation test"
+    )
+
+    background = create_test_background()
+
+    scenes = [
+        {
+            "id": 1,
+            "ground_y": 0.76,
+            "camera": "wide shot",
+            "environment_motion": "none",
+            "expression": "exhausted",
+            "character_action": "walking",
+            "characters": [
+                {
+                    "x": 0.45,
+                    "ground_y": 0.76,
+                    "scale": 1.6,
+                    "expression": "exhausted",
+                    "action": "walking",
+                    "facing": 1
+                }
+            ]
+        },
+        {
+            "id": 2,
+            "ground_y": 0.76,
+            "camera": "slow zoom in",
+            "environment_motion": "none",
+            "expression": "sad",
+            "character_action": "crying",
+            "characters": [
+                {
+                    "x": 0.5,
+                    "ground_y": 0.76,
+                    "scale": 1.6,
+                    "expression": "sad",
+                    "action": "crying",
+                    "facing": 1
+                }
+            ]
+        },
+        {
+            "id": 3,
+            "ground_y": 0.76,
+            "camera": "wide shot",
+            "environment_motion": "none",
+            "expression": "loving",
+            "character_action": "hugging",
+            "characters": [
+                {
+                    "x": 0.41,
+                    "ground_y": 0.76,
+                    "scale": 1.6,
+                    "expression": "loving",
+                    "action": "hugging",
+                    "facing": 1
+                },
+                {
+                    "x": 0.59,
+                    "ground_y": 0.76,
+                    "scale": 1.55,
+                    "expression": "hopeful",
+                    "action": "hugging",
+                    "facing": -1
+                }
+            ]
+        }
+    ]
+
+    paths = []
+
+    for scene in scenes:
+
+        path = ANIMATIONS / (
+            f"test_{scene['id']:03d}.mp4"
+        )
+
+        render_scene(
+            scene=scene,
+            background_path=background,
+            duration=3.3,
+            output_path=path
+        )
+
+        paths.append(path)
+
+    animation = concatenate_scenes(paths)
+
+    test_video = OUTPUT / "short.mp4"
+
+    run(
+        "ffmpeg",
+        "-y",
+        "-loglevel", "error",
+        "-i", animation,
+        "-c:v", "copy",
+        "-movflags", "+faststart",
+        test_video
+    )
+
+    script = {
+        "title": "Animation V2 Test - Do Not Publish",
+        "topic": "Local animation quality test",
+        "description": "Internal animation test.",
+        "hashtags": [],
+        "tags": [],
+        "scenes": scenes
+    }
+
+    create_metadata(script)
+
+    (OUTPUT / "script.json").write_text(
+        json.dumps(script, indent=2),
+        encoding="utf-8"
+    )
+
+    print(
+        f"Test completed: {test_video}"
+    )
+
+
 def main():
 
     print("=" * 60)
-    print("DarkPsychologyyy Production Engine")
+    print("DarkPsychologyyy Production Engine V2")
     print("=" * 60)
+
+    if TEST_MODE:
+
+        if os.getenv("AUTO_PUBLISH", "").lower() == "true":
+
+            raise RuntimeError(
+                "Disable AUTO_PUBLISH before testing"
+            )
+
+        animation_test()
+        return
 
     config = load_json(
         BASE / "channel_config.json"
     )
 
-    print(f"Checking image model: {IMAGE_MODEL}")
-    client.models.retrieve(IMAGE_MODEL)
+    print(
+        f"Checking image model: {IMAGE_MODEL}"
+    )
 
-    # STEP 1: Generate original script.
-    print("STEP 1: Script generation")
+    get_client().models.retrieve(
+        IMAGE_MODEL
+    )
+
+    # STEP 1: Generate original story.
+
+    print(
+        "STEP 1: V2 script generation"
+    )
 
     script = generate_script()
 
-    # STEP 2: Generate emotional narration.
-    print("STEP 2: Fish Audio narration")
+    # STEP 2: Emotional Fish Audio narration.
+
+    print(
+        "STEP 2: Fish Audio narration"
+    )
 
     voice_metadata = generate_voice()
 
-    narration_duration = float(
-        voice_metadata["duration_seconds"]
+    narration = BASE / (
+        voice_metadata["audio_file"]
     )
 
-    if not 35 <= narration_duration <= 75:
+    if not narration.is_file():
+
+        raise RuntimeError(
+            "Narration file not found"
+        )
+
+    narration_duration = duration(
+        narration
+    )
+
+    if (
+        not math.isfinite(narration_duration)
+        or not 30 <= narration_duration <= 85
+    ):
 
         raise RuntimeError(
             "Narration duration is outside "
-            f"the acceptable range: "
+            "the acceptable range: "
             f"{narration_duration:.2f}s"
         )
+
+    narration, speed_factor = prepare_narration(
+        narration,
+        narration_duration
+    )
+
+    total_duration = duration(
+        narration
+    )
 
     segments = {
         int(segment["scene_id"]): segment
         for segment in voice_metadata["segments"]
     }
 
+    for scene in script["scenes"]:
+
+        scene_id = int(scene["id"])
+
+        if scene_id not in segments:
+
+            raise RuntimeError(
+                f"Missing audio for scene {scene_id}"
+            )
+
+        segment = segments[scene_id]
+
+        segment_duration = (
+            float(segment["end"])
+            - float(segment["start"])
+        )
+
+        if (
+            not math.isfinite(segment_duration)
+            or segment_duration <= 0
+        ):
+
+            raise RuntimeError(
+                f"Invalid audio duration: {scene_id}"
+            )
+
     scene_paths = []
 
     # STEP 3: Generate backgrounds and animation.
-    print("STEP 3: Stickman animation")
 
-    for scene in script["scenes"]:
+    print(
+        "STEP 3: V2 grounded stickman animation"
+    )
+
+    cumulative_frames = 0
+    cumulative_duration = 0.0
+
+    for index, scene in enumerate(
+        script["scenes"]
+    ):
 
         scene_id = int(scene["id"])
 
         segment = segments[scene_id]
 
+        if index + 1 < len(script["scenes"]):
+
+            next_id = int(
+                script["scenes"][index + 1]["id"]
+            )
+
+            target_end = (
+                float(segments[next_id]["start"])
+                / speed_factor
+            )
+
+        else:
+
+            target_end = total_duration
+
+        target_end = max(
+            cumulative_duration + 1 / FPS,
+            target_end
+        )
+
+        target_frames = max(
+            cumulative_frames + 1,
+            round(target_end * FPS)
+        )
+
+        scene_frames = (
+            target_frames - cumulative_frames
+        )
+
         scene_duration = (
-            float(segment["end"])
-            - float(segment["start"])
+            scene_frames / FPS
+        )
+
+        cumulative_frames = target_frames
+        cumulative_duration = (
+            cumulative_frames / FPS
+        )
+
+        print(
+            f"Scene {scene_id}: "
+            f"{scene_duration:.2f}s, "
+            f"{len(scene.get('characters', []))} characters"
         )
 
         background = generate_background(
@@ -641,27 +1125,35 @@ def main():
             output_path=scene_path
         )
 
-        scene_paths.append(scene_path)
+        scene_paths.append(
+            scene_path
+        )
 
-    # STEP 4: Combine all animated scenes.
-    print("STEP 4: Combining animation")
+    # STEP 4: Combine animated scenes.
+
+    print(
+        "STEP 4: Combining animation"
+    )
 
     animation = concatenate_scenes(
         scene_paths
     )
 
-    # STEP 5: Generate animated captions.
-    print("STEP 5: Subtitles")
+    # STEP 5: Animated subtitles.
+
+    print(
+        "STEP 5: V2 subtitles"
+    )
 
     subtitles = generate_subtitles(
-        voice_metadata
+        voice_metadata,
+        speed_factor
     )
 
     # STEP 6: Final video rendering.
-    print("STEP 6: Final rendering")
 
-    narration = BASE / (
-        voice_metadata["audio_file"]
+    print(
+        "STEP 6: Final rendering"
     )
 
     final_video = render_final_video(
@@ -673,14 +1165,19 @@ def main():
     )
 
     # STEP 7: YouTube metadata.
-    print("STEP 7: YouTube metadata")
+
+    print(
+        "STEP 7: YouTube metadata"
+    )
 
     metadata = create_metadata(script)
 
-    final_duration = duration(final_video)
+    final_duration = duration(
+        final_video
+    )
 
     print("=" * 60)
-    print("VIDEO PRODUCTION COMPLETED")
+    print("V2 VIDEO PRODUCTION COMPLETED")
     print(f"Title: {script['title']}")
     print(f"Topic: {script['topic']}")
     print(f"Scenes: {len(scene_paths)}")
@@ -691,4 +1188,5 @@ def main():
 
 
 if __name__ == "__main__":
+
     main()
