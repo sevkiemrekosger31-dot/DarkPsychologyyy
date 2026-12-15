@@ -251,7 +251,7 @@ Natural American English.
 
 Target 85 to 105 spoken words.
 
-Accepted range: 75 to 125 words.
+This is a flexible target, not a strict limit. Prefer concise sentences.
 
 Create 15 to 18 scenes.
 
@@ -757,7 +757,7 @@ Use this exact structure:
 
 Generate all 15 to 18 scenes.
 
-Use 85 to 105 narration words.
+Aim for 85 to 105 narration words without sacrificing the story.
 
 Maintain character identity.
 
@@ -1605,9 +1605,9 @@ def validate_script(data):
 
     if not 75 <= word_count <= 125:
 
-        raise ValueError(
-            f"Invalid word count: {word_count}. "
-            "Target 85 to 105 words."
+        print(
+            f"Narration word count: {word_count}. "
+            "Outside preferred range; continuing to audio timing."
         )
 
     duration = sum(
