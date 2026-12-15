@@ -1,4 +1,3 @@
-
 name: DarkPsychologyyy - 2 Daily Shorts
 
 on:
@@ -47,7 +46,7 @@ jobs:
 
       CLAUDE_MODEL: claude-sonnet-4-6
 
-      IMAGE_MODEL: gpt-image-1-mini
+      IMAGE_MODEL: gpt-image-2.6-flare
       IMAGE_QUALITY: medium
 
       YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
@@ -148,6 +147,8 @@ jobs:
 
       - name: Validate production settings
         if: steps.gate.outputs.generate == 'true'
+        env:
+          SHOULD_UPLOAD: ${{ steps.gate.outputs.upload }}
         run: |
           python - <<'PY'
           import os
@@ -156,8 +157,18 @@ jobs:
               "ANTHROPIC_API_KEY",
               "OPENAI_API_KEY",
               "FISH_API_KEY",
-              "FISH_VOICE_ID"
+              "FISH_VOICE_ID",
+              "IMAGE_MODEL",
+              "CLAUDE_MODEL"
           ]
+
+          if os.getenv("SHOULD_UPLOAD") == "true":
+              required.extend([
+                  "YOUTUBE_CLIENT_ID",
+                  "YOUTUBE_CLIENT_SECRET",
+                  "YOUTUBE_REFRESH_TOKEN",
+                  "YOUTUBE_CHANNEL_ID"
+              ])
 
           missing = [
               key for key in required
@@ -170,6 +181,34 @@ jobs:
               )
 
           print("Production settings validated.")
+          PY
+
+      - name: Check OpenAI image model
+        if: steps.gate.outputs.generate == 'true'
+        run: |
+          python - <<'PY'
+          import os
+          from openai import OpenAI
+
+          model = os.environ["IMAGE_MODEL"]
+
+          client = OpenAI(
+              api_key=os.environ["OPENAI_API_KEY"],
+              timeout=60.0,
+              max_retries=2
+          )
+
+          print("Checking OpenAI image model:", model)
+
+          try:
+              result = client.models.retrieve(model)
+              print("Image model available:", result.id)
+
+          except Exception as error:
+              raise SystemExit(
+                  f"OpenAI image model check failed: {error}"
+              )
+
           PY
 
       - name: Check Python syntax
