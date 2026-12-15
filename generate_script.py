@@ -114,7 +114,7 @@ NARRATION RULES:
 1. Start immediately with a powerful hook.
 2. Never start with a channel introduction.
 3. Use natural American English.
-4. Total narration: 95 to 130 words.
+4. Target narration: 105 to 120 words. Keep each scene concise.
 5. Target duration: 45 to 60 seconds.
 6. Make every sentence meaningful.
 7. Build emotional tension naturally.
@@ -279,7 +279,7 @@ The total planned duration must be between
 Each scene duration must be between 2 and 4 seconds.
 
 The combined narration must contain
-95 to 130 words.
+105 to 120 words (85 to 150 accepted).
 
 Do not include text, subtitles, logos or
 watermarks in visual prompts.
@@ -434,7 +434,7 @@ def validate_script(data):
         for scene in scenes
     )
 
-    if not 95 <= word_count <= 130:
+    if not 85 <= word_count <= 150:
         raise ValueError(
             f"Invalid word count: {word_count}"
         )
