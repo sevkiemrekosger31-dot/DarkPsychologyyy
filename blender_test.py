@@ -1,7 +1,6 @@
 
 import bpy
 import sys
-import math
 
 from pathlib import Path
 
@@ -27,7 +26,6 @@ from blender_motions import (
     stand_up,
     hug
 )
-
 
 OUTPUT = BASE / "output" / "blender_frames"
 
@@ -81,8 +79,8 @@ def create_room():
         "Wall",
         0,
         1.5,
-        14,
-        15,
+        18,
+        18,
         (0.68, 0.57, 0.43, 1)
     )
 
@@ -137,7 +135,7 @@ def create_room():
         "Rug",
         0,
         GROUND - 0.45,
-        4.8,
+        5.4,
         0.75,
         (0.42, 0.27, 0.19, 1),
         -0.3
@@ -177,7 +175,7 @@ def camera_key(
     frame,
     x=0,
     y=0,
-    zoom=12
+    zoom=8
 ):
 
     camera.location = (
@@ -199,10 +197,41 @@ def camera_key(
     )
 
 
+def smooth_camera(camera):
+
+    for owner in (camera, camera.data):
+
+        animation = owner.animation_data
+
+        if not animation:
+            continue
+
+        action = animation.action
+
+        if not action:
+            continue
+
+        for curve in getattr(
+            action, "fcurves", []
+        ):
+
+            for key in curve.keyframe_points:
+
+                key.interpolation = "BEZIER"
+
+                key.handle_left_type = (
+                    "AUTO_CLAMPED"
+                )
+
+                key.handle_right_type = (
+                    "AUTO_CLAMPED"
+                )
+
+
 def main():
 
     print("=" * 60)
-    print("DarkPsychologyyy Blender V4 Test")
+    print("DarkPsychologyyy Blender V4.1 Test")
     print("=" * 60)
 
     scene = setup_scene()
@@ -229,7 +258,7 @@ def main():
 
     # SCENE 1
     # 0-3 seconds
-    # Exhausted man walks toward chair.
+    # Grounded walking animation.
 
     print("Scene 1: Walking")
 
@@ -245,7 +274,7 @@ def main():
 
     # SCENE 2
     # 3-4 seconds
-    # Man sits down.
+    # Smooth sitting animation.
 
     print("Scene 2: Sitting down")
 
@@ -259,16 +288,16 @@ def main():
         emotion="exhausted"
     )
 
-    # SCENE 3
-    # 4-8 seconds
-    # Man cries while sitting.
+    # SCENE 3 AND 4
+    # Continuous crying animation.
+    # No reset when partner enters.
 
-    print("Scene 3: Crying")
+    print("Scene 3: Continuous crying")
 
     seated_crying(
         character=man,
         start_frame=121,
-        end_frame=240,
+        end_frame=300,
         x=-0.8,
         ground=GROUND,
         facing=1
@@ -276,18 +305,9 @@ def main():
 
     # SCENE 4
     # 8-10 seconds
-    # Partner approaches.
+    # Partner walks toward him.
 
     print("Scene 4: Partner approaches")
-
-    seated_crying(
-        character=man,
-        start_frame=241,
-        end_frame=300,
-        x=-0.8,
-        ground=GROUND,
-        facing=1
-    )
 
     walk(
         character=woman,
@@ -301,7 +321,7 @@ def main():
 
     # SCENE 5
     # 10-12 seconds
-    # Man stands up.
+    # Man lowers hands and stands.
 
     print("Scene 5: Standing up")
 
@@ -326,7 +346,7 @@ def main():
 
     # SCENE 6
     # 12-16 seconds
-    # Emotional embrace.
+    # Controlled embrace.
 
     print("Scene 6: Hugging")
 
@@ -343,70 +363,59 @@ def main():
 
     camera = scene.camera
 
-    camera_key(
-        camera,
-        frame=1,
-        x=0,
-        y=-0.7,
-        zoom=7.2
-    )
+    camera_positions = [
 
-    camera_key(
-        camera,
-        frame=90,
-        x=-0.6,
-        y=-0.7,
-        zoom=7.2
-    )
+        # Follow the walking character.
+        (1, -2.0, -1.55, 7.8),
+        (45, -1.7, -1.55, 7.8),
+        (90, -0.8, -1.55, 7.2),
 
-    camera_key(
-        camera,
-        frame=120,
-        x=-0.5,
-        y=-1.0,
-        zoom=6.5
-    )
+        # Sitting.
+        (120, -0.65, -1.65, 6.5),
 
-    camera_key(
-        camera,
-        frame=240,
-        x=-0.5,
-        y=-1.0,
-        zoom=5.5
-    )
+        # Emotional close-up.
+        (150, -0.5, -1.35, 5.4),
+        (210, -0.5, -1.25, 4.9),
 
-    camera_key(
-        camera,
-        frame=300,
-        x=0,
-        y=-0.7,
-        zoom=7.2
-    )
+        # Pull back before partner enters.
+        (240, 0.75, -1.55, 8.8),
 
-    camera_key(
-        camera,
-        frame=360,
-        x=0,
-        y=-0.6,
-        zoom=7.2
-    )
+        # Follow both characters.
+        (270, 0.45, -1.55, 8.0),
+        (300, 0.1, -1.55, 7.2),
 
-    camera_key(
-        camera,
-        frame=480,
-        x=0.075,
-        y=-0.4,
-        zoom=5.8
-    )
+        # Standing up.
+        (330, 0.075, -1.5, 7.0),
+        (360, 0.075, -1.5, 6.8),
+
+        # Embrace.
+        (400, 0.075, -1.4, 6.4),
+        (440, 0.075, -1.3, 5.9),
+        (480, 0.075, -1.2, 5.5)
+    ]
+
+    for frame, x, y, zoom in camera_positions:
+
+        camera_key(
+            camera,
+            frame=frame,
+            x=x,
+            y=y,
+            zoom=zoom
+        )
+
+    smooth_camera(camera)
 
     configure_render(
-        output_path=str(OUTPUT / "frame_"),
+        output_path=str(
+            OUTPUT / "frame_"
+        ),
         start_frame=1,
         end_frame=480
     )
 
-    # Reduced resolution for the first test.
-    # Production will use full 1080x1920.
+    # Keep the first test at 540x960.
+    # Production resolution: 1080x1920.
 
     scene.render.resolution_percentage = 50
 
@@ -429,7 +438,7 @@ def main():
     )
 
     print("=" * 60)
-    print("BLENDER V4 TEST COMPLETED")
+    print("BLENDER V4.1 TEST COMPLETED")
     print(f"Frames: {OUTPUT}")
     print("=" * 60)
 
