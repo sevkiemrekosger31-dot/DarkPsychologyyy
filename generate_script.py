@@ -335,9 +335,18 @@ long_hair
 
 Hair styles distinguish characters visually.
 
+V5.3 CHARACTER DESIGN:
+For a husband, father, boyfriend or male lead use short_hair.
+For a wife, mother, girlfriend or female lead use long_hair.
+These are the channel's visual conventions, not claims about real people.
+Use classic only when a neutral design is needed; it renders like short_hair.
+Prefer one or two recurring characters. Do not introduce a third unless necessary.
+Never change a character's hairstyle to distinguish two people with the same style.
+Distinguish such characters through consistent positions, roles and scale.
+
 Do not change character style between scenes.
 
-Use distinct styles for recurring characters.
+Use distinct styles where appropriate; never override a character identity.
 
 Character appearance is independent of gender.
 
@@ -381,6 +390,13 @@ Natural subtle body movement.
 
 walking:
 Walk in the specified facing direction.
+Walking uses recorded human motion; reserve it for actual walking or arrival scenes.
+Do not use walking as a substitute for an unsupported action.
+Prefer a single walking character per scene, with a clear foreground floor.
+Use varied supported actions throughout the story.
+Other actions use procedural animation, not recorded motion.
+Show emotional changes through expression and end_expression.
+For dialogue use standing, comforting or arguing as appropriate; do not imply lip sync.
 
 sitting:
 The animation engine draws a chair.
@@ -967,29 +983,6 @@ def validate_cast(data):
                 1.70
             )
         }
-
-    if len(cast) > 1:
-
-        used_styles = set()
-
-        for character in cast.values():
-
-            style = character["style"]
-
-            if style in used_styles:
-
-                for alternative in (
-                    "short_hair",
-                    "long_hair",
-                    "classic"
-                ):
-
-                    if alternative not in used_styles:
-
-                        character["style"] = alternative
-                        break
-
-            used_styles.add(character["style"])
 
     data["cast"] = list(cast.values())
 
@@ -1653,7 +1646,7 @@ def validate_script(data):
 
     data["scene_count"] = len(scenes)
 
-    data["animation_version"] = "3.1"
+    data["animation_version"] = "5.3"
 
     data["location_count"] = len(locations)
 
@@ -1689,7 +1682,7 @@ def generate_script():
     for attempt in range(1, 4):
 
         print(
-            f"Generating V3.1 script: {attempt}/3"
+            f"Generating V5.3 script: {attempt}/3"
         )
 
         try:
@@ -1772,7 +1765,7 @@ def generate_script():
 
             print("=" * 60)
 
-            print("V3.1 SCRIPT GENERATED")
+            print("V5.3 SCRIPT GENERATED")
 
             print(f"Title: {data['title']}")
             print(f"Topic: {data['topic']}")
