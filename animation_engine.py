@@ -5,6 +5,30 @@ import subprocess
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageOps
+from functools import lru_cache
+from stickman_renderer import StickmanRenderer
+from motion_library import get_motion, export_motion
+
+FACE_RENDERER = StickmanRenderer()
+
+@lru_cache(maxsize=3)
+def walking_motion(name):
+    try:
+        motion = get_motion(name)
+    except FileNotFoundError:
+        number = {"walk_normal": "01", "walk_variant_01": "02", "walk_variant_02": "03"}[name]
+        folder = Path(__file__).resolve().parent / "motions" / "07"
+        export_motion(name, folder / "07.asf", folder / f"07_{number}.amc")
+        motion = get_motion(name)
+    if motion["fps"] != 30:
+        raise ValueError("Expected 30 FPS motion")
+    return FACE_RENDERER.prepare_motion(motion["frames"], view="auto")
+
+class SceneRenderer(StickmanRenderer):
+    def create_background(self, background=None):
+        return background.copy()
+
+WALK_RENDERER = SceneRenderer()
 
 W = 1080
 H = 1920
@@ -668,188 +692,37 @@ def draw_stickman(
                 )
             ])
 
-    # Character identity.
-
-    style = str(style).lower()
-
-    hair = style in {
-        "long_hair", "woman",
-        "female", "character_b"
-    }
-
-    if hair:
-
-        ellipse(
-            (
-                lean - 72,
-                head - 70,
-                lean + 72,
-                head + 92
-            ),
-            (77, 52, 40),
-            INK,
-            5
-        )
-
-    ellipse(
-        (
-            lean - 65,
-            head - 65,
-            lean + 65,
-            head + 65
-        ),
-        CREAM,
-        INK,
-        7
+    # Same face and hair design as the successful V5.2 test.
+    FACE_RENDERER.draw_head(
+        draw, pt(lean, head), 65 * scale,
+        style, "crying" if crying else expression,
+        facing, round((t + phase) * FPS)
     )
 
-    if style in {
-        "short_hair", "man",
-        "male", "character_a"
-    }:
 
-        line([
-            (lean - 27, head - 58),
-            (lean - 10, head - 75),
-            (lean + 5, head - 60),
-            (lean + 20, head - 72)
-        ], 6)
-
-    if hair:
-
-        line([
-            (lean - 55, head - 30),
-            (lean - 35, head - 57),
-            (lean + 5, head - 62),
-            (lean + 42, head - 38)
-        ], 8, (77, 52, 40))
-
-    # Eyes and blinking.
-
-    blink = (
-        (t + phase + 1.1) % 3.7
-    ) < 0.13
-
-    for side in (-1, 1):
-
-        eye_x = (
-            lean + side * 22
-            + facing * 4
-        )
-
-        if blink:
-
-            line([
-                (eye_x - 7, head - 8),
-                (eye_x + 7, head - 8)
-            ], 4)
-
-        else:
-
-            ellipse(
-                (
-                    eye_x - 6,
-                    head - 17,
-                    eye_x + 6,
-                    head + 1
-                ),
-                INK
-            )
-
-    # Eyebrows.
-
-    if sad or crying:
-
-        line([
-            (lean - 35, head - 25),
-            (lean - 12, head - 36)
-        ], 5)
-
-        line([
-            (lean + 12, head - 36),
-            (lean + 35, head - 25)
-        ], 5)
-
-    elif expression == "angry":
-
-        line([
-            (lean - 35, head - 36),
-            (lean - 12, head - 25)
-        ], 5)
-
-        line([
-            (lean + 12, head - 25),
-            (lean + 35, head - 36)
-        ], 5)
-
-    # Mouth.
-
-    mouth_box = (
-        *pt(lean - 24, head + 8),
-        *pt(lean + 24, head + 39)
-    )
-
-    if happy:
-
-        draw.arc(
-            mouth_box,
-            0,
-            180,
-            fill=INK,
-            width=max(3, int(5 * scale))
-        )
-
-    elif sad or crying:
-
-        draw.arc(
-            mouth_box,
-            180,
-            360,
-            fill=INK,
-            width=max(3, int(5 * scale))
-        )
-
-    elif action == "arguing":
-
-        ellipse(
-            (
-                lean - 14,
-                head + 14,
-                lean + 14,
-                head + 27 + abs(gesture)
-            ),
-            INK
-        )
-
-    else:
-
-        line([
-            (lean - 15, head + 25),
-            (lean + 15, head + 25)
-        ], 5)
-
-    # Tears.
-
-    if crying:
-
-        for side in (-1, 1):
-
-            tear_y = (
-                head + 5
-                + ((t * 42 + side * 9) % 50)
-            )
-
-            tear_x = lean + side * 22
-
-            ellipse(
-                (
-                    tear_x - 4,
-                    tear_y,
-                    tear_x + 4,
-                    tear_y + 13
-                ),
-                (105, 170, 215)
-            )
+def render_walker(frame, char, x, ground, scale, index, duration):
+    style = char["style"]
+    emotion = char["expression"]
+    if char.get("end_expression") and index / FPS > duration * 0.65:
+        emotion = char["end_expression"]
+    name = "walk_variant_02" if style in ("long_hair", "female", "woman") else (
+        "walk_variant_01" if emotion in ("sad", "exhausted", "worried") else "walk_normal")
+    prepared = walking_motion(name)
+    poses = prepared["frames"]
+    # Resample one complete recorded clip to the scene duration.
+    j = min(len(poses)-1, round(index / max(1, round(duration * FPS)-1) * (len(poses)-1)))
+    pose = poses[j]
+    height = 350 * scale
+    ratio = height / prepared["character_height"]
+    facing = char["facing"]
+    transformed = {k: (x + (px - W * 0.47) * ratio * facing,
+                       ground + (py - H * 0.80) * ratio)
+                   for k, (px, py) in pose.items()}
+    # V5.2 renderer expects its own ground level for its shadow.
+    # Disable its shadow by using the actual scene ground in a separate layer.
+    return WALK_RENDERER.render_frame(
+        pose=transformed, character_height=height, background=frame,
+        style=style, emotion=emotion, facing=facing, frame_index=index)
 
 
 def environment_layer(frame, t, motion):
@@ -1083,7 +956,7 @@ def render_scene(
     )
 
     print(
-        f"V3 scene {scene_id}: "
+        f"V5.3 scene {scene_id}: "
         f"{duration:.2f}s, "
         f"{len(characters)} characters"
     )
@@ -1106,7 +979,7 @@ def render_scene(
             for char in characters:
 
                 x = W * char["x"]
-                ground = H * char["ground_y"]
+                ground = H * (0.80 if char["action"] == "walking" else char["ground_y"])
                 scale = char["scale"]
                 action = char["action"]
                 facing = char["facing"]
@@ -1214,6 +1087,11 @@ def render_scene(
                 if len(characters) == 2:
                     partner = positions[1 - i]
 
+                if char["action"] == "walking":
+                    frame = render_walker(frame, char, x, ground, scale, index, duration)
+                    draw = ImageDraw.Draw(frame)
+                    continue
+
                 draw_stickman(
                     draw=draw,
                     x=x,
@@ -1318,7 +1196,7 @@ def render_scene(
         )
 
     print(
-        f"V3 animation completed: {output_path}"
+        f"V5.3 animation completed: {output_path}"
     )
 
     return output_path
