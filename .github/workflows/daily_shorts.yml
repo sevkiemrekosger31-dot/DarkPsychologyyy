@@ -26,22 +26,20 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-
   generate-short:
-
     runs-on: ubuntu-latest
-
     timeout-minutes: 90
 
     env:
       TZ: America/New_York
+      PYTHONUNBUFFERED: "1"
+      ANIMATION_TEST: "false"
 
       ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
       OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
 
       FISH_API_KEY: ${{ secrets.FISH_API_KEY }}
       FISH_VOICE_ID: ${{ vars.FISH_VOICE_ID }}
-
       FISH_MODEL: s3-pro-free
 
       CLAUDE_MODEL: claude-sonnet-4-6
@@ -86,7 +84,6 @@ jobs:
           privacy = "private"
 
           if event == "workflow_dispatch":
-
               generate = True
 
               upload = (
@@ -103,9 +100,7 @@ jobs:
                   privacy = "public"
 
           elif event == "schedule":
-
               if auto and local.hour in (8, 19):
-
                   generate = True
                   upload = True
                   privacy = "public"
@@ -116,11 +111,9 @@ jobs:
           print("Privacy:", privacy)
 
           with open(os.environ["GITHUB_OUTPUT"], "a") as f:
-
               f.write(f"generate={str(generate).lower()}\n")
               f.write(f"upload={str(upload).lower()}\n")
               f.write(f"privacy={privacy}\n")
-
           PY
 
       - name: Set up Python
@@ -143,7 +136,9 @@ jobs:
         if: steps.gate.outputs.generate == 'true'
         run: |
           python -m pip install --upgrade pip
-          pip install -r requirements.txt
+          python -m pip install -r requirements.txt
+          python -m pip install numpy==1.26.4
+          python -m pip check
 
       - name: Validate production settings
         if: steps.gate.outputs.generate == 'true'
@@ -183,6 +178,132 @@ jobs:
           print("Production settings validated.")
           PY
 
+      - name: Check Python syntax
+        if: steps.gate.outputs.generate == 'true'
+        run: |
+          python -m py_compile \
+            generate_script.py \
+            voice_engine.py \
+            animation_engine.py \
+            generate_short.py \
+            upload_youtube.py \
+            motion_library.py \
+            stickman_renderer.py \
+            download_motions.py
+
+      - name: Prepare V5.3 motion capture library
+        if: steps.gate.outputs.generate == 'true'
+        run: |
+          mkdir -p motion_cache output
+
+          echo "Checking local motion capture files"
+
+          ls -lah motions/07/
+
+          python -u download_motions.py
+
+      - name: Validate V5.3 motion capture library
+        if: steps.gate.outputs.generate == 'true'
+        run: |
+          python - <<'PY'
+          import math
+
+          from motion_library import get_motion
+          from stickman_renderer import StickmanRenderer
+
+          names = [
+              "walk_normal",
+              "walk_variant_01",
+              "walk_variant_02"
+          ]
+
+          required = {
+              "root", "head", "thorax",
+              "lhumerus", "rhumerus",
+              "lradius", "rradius",
+              "lfemur", "rfemur",
+              "ltibia", "rtibia",
+              "lfoot", "rfoot"
+          }
+
+          renderer = StickmanRenderer(
+              width=1080,
+              height=1920
+          )
+
+          for name in names:
+              motion = get_motion(name)
+
+              if motion.get("fps") != 30:
+                  raise RuntimeError(
+                      f"{name}: invalid FPS"
+                  )
+
+              frames = motion.get("frames", [])
+
+              if not frames:
+                  raise RuntimeError(
+                      f"{name}: no motion frames"
+                  )
+
+              for index, frame in enumerate(frames):
+                  missing = required - set(frame)
+
+                  if missing:
+                      raise RuntimeError(
+                          f"{name} frame {index}: "
+                          f"missing joints {missing}"
+                      )
+
+                  for joint in required:
+                      coords = frame[joint]
+
+                      if len(coords) != 3:
+                          raise RuntimeError(
+                              f"{name}: invalid joint {joint}"
+                          )
+
+                      if not all(
+                          math.isfinite(float(v))
+                          for v in coords
+                      ):
+                          raise RuntimeError(
+                              f"{name}: invalid coordinates"
+                          )
+
+              prepared = renderer.prepare_motion(
+                  frames,
+                  view="auto"
+              )
+
+              if not prepared["frames"]:
+                  raise RuntimeError(
+                      f"{name}: renderer returned no poses"
+                  )
+
+              image = renderer.render_frame(
+                  pose=prepared["frames"][0],
+                  character_height=prepared["character_height"],
+                  background=None,
+                  style="short_hair",
+                  emotion="neutral",
+                  facing=1,
+                  frame_index=0
+              )
+
+              if image.size != (1080, 1920):
+                  raise RuntimeError(
+                      f"{name}: invalid rendered dimensions"
+                  )
+
+              print(
+                  f"Motion validated: {name} "
+                  f"({len(frames)} frames)"
+              )
+
+          print("V5.3 motion library validated.")
+          PY
+
       - name: Check OpenAI image model
         if: steps.gate.outputs.generate == 'true'
         run: |
@@ -208,19 +329,9 @@ jobs:
               raise SystemExit(
                   f"OpenAI image model check failed: {error}"
               )
-
           PY
 
-      - name: Check Python syntax
-        if: steps.gate.outputs.generate == 'true'
-        run: |
-          python -m py_compile generate_script.py
-          python -m py_compile voice_engine.py
-          python -m py_compile animation_engine.py
-          python -m py_compile generate_short.py
-          python -m py_compile upload_youtube.py
-
-      - name: Generate DarkPsychologyyy Short
+      - name: Generate DarkPsychologyyy V5.3 Short
         if: steps.gate.outputs.generate == 'true'
         run: |
           python -u generate_short.py
@@ -230,25 +341,84 @@ jobs:
         run: |
           test -s output/short.mp4
           test -s output/metadata.json
+          test -s output/script.json
+          test -s output/voice_metadata.json
+          test -s output/captions.ass
 
-          ffprobe \
-            -v error \
-            -show_entries format=duration \
-            -show_entries stream=codec_type,width,height \
-            -of json \
-            output/short.mp4
+          python - <<'PY'
+          import json
+          import math
+          import subprocess
+
+          result = subprocess.check_output([
+              "ffprobe",
+              "-v", "error",
+              "-show_format",
+              "-show_streams",
+              "-of", "json",
+              "output/short.mp4"
+          ])
+
+          info = json.loads(result)
+
+          video = next(
+              (
+                  s for s in info["streams"]
+                  if s["codec_type"] == "video"
+              ),
+              None
+          )
+
+          audio = next(
+              (
+                  s for s in info["streams"]
+                  if s["codec_type"] == "audio"
+              ),
+              None
+          )
+
+          if video is None:
+              raise RuntimeError("Video stream missing")
+
+          if audio is None:
+              raise RuntimeError("Audio stream missing")
+
+          if (
+              video["width"] != 1080
+              or video["height"] != 1920
+          ):
+              raise RuntimeError(
+                  "Invalid video resolution"
+              )
+
+          duration = float(
+              info["format"]["duration"]
+          )
+
+          if not math.isfinite(duration) or not 25 <= duration <= 90:
+              raise RuntimeError(
+                  f"Invalid video duration: {duration}"
+              )
+
+          print("Resolution: 1080x1920")
+          print("Audio stream: OK")
+          print(f"Duration: {duration:.2f} seconds")
+          print("Final video validated.")
+          PY
 
       - name: Save video artifact
         if: steps.gate.outputs.generate == 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: DarkPsychologyyy-${{ github.run_id }}
+          name: DarkPsychologyyy-V53-${{ github.run_id }}
           path: |
             output/short.mp4
             output/script.json
             output/metadata.json
             output/voice_metadata.json
             output/captions.ass
+            output/production_report.json
+            motions/manifest.json
           retention-days: 7
           if-no-files-found: error
 
@@ -292,9 +462,10 @@ jobs:
         if: failure() && steps.gate.outputs.generate == 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: Debug-${{ github.run_id }}
+          name: Debug-V53-${{ github.run_id }}
           path: |
             output/*.json
             output/*.ass
+            motions/manifest.json
           retention-days: 3
           if-no-files-found: ignore
