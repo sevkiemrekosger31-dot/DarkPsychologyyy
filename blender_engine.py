@@ -14,6 +14,19 @@ WHITE = (1, 1, 1, 1)
 TEAR = (0.18, 0.55, 0.95, 1)
 
 
+def clamp(value, low, high):
+    return max(low, min(high, value))
+
+
+def smoothstep(value):
+    value = clamp(value, 0, 1)
+    return value * value * (3 - 2 * value)
+
+
+def lerp(a, b, t):
+    return a + (b - a) * t
+
+
 def material(name, color):
 
     mat = bpy.data.materials.new(name)
@@ -50,9 +63,6 @@ def setup_scene():
     else:
         scene.render.engine = "BLENDER_EEVEE"
 
-    print("Blender version:", bpy.app.version_string)
-    print("Render engine:", scene.render.engine)
-
     scene.render.resolution_x = WIDTH
     scene.render.resolution_y = HEIGHT
     scene.render.resolution_percentage = 100
@@ -75,6 +85,7 @@ def setup_scene():
 
     camera = bpy.context.object
     camera.name = "MainCamera"
+
     camera.rotation_euler = (0, 0, 0)
 
     camera.data.type = "ORTHO"
@@ -85,10 +96,18 @@ def setup_scene():
     scene.render.image_settings.file_format = "PNG"
     scene.render.film_transparent = False
 
+    print("Blender:", bpy.app.version_string)
+    print("Engine:", scene.render.engine)
+
     return scene
 
 
-def disk(name, radius, mat, location=(0, 0, 0)):
+def disk(
+    name,
+    radius,
+    mat,
+    location=(0, 0, 0)
+):
 
     bpy.ops.mesh.primitive_circle_add(
         vertices=64,
@@ -99,6 +118,7 @@ def disk(name, radius, mat, location=(0, 0, 0)):
 
     obj = bpy.context.object
     obj.name = name
+
     obj.data.materials.append(mat)
 
     return obj
@@ -115,6 +135,7 @@ def line(name, points, thickness, mat):
     curve.resolution_u = 16
     curve.bevel_depth = thickness
     curve.bevel_resolution = 4
+    curve.use_fill_caps = True
 
     spline = curve.splines.new("POLY")
     spline.points.add(len(points) - 1)
@@ -123,7 +144,6 @@ def line(name, points, thickness, mat):
         spline.points,
         points
     ):
-
         point.co = (*coordinates, 1)
 
     obj = bpy.data.objects.new(name, curve)
@@ -193,18 +213,6 @@ def key_rotation(obj, rotation, frame):
     )
 
 
-def smoothstep(value):
-
-    value = max(0.0, min(1.0, value))
-
-    return value * value * (3 - 2 * value)
-
-
-def lerp(a, b, t):
-
-    return a + (b - a) * t
-
-
 def solve_joint(
     start,
     target,
@@ -216,9 +224,8 @@ def solve_joint(
     start = Vector(start)
     target = Vector(target)
 
-    direction = target - start
-
-    distance = direction.length
+    delta = target - start
+    distance = delta.length
 
     if distance < 0.0001:
 
@@ -227,14 +234,12 @@ def solve_joint(
 
     else:
 
-        direction.normalize()
+        direction = delta.normalized()
 
-    distance = max(
+    distance = clamp(
+        distance,
         abs(length_a - length_b) + 0.0001,
-        min(
-            length_a + length_b - 0.0001,
-            distance
-        )
+        length_a + length_b - 0.0001
     )
 
     end = start + direction * distance
@@ -246,7 +251,10 @@ def solve_joint(
     ) / (2 * distance)
 
     height = math.sqrt(
-        max(0, length_a ** 2 - along ** 2)
+        max(
+            0,
+            length_a ** 2 - along ** 2
+        )
     )
 
     perpendicular = Vector((
@@ -263,6 +271,55 @@ def solve_joint(
     return tuple(joint), tuple(end)
 
 
+def curved_points(a, b, c, z, count=9):
+
+    a = Vector(a)
+    b = Vector(b)
+    c = Vector(c)
+
+    result = []
+
+    for index in range(count):
+
+        t = index / (count - 1)
+
+        p = (
+            (1 - t) ** 2 * a
+            + 2 * (1 - t) * t * b
+            + t ** 2 * c
+        )
+
+        result.append(
+            (p.x, p.y, z)
+        )
+
+    return result
+
+
+def rounded_joint_points(a, b, c, z):
+
+    a = Vector(a)
+    b = Vector(b)
+    c = Vector(c)
+
+    before = b.lerp(a, 0.16)
+    after = b.lerp(c, 0.16)
+
+    middle = (
+        before * 0.25
+        + b * 0.50
+        + after * 0.25
+    )
+
+    return [
+        (*a, z),
+        (*before, z),
+        (*middle, z),
+        (*after, z),
+        (*c, z)
+    ]
+
+
 class Stickman:
 
     def __init__(
@@ -276,18 +333,28 @@ class Stickman:
         self.style = style
 
         self.ink = material(
-            name + "_Ink", INK
+            name + "_Ink",
+            INK
         )
 
         self.skin = material(
-            name + "_Skin", SKIN
+            name + "_Skin",
+            SKIN
         )
 
         self.tear_material = material(
-            name + "_Tears", TEAR
+            name + "_Tears",
+            TEAR
         )
 
-        self.root = empty(name + "_Root")
+        self.shadow_material = material(
+            name + "_Shadow",
+            (0.23, 0.18, 0.14, 1)
+        )
+
+        self.root = empty(
+            name + "_Root"
+        )
 
         self.root.scale = (
             scale, scale, scale
@@ -299,25 +366,55 @@ class Stickman:
 
         self.head_root.parent = self.root
 
+        self.shadow = disk(
+            name + "_Shadow",
+            1,
+            self.shadow_material
+        )
+
+        self.shadow.parent = self.root
+
+        self.shadow.location = (
+            0, -0.02, -0.18
+        )
+
+        self.shadow.scale = (
+            0.48, 0.065, 1
+        )
+
         self.body = self.make_line(
-            "Body", 3, 0.075
+            "Body", 5, 0.068
         )
 
         self.left_arm = self.make_line(
-            "LeftArm", 3, 0.065
+            "LeftArm", 5, 0.060
         )
 
         self.right_arm = self.make_line(
-            "RightArm", 3, 0.065
+            "RightArm", 5, 0.060
         )
 
         self.left_leg = self.make_line(
-            "LeftLeg", 4, 0.070
+            "LeftLeg", 6, 0.065
         )
 
         self.right_leg = self.make_line(
-            "RightLeg", 4, 0.070
+            "RightLeg", 6, 0.065
         )
+
+        self.hands = []
+
+        for index in range(2):
+
+            hand = disk(
+                name + "_Hand",
+                0.080,
+                self.ink
+            )
+
+            hand.parent = self.root
+
+            self.hands.append(hand)
 
         self.head_outline = disk(
             name + "_HeadOutline",
@@ -330,7 +427,7 @@ class Stickman:
 
         self.head = disk(
             name + "_Head",
-            0.425,
+            0.432,
             self.skin
         )
 
@@ -343,7 +440,7 @@ class Stickman:
 
             eye = disk(
                 name + "_Eye",
-                0.045,
+                0.044,
                 self.ink
             )
 
@@ -363,10 +460,7 @@ class Stickman:
 
             brow = line(
                 name + "_Eyebrow",
-                [
-                    (side * 0.14 - 0.06, 0.18, 0.17),
-                    (side * 0.14 + 0.06, 0.18, 0.17)
-                ],
+                [(0, 0, 0)] * 9,
                 0.018,
                 self.ink
             )
@@ -377,16 +471,21 @@ class Stickman:
 
         self.mouth = line(
             name + "_Mouth",
-            [
-                (-0.12, -0.15, 0.17),
-                (0, -0.15, 0.17),
-                (0.12, -0.15, 0.17)
-            ],
-            0.025,
+            [(0, 0, 0)] * 9,
+            0.022,
             self.ink
         )
 
         self.mouth.parent = self.head_root
+
+        self.nose = line(
+            name + "_Nose",
+            [(0, 0, 0)] * 3,
+            0.018,
+            self.ink
+        )
+
+        self.nose.parent = self.head_root
 
         self.tears = []
 
@@ -394,7 +493,7 @@ class Stickman:
 
             tear = disk(
                 name + "_Tear",
-                0.035,
+                0.028,
                 self.tear_material
             )
 
@@ -403,7 +502,7 @@ class Stickman:
             tear.location = (
                 side * 0.14,
                 -0.05,
-                0.18
+                0.20
             )
 
             tear.scale = (0, 0, 0)
@@ -439,7 +538,7 @@ class Stickman:
 
             points = [
                 (-0.34, 0.27, 0.18),
-                (-0.23, 0.44, 0.18),
+                (-0.23, 0.43, 0.18),
                 (-0.10, 0.37, 0.18),
                 (0.04, 0.48, 0.18),
                 (0.16, 0.38, 0.18),
@@ -449,7 +548,7 @@ class Stickman:
             hair = line(
                 self.name + "_Hair",
                 points,
-                0.045,
+                0.040,
                 self.ink
             )
 
@@ -459,16 +558,19 @@ class Stickman:
 
             for side in (-1, 1):
 
+                points = [
+                    (0, 0.43, 0.18),
+                    (side * 0.34, 0.30, 0.18),
+                    (side * 0.46, 0.02, 0.18),
+                    (side * 0.49, -0.30, 0.18),
+                    (side * 0.45, -0.55, 0.18),
+                    (side * 0.36, -0.68, 0.18)
+                ]
+
                 hair = line(
                     self.name + "_Hair",
-                    [
-                        (0, 0.43, 0.18),
-                        (side * 0.35, 0.30, 0.18),
-                        (side * 0.46, -0.05, 0.18),
-                        (side * 0.47, -0.45, 0.18),
-                        (side * 0.39, -0.65, 0.18)
-                    ],
-                    0.055,
+                    points,
+                    0.050,
                     self.ink
                 )
 
@@ -480,10 +582,21 @@ class Stickman:
         frame,
         facing=0,
         blink=False,
-        tear_phase=0
+        tear_phase=0,
+        talking=0.0
     ):
 
         emotion = emotion.lower()
+
+        facing = clamp(
+            float(facing),
+            -1,
+            1
+        )
+
+        profile = abs(facing)
+
+        face_shift = facing * 0.16
 
         mouth_center = -0.15
         mouth_edge = -0.15
@@ -492,11 +605,12 @@ class Stickman:
             "happy",
             "loving",
             "hopeful",
-            "relieved"
+            "relieved",
+            "smiling"
         ):
 
-            mouth_center = -0.23
-            mouth_edge = -0.12
+            mouth_center = -0.25
+            mouth_edge = -0.11
 
         elif emotion in (
             "sad",
@@ -505,57 +619,94 @@ class Stickman:
             "exhausted"
         ):
 
-            mouth_center = -0.10
-            mouth_edge = -0.20
+            mouth_center = -0.08
+            mouth_edge = -0.19
+
+        elif emotion == "angry":
+
+            mouth_center = -0.12
+            mouth_edge = -0.18
+
+        mouth_center -= (
+            clamp(talking, 0, 1) * 0.07
+        )
+
+        mouth_width = lerp(
+            0.13, 0.075, profile
+        )
 
         set_line(
             self.mouth,
-            [
-                (-0.12 + facing * 0.04, mouth_edge, 0.17),
-                (facing * 0.04, mouth_center, 0.17),
-                (0.12 + facing * 0.04, mouth_edge, 0.17)
-            ],
+            curved_points(
+                (
+                    face_shift - mouth_width,
+                    mouth_edge
+                ),
+                (
+                    face_shift,
+                    mouth_center
+                ),
+                (
+                    face_shift + mouth_width,
+                    mouth_edge
+                ),
+                0.21
+            ),
             frame
         )
 
-        for index, eye in enumerate(self.eyes):
+        for index, eye in enumerate(
+            self.eyes
+        ):
 
             side = -1 if index == 0 else 1
 
-            key_location(
-                eye,
-                (
-                    side * 0.14 + facing * 0.07,
-                    0.065,
-                    0.16
-                ),
-                frame
+            eye_x = (
+                side * lerp(0.14, 0.07, profile)
+                + face_shift
             )
 
             eye_height = 1.0
 
             if emotion == "exhausted":
-                eye_height = 0.45
+                eye_height = 0.40
 
-            if emotion == "sad":
-                eye_height = 0.75
+            elif emotion == "sad":
+                eye_height = 0.70
+
+            elif emotion == "worried":
+                eye_height = 1.15
 
             if blink:
                 eye_height = 0.08
 
-            key_scale(
+            far_eye = (
+                facing * side < 0
+            )
+
+            visibility = (
+                1 - profile
+                if far_eye
+                else 1
+            )
+
+            key_location(
                 eye,
-                (1, eye_height, 1),
+                (eye_x, 0.065, 0.22),
                 frame
             )
 
-        for index, brow in enumerate(
-            self.eyebrows
-        ):
+            key_scale(
+                eye,
+                (
+                    visibility,
+                    eye_height * visibility,
+                    visibility
+                ),
+                frame
+            )
 
-            side = -1 if index == 0 else 1
-
-            x = side * 0.14 + facing * 0.05
+            brow = self.eyebrows[index]
 
             slope = 0
 
@@ -565,20 +716,68 @@ class Stickman:
                 "worried"
             ):
 
-                slope = -side * 0.05
+                slope = -side * 0.055
 
             elif emotion == "angry":
 
-                slope = side * 0.05
+                slope = side * 0.055
+
+            brow_width = 0.065 * visibility
 
             set_line(
                 brow,
-                [
-                    (x - 0.065, 0.18 - slope, 0.17),
-                    (x + 0.065, 0.18 + slope, 0.17)
-                ],
+                curved_points(
+                    (
+                        eye_x - brow_width,
+                        0.18 - slope
+                    ),
+                    (
+                        eye_x,
+                        0.20
+                    ),
+                    (
+                        eye_x + brow_width,
+                        0.18 + slope
+                    ),
+                    0.22
+                ),
                 frame
             )
+
+            key_scale(
+                brow,
+                (
+                    1,
+                    1,
+                    1
+                ) if visibility > 0.01 else (
+                    0, 0, 0
+                ),
+                frame
+            )
+
+        nose_x = facing * 0.23
+
+        set_line(
+            self.nose,
+            [
+                (nose_x, 0.035, 0.22),
+                (
+                    nose_x + facing * 0.10,
+                    -0.035,
+                    0.22
+                ),
+                (nose_x, -0.065, 0.22)
+            ],
+            frame
+        )
+
+        key_scale(
+            self.nose,
+            (1, 1, 1) if profile > 0.15
+            else (0, 0, 0),
+            frame
+        )
 
         for index, tear in enumerate(
             self.tears
@@ -586,25 +785,36 @@ class Stickman:
 
             side = -1 if index == 0 else 1
 
-            if emotion == "crying":
+            far_eye = facing * side < 0
+
+            visible = (
+                emotion == "crying"
+                and not (
+                    far_eye and profile > 0.8
+                )
+            )
+
+            if visible:
 
                 phase = (
-                    tear_phase + index * 0.4
+                    tear_phase + index * 0.45
                 ) % 1.0
 
                 key_location(
                     tear,
                     (
-                        side * 0.14,
-                        -0.02 - phase * 0.42,
-                        0.19
+                        side * lerp(
+                            0.14, 0.07, profile
+                        ) + face_shift,
+                        -0.02 - phase * 0.39,
+                        0.24
                     ),
                     frame
                 )
 
                 key_scale(
                     tear,
-                    (0.75, 1.5, 1),
+                    (0.8, 1.5, 1),
                     frame
                 )
 
@@ -624,112 +834,215 @@ class Stickman:
         shoulder=(0, 2.65),
         left_hand=(-0.55, 1.65),
         right_hand=(0.55, 1.65),
-        left_foot=(-0.23, 0.05),
-        right_foot=(0.23, 0.05),
+        left_foot=(-0.23, 0.07),
+        right_foot=(0.23, 0.07),
         head_tilt=0,
         emotion="neutral",
         facing=0,
         blink=False,
-        tear_phase=0
+        tear_phase=0,
+        talking=0.0,
+        arms_front=False
     ):
+
+        facing = clamp(
+            float(facing),
+            -1,
+            1
+        )
+
+        profile = abs(facing)
 
         key_location(
             self.root,
-            (position[0], position[1], 0),
+            (
+                position[0],
+                position[1],
+                0
+            ),
             frame
         )
 
         hip = Vector(hip)
         shoulder = Vector(shoulder)
 
-        chest = hip.lerp(
-            shoulder,
-            0.55
-        )
-
         set_line(
             self.body,
-            [
-                (*hip, 0.03),
-                (*chest, 0.03),
-                (*shoulder, 0.03)
-            ],
+            curved_points(
+                hip,
+                hip.lerp(shoulder, 0.55),
+                shoulder,
+                0.05,
+                count=5
+            ),
             frame
         )
 
-        for side, hand, arm in (
-            (-1, left_hand, self.left_arm),
-            (1, right_hand, self.right_arm)
+        for index, side, hand, arm in (
+            (
+                0, -1,
+                left_hand,
+                self.left_arm
+            ),
+            (
+                1, 1,
+                right_hand,
+                self.right_arm
+            )
         ):
 
+            shoulder_width = lerp(
+                0.16, 0.055, profile
+            )
+
             start = (
-                shoulder.x + side * 0.12,
+                shoulder.x
+                + side * shoulder_width,
                 shoulder.y - 0.08
             )
+
+            if profile > 0.5:
+
+                bend = (
+                    -1 if facing > 0
+                    else 1
+                )
+
+            else:
+
+                bend = side
 
             elbow, end = solve_joint(
                 start,
                 hand,
                 0.65,
                 0.65,
-                bend=side
+                bend=bend
             )
+
+            near_arm = (
+                side * facing >= 0
+            )
+
+            if arms_front:
+
+                z = 0.62 if near_arm else 0.48
+
+            else:
+
+                z = 0.16 if near_arm else -0.08
 
             set_line(
                 arm,
-                [
-                    (*start, 0.05),
-                    (*elbow, 0.05),
-                    (*end, 0.05)
-                ],
+                rounded_joint_points(
+                    start,
+                    elbow,
+                    end,
+                    z
+                ),
+                frame
+            )
+
+            key_location(
+                self.hands[index],
+                (*end, z + 0.015),
                 frame
             )
 
         for side, foot, leg in (
-            (-1, left_foot, self.left_leg),
-            (1, right_foot, self.right_leg)
+            (
+                -1,
+                left_foot,
+                self.left_leg
+            ),
+            (
+                1,
+                right_foot,
+                self.right_leg
+            )
         ):
 
+            hip_width = lerp(
+                0.13, 0.045, profile
+            )
+
             start = (
-                hip.x + side * 0.09,
+                hip.x + side * hip_width,
                 hip.y
             )
+
+            foot = (
+                foot[0],
+                max(0.07, foot[1])
+            )
+
+            if profile > 0.5:
+
+                bend = (
+                    1 if facing > 0
+                    else -1
+                )
+
+            else:
+
+                bend = -side
 
             knee, ankle = solve_joint(
                 start,
                 foot,
-                0.82,
-                0.82,
-                bend=-side
+                0.84,
+                0.84,
+                bend=bend
+            )
+
+            toe_direction = (
+                facing
+                if profile > 0.3
+                else side
             )
 
             toe = (
-                ankle[0] + (
-                    facing * 0.20
-                    if facing
-                    else side * 0.15
-                ),
+                ankle[0]
+                + toe_direction * 0.19,
                 ankle[1]
+            )
+
+            near_leg = (
+                side * facing >= 0
+            )
+
+            z = (
+                0.045
+                if near_leg
+                else -0.04
+            )
+
+            points = rounded_joint_points(
+                start,
+                knee,
+                ankle,
+                z
+            )
+
+            points.append(
+                (*toe, z)
             )
 
             set_line(
                 leg,
-                [
-                    (*start, 0.02),
-                    (*knee, 0.02),
-                    (*ankle, 0.02),
-                    (*toe, 0.02)
-                ],
+                points,
                 frame
             )
 
+        head_position = (
+            shoulder.x + facing * 0.025,
+            shoulder.y + 0.48,
+            0.08
+        )
+
         key_location(
             self.head_root,
-            (
-                shoulder.x,
-                shoulder.y + 0.48,
-                0.08
-            ),
+            head_position,
             frame
         )
 
@@ -748,7 +1061,8 @@ class Stickman:
             frame=frame,
             facing=facing,
             blink=blink,
-            tear_phase=tear_phase
+            tear_phase=tear_phase,
+            talking=talking
         )
 
 
@@ -765,9 +1079,12 @@ def create_floor(y=-3.5):
     )
 
     floor = bpy.context.object
+
     floor.name = "Floor"
 
-    floor.scale = (10, 4, 1)
+    floor.scale = (
+        10, 4, 1
+    )
 
     floor.data.materials.append(mat)
 
@@ -785,23 +1102,30 @@ def create_chair(
         (0.20, 0.14, 0.10, 1)
     )
 
-    parts = []
-
     segments = [
-        [(x - 0.48, y + 0.90, -0.10),
-         (x + 0.48, y + 0.90, -0.10)],
-
-        [(x - 0.40, y, -0.10),
-         (x - 0.40, y + 0.90, -0.10)],
-
-        [(x + 0.40, y, -0.10),
-         (x + 0.40, y + 0.90, -0.10)],
-
-        [(x - 0.48, y + 0.90, -0.10),
-         (x - 0.48, y + 2.0, -0.10)]
+        [
+            (x - 0.48, y + 0.90, -0.10),
+            (x + 0.48, y + 0.90, -0.10)
+        ],
+        [
+            (x - 0.40, y, -0.10),
+            (x - 0.40, y + 0.90, -0.10)
+        ],
+        [
+            (x + 0.40, y, -0.10),
+            (x + 0.40, y + 0.90, -0.10)
+        ],
+        [
+            (x - 0.48, y + 0.90, -0.10),
+            (x - 0.48, y + 2.0, -0.10)
+        ]
     ]
 
-    for index, points in enumerate(segments):
+    parts = []
+
+    for index, points in enumerate(
+        segments
+    ):
 
         parts.append(
             line(
