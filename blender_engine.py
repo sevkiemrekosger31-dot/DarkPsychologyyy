@@ -45,7 +45,13 @@ def setup_scene():
 
     scene = bpy.context.scene
 
-    scene.render.engine = "BLENDER_EEVEE_NEXT"
+    if bpy.app.version >= (4, 2, 0):
+        scene.render.engine = "BLENDER_EEVEE_NEXT"
+    else:
+        scene.render.engine = "BLENDER_EEVEE"
+
+    print("Blender version:", bpy.app.version_string)
+    print("Render engine:", scene.render.engine)
 
     scene.render.resolution_x = WIDTH
     scene.render.resolution_y = HEIGHT
