@@ -2,6 +2,8 @@
 import os
 import json
 import random
+import math
+import unicodedata
 import re
 from pathlib import Path
 from datetime import datetime, timezone
@@ -123,6 +125,7 @@ NARRATION RULES:
 VOICE DIRECTION:
 
 Assign an emotion to every scene.
+Use an integer pause_after_ms between 0 and 1000.
 
 Allowed emotions:
 
@@ -285,6 +288,9 @@ watermarks in visual prompts.
 
 def parse_response(response):
 
+    if getattr(response, "stop_reason", None) == "max_tokens":
+        raise ValueError("Claude response was truncated")
+
     text = "".join(
         block.text
         for block in response.content
@@ -308,6 +314,9 @@ def parse_response(response):
 
 def validate_script(data):
 
+    if not isinstance(data, dict):
+        raise ValueError("Expected a JSON object")
+
     required = [
         "title",
         "topic",
@@ -326,7 +335,21 @@ def validate_script(data):
                 f"Missing required field: {key}"
             )
 
+    for key in ("title", "topic", "category", "description", "music_mood", "character_reference"):
+        if not isinstance(data[key], str) or not data[key].strip():
+            raise ValueError(f"Invalid text field: {key}")
+        data[key] = data[key].strip()
+
+    for key in ("hashtags", "tags"):
+        if not isinstance(data[key], list) or not all(isinstance(x, str) and x.strip() for x in data[key]):
+            raise ValueError(f"Invalid list: {key}")
+
+    if data["music_mood"] not in {"emotional_piano", "melancholic_ambient", "warm_hopeful", "subtle_mystery", "peaceful_cinematic"}:
+        raise ValueError("Invalid music mood")
+
     scenes = data["scenes"]
+    if not isinstance(scenes, list):
+        raise ValueError("Scenes must be a list")
 
     if not 15 <= len(scenes) <= 20:
         raise ValueError(
@@ -363,6 +386,8 @@ def validate_script(data):
 
     for index, scene in enumerate(scenes, start=1):
 
+        if not isinstance(scene, dict):
+            raise ValueError(f"Scene {index}: expected object")
         for key in scene_fields:
             if key not in scene:
                 raise ValueError(
@@ -371,7 +396,18 @@ def validate_script(data):
 
         scene["id"] = index
 
-        if not 2 <= scene["duration_seconds"] <= 4:
+        for key in scene_fields:
+            if key not in {"id", "duration_seconds", "pause_after_ms"}:
+                if not isinstance(scene[key], str) or not scene[key].strip():
+                    raise ValueError(f"Scene {index}: invalid {key}")
+                scene[key] = scene[key].strip()
+
+        pause = scene["pause_after_ms"]
+        if type(pause) is not int or not 0 <= pause <= 1000:
+            raise ValueError(f"Scene {index}: pause must be 0–1000 ms")
+
+        seconds = scene["duration_seconds"]
+        if type(seconds) not in (int, float) or not math.isfinite(seconds) or not 2 <= seconds <= 4:
             raise ValueError(
                 f"Invalid scene duration: {index}"
             )
@@ -416,6 +452,11 @@ def validate_script(data):
     return data
 
 
+def normalize_topic(value):
+    value = unicodedata.normalize("NFKC", str(value)).casefold()
+    return " ".join(re.findall(r"\w+", value))
+
+
 def generate_script():
 
     config = load_config()
@@ -441,7 +482,6 @@ def generate_script():
             response = client.messages.create(
                 model=MODEL,
                 max_tokens=12000,
-                temperature=0.8,
                 messages=[
                     {
                         "role": "user",
@@ -450,23 +490,30 @@ def generate_script():
                 ]
             )
 
+        except Exception as error:
+            raise RuntimeError(f"Claude API request failed: {type(error).__name__}: {error}") from error
+
+        try:
             data = parse_response(response)
             data = validate_script(data)
+            if data["category"] != category["name"]:
+                raise ValueError("Category does not match selected category")
 
             recent = {
-                str(item.get("topic", "")).strip().lower()
+                normalize_topic(item.get("topic", ""))
                 for item in history[-100:]
                 if isinstance(item, dict)
             }
 
-            if data["topic"].strip().lower() in recent:
+            if normalize_topic(data["topic"]) in recent:
                 raise ValueError("Duplicate topic")
 
             data["created_at"] = datetime.now(
                 timezone.utc
             ).isoformat()
 
-            SCRIPT_FILE.write_text(
+            temp_file = SCRIPT_FILE.with_suffix(".tmp")
+            temp_file.write_text(
                 json.dumps(
                     data,
                     ensure_ascii=False,
@@ -474,6 +521,8 @@ def generate_script():
                 ),
                 encoding="utf-8"
             )
+
+            temp_file.replace(SCRIPT_FILE)
 
             print("Script generated successfully")
             print(f"Title: {data['title']}")
@@ -488,7 +537,7 @@ def generate_script():
 
             return data
 
-        except Exception as error:
+        except (ValueError, TypeError, KeyError) as error:
 
             last_error = error
             print(f"Attempt {attempt} failed: {error}")
