@@ -4,11 +4,81 @@ import math
 from blender_engine import smoothstep, lerp
 
 FPS = 30
+FOOT_Y = 0.07
+
+
+def clamp(value, low=0.0, high=1.0):
+    return max(low, min(high, value))
+
+
+def progress(frame, start, end):
+    return clamp(
+        (frame - start) / max(1, end - start)
+    )
 
 
 def blink_at(frame):
+    return frame % 103 in (0, 1, 2)
 
-    return frame % 97 in (0, 1, 2)
+
+def breath_at(frame, strength=0.018):
+    return math.sin(
+        frame / FPS * 2.1
+    ) * strength
+
+
+def mix_point(a, b, t):
+    return (
+        lerp(a[0], b[0], t),
+        lerp(a[1], b[1], t)
+    )
+
+
+def planted_foot(
+    distance,
+    stride,
+    offset,
+    direction
+):
+
+    cycle = distance / stride + offset
+
+    index = math.floor(cycle)
+    phase = cycle - index
+
+    stance = 0.62
+
+    anchor = (
+        index - offset + stance / 2
+    ) * stride
+
+    if phase < stance:
+
+        foot_world = anchor
+        lift = 0.0
+
+    else:
+
+        swing = (
+            (phase - stance)
+            / (1 - stance)
+        )
+
+        foot_world = lerp(
+            anchor,
+            anchor + stride,
+            smoothstep(swing)
+        )
+
+        lift = (
+            math.sin(math.pi * swing)
+            * 0.19
+        )
+
+    return (
+        direction * (foot_world - distance),
+        FOOT_Y + lift
+    )
 
 
 def walk(
@@ -21,67 +91,134 @@ def walk(
     emotion="exhausted"
 ):
 
-    direction = 1 if end_x >= start_x else -1
+    direction = (
+        1 if end_x >= start_x else -1
+    )
 
-    distance = abs(end_x - start_x)
+    total_distance = abs(
+        end_x - start_x
+    )
 
-    steps = max(1, round(distance / 0.65))
+    tired = emotion in (
+        "sad",
+        "exhausted",
+        "crying"
+    )
 
-    for frame in range(start_frame, end_frame + 1):
+    stride = 0.72 if tired else 0.88
 
-        t = (frame - start_frame) / max(
-            1, end_frame - start_frame
+    for frame in range(
+        start_frame,
+        end_frame + 1
+    ):
+
+        t = progress(
+            frame,
+            start_frame,
+            end_frame
         )
 
-        x = lerp(start_x, end_x, t)
+        travel = smoothstep(t)
 
-        phase = t * steps * math.pi
+        distance = (
+            total_distance * travel
+        )
 
-        swing = math.sin(phase)
+        x = (
+            start_x
+            + direction * distance
+        )
 
-        left_x = direction * swing * 0.32
-        right_x = -left_x
+        left_foot = planted_foot(
+            distance,
+            stride,
+            0.0,
+            direction
+        )
 
-        left_y = max(
-            0, math.cos(phase)
-        ) * 0.18
+        right_foot = planted_foot(
+            distance,
+            stride,
+            0.5,
+            direction
+        )
 
-        right_y = max(
-            0, -math.cos(phase)
-        ) * 0.18
+        stop = smoothstep(
+            (t - 0.88) / 0.12
+        )
 
-        tired = emotion in (
-            "sad", "exhausted", "crying"
+        left_foot = mix_point(
+            left_foot,
+            (-0.16, FOOT_Y),
+            stop
+        )
+
+        right_foot = mix_point(
+            right_foot,
+            (0.18, FOOT_Y),
+            stop
+        )
+
+        phase = (
+            distance / stride
+            * math.tau
+        )
+
+        swing = (
+            math.sin(phase)
+            * (1 - stop)
         )
 
         hip_y = (
-            1.48
-            + abs(math.sin(phase)) * 0.035
+            1.49
+            + abs(math.sin(phase))
+            * 0.025
+            * (1 - stop)
+        )
+
+        lean = (
+            0.15 if tired else 0.07
         )
 
         shoulder_y = (
-            hip_y + (0.96 if tired else 1.08)
+            hip_y
+            + (0.96 if tired else 1.06)
+        )
+
+        arm_swing = (
+            0.20 if tired else 0.35
         )
 
         character.pose(
             frame=frame,
             position=(x, ground),
+
             hip=(0, hip_y),
+
             shoulder=(
-                direction * (0.15 if tired else 0.06),
+                direction * lean,
                 shoulder_y
             ),
+
             left_hand=(
-                -direction * swing * 0.40 - 0.15,
-                1.65
+                -direction * swing * arm_swing
+                - 0.10,
+                1.47 + abs(swing) * 0.05
             ),
+
             right_hand=(
-                direction * swing * 0.40 + 0.15,
-                1.65
+                direction * swing * arm_swing
+                + 0.10,
+                1.49 + abs(swing) * 0.05
             ),
-            left_foot=(left_x, left_y + 0.07),
-            right_foot=(right_x, right_y + 0.07),
-            head_tilt=-direction * (12 if tired else 3),
+
+            left_foot=left_foot,
+            right_foot=right_foot,
+
+            head_tilt=(
+                -direction * (14 if tired else 4)
+            ),
+
             emotion=emotion,
             facing=direction,
             blink=blink_at(frame)
@@ -98,25 +235,44 @@ def idle(
     facing=0
 ):
 
-    for frame in range(start_frame, end_frame + 1):
+    tired = emotion in (
+        "sad",
+        "exhausted",
+        "crying"
+    )
 
-        breath = math.sin(
-            frame / FPS * 2.2
-        ) * 0.025
+    for frame in range(
+        start_frame,
+        end_frame + 1
+    ):
 
-        tired = emotion in (
-            "sad", "exhausted", "crying"
-        )
+        breath = breath_at(frame)
+
+        shoulder_y = (
+            2.45 if tired else 2.56
+        ) + breath
 
         character.pose(
             frame=frame,
             position=(x, ground),
-            hip=(0, 1.50),
+
+            hip=(0, 1.49),
+
             shoulder=(
-                facing * 0.10,
-                2.45 + breath if tired else 2.60 + breath
+                facing * 0.07,
+                shoulder_y
             ),
-            head_tilt=-facing * 10 if tired else 0,
+
+            left_hand=(-0.29, 1.47),
+            right_hand=(0.29, 1.47),
+
+            left_foot=(-0.16, FOOT_Y),
+            right_foot=(0.18, FOOT_Y),
+
+            head_tilt=(
+                -facing * 12 if tired else 0
+            ),
+
             emotion=emotion,
             facing=facing,
             blink=blink_at(frame)
@@ -133,40 +289,83 @@ def sit_down(
     emotion="exhausted"
 ):
 
-    for frame in range(start_frame, end_frame + 1):
+    for frame in range(
+        start_frame,
+        end_frame + 1
+    ):
 
         t = smoothstep(
-            (frame - start_frame)
-            / max(1, end_frame - start_frame)
+            progress(
+                frame,
+                start_frame,
+                end_frame
+            )
         )
 
-        hip_y = lerp(1.50, 0.98, t)
+        hip_y = lerp(
+            1.49, 0.98, t
+        )
 
-        hip_x = lerp(0, -facing * 0.10, t)
+        hip_x = lerp(
+            0, -facing * 0.12, t
+        )
 
-        shoulder_x = lerp(
-            0, facing * 0.28, t
+        lean = (
+            math.sin(t * math.pi)
+            * 0.20
+        )
+
+        shoulder_x = (
+            facing
+            * (lerp(0.15, 0.28, t) + lean)
+        )
+
+        shoulder_y = (
+            hip_y
+            + lerp(0.96, 0.87, t)
         )
 
         character.pose(
             frame=frame,
             position=(x, ground),
+
             hip=(hip_x, hip_y),
+
             shoulder=(
                 shoulder_x,
-                hip_y + lerp(1.08, 0.90, t)
+                shoulder_y
             ),
-            left_hand=(
-                facing * lerp(0.15, 0.55, t),
-                lerp(1.65, 1.05, t)
+
+            left_hand=mix_point(
+                (-0.29, 1.47),
+                (facing * 0.46, 1.08),
+                t
             ),
-            right_hand=(
-                facing * lerp(0.30, 0.65, t),
-                lerp(1.65, 1.10, t)
+
+            right_hand=mix_point(
+                (0.29, 1.47),
+                (facing * 0.63, 1.10),
+                t
             ),
-            left_foot=(facing * 0.45, 0.07),
-            right_foot=(facing * 0.70, 0.07),
-            head_tilt=-facing * 18 * t,
+
+            left_foot=mix_point(
+                (-0.16, FOOT_Y),
+                (facing * 0.48, FOOT_Y),
+                smoothstep(t / 0.30)
+            ),
+
+            right_foot=mix_point(
+                (0.18, FOOT_Y),
+                (facing * 0.68, FOOT_Y),
+                smoothstep(t / 0.30)
+            ),
+
+            head_tilt=lerp(
+                -facing * 14,
+                -facing * 22,
+                t
+            ),
+
             emotion=emotion,
             facing=facing,
             blink=blink_at(frame)
@@ -182,49 +381,98 @@ def seated_crying(
     facing=1
 ):
 
-    for frame in range(start_frame, end_frame + 1):
+    for frame in range(
+        start_frame,
+        end_frame + 1
+    ):
 
-        elapsed = (frame - start_frame) / FPS
-
-        tremble = math.sin(
-            elapsed * 15
-        ) * 0.025
-
-        breath = math.sin(
-            elapsed * 3
-        ) * 0.035
+        elapsed = (
+            frame - start_frame
+        ) / FPS
 
         raise_hands = smoothstep(
-            elapsed / 0.7
+            elapsed / 0.85
+        )
+
+        tremble = (
+            math.sin(frame / FPS * 12)
+            * 0.018
+            * raise_hands
+        )
+
+        breath = (
+            math.sin(frame / FPS * 3.5)
+            * 0.027
+        )
+
+        shoulder_x = (
+            facing * 0.28
+            + tremble
+        )
+
+        shoulder_y = (
+            1.85 + breath
+        )
+
+        head_x = (
+            shoulder_x
+            + facing * 0.025
+        )
+
+        head_y = (
+            shoulder_y + 0.48
         )
 
         character.pose(
             frame=frame,
             position=(x, ground),
-            hip=(-facing * 0.10, 0.98),
+
+            hip=(-facing * 0.12, 0.98),
+
             shoulder=(
-                facing * 0.32 + tremble,
-                1.85 + breath
+                shoulder_x,
+                shoulder_y
             ),
-            left_hand=(
-                facing * lerp(
-                    0.55, 0.18, raise_hands
+
+            left_hand=mix_point(
+                (facing * 0.46, 1.08),
+                (
+                    head_x - 0.16,
+                    head_y - 0.04
                 ),
-                lerp(1.05, 2.25, raise_hands)
+                raise_hands
             ),
-            right_hand=(
-                facing * lerp(
-                    0.65, 0.52, raise_hands
+
+            right_hand=mix_point(
+                (facing * 0.63, 1.10),
+                (
+                    head_x + 0.20,
+                    head_y - 0.08
                 ),
-                lerp(1.10, 2.25, raise_hands)
+                raise_hands
             ),
-            left_foot=(facing * 0.45, 0.07),
-            right_foot=(facing * 0.70, 0.07),
-            head_tilt=-facing * 25,
+
+            left_foot=(
+                facing * 0.48,
+                FOOT_Y
+            ),
+
+            right_foot=(
+                facing * 0.68,
+                FOOT_Y
+            ),
+
+            head_tilt=(
+                -facing * 24
+                + tremble * 25
+            ),
+
             emotion="crying",
             facing=facing,
             blink=blink_at(frame),
-            tear_phase=elapsed * 0.8
+            tear_phase=frame / FPS * 0.7,
+
+            arms_front=True
         )
 
 
@@ -237,52 +485,120 @@ def stand_up(
     facing=1
 ):
 
-    for frame in range(start_frame, end_frame + 1):
+    for frame in range(
+        start_frame,
+        end_frame + 1
+    ):
 
-        t = smoothstep(
-            (frame - start_frame)
-            / max(1, end_frame - start_frame)
+        t = progress(
+            frame,
+            start_frame,
+            end_frame
         )
 
-        hip_y = lerp(0.98, 1.50, t)
+        release = smoothstep(
+            t / 0.22
+        )
 
-        lean = math.sin(
-            t * math.pi
-        ) * 0.30
+        rise = smoothstep(
+            (t - 0.18) / 0.82
+        )
+
+        hip_y = lerp(
+            0.98, 1.49, rise
+        )
+
+        hip_x = lerp(
+            -facing * 0.12,
+            0,
+            rise
+        )
+
+        lean = (
+            math.sin(rise * math.pi)
+            * 0.24
+        )
+
+        shoulder_x = (
+            facing
+            * (lerp(0.28, 0.07, rise) + lean)
+        )
+
+        shoulder_y = (
+            hip_y
+            + lerp(0.87, 1.06, rise)
+        )
+
+        left_hand = mix_point(
+            (facing * 0.28 - 0.16, 2.29),
+            (facing * 0.46, 1.08),
+            release
+        )
+
+        right_hand = mix_point(
+            (facing * 0.28 + 0.20, 2.25),
+            (facing * 0.63, 1.10),
+            release
+        )
+
+        left_hand = mix_point(
+            left_hand,
+            (-0.29, 1.47),
+            rise
+        )
+
+        right_hand = mix_point(
+            right_hand,
+            (0.29, 1.47),
+            rise
+        )
 
         character.pose(
             frame=frame,
             position=(x, ground),
-            hip=(
-                lerp(-facing * 0.10, 0, t),
-                hip_y
-            ),
+
+            hip=(hip_x, hip_y),
+
             shoulder=(
-                facing * (0.28 * (1 - t) + lean),
-                hip_y + lerp(0.90, 1.08, t)
+                shoulder_x,
+                shoulder_y
             ),
-            left_hand=(
-                lerp(facing * 0.55, -0.40, t),
-                lerp(1.05, 1.65, t)
+
+            left_hand=left_hand,
+            right_hand=right_hand,
+
+            left_foot=mix_point(
+                (facing * 0.48, FOOT_Y),
+                (-0.16, FOOT_Y),
+                smoothstep(
+                    (t - 0.72) / 0.28
+                )
             ),
-            right_hand=(
-                lerp(facing * 0.65, 0.40, t),
-                lerp(1.10, 1.65, t)
+
+            right_foot=mix_point(
+                (facing * 0.68, FOOT_Y),
+                (0.18, FOOT_Y),
+                smoothstep(
+                    (t - 0.72) / 0.28
+                )
             ),
-            left_foot=(
-                lerp(facing * 0.45, -0.23, t),
-                0.07
-            ),
-            right_foot=(
-                lerp(facing * 0.70, 0.23, t),
-                0.07
-            ),
+
             head_tilt=lerp(
-                -facing * 20, 0, t
+                -facing * 24,
+                0,
+                rise
             ),
-            emotion="sad" if t < 0.5 else "hopeful",
+
+            emotion=(
+                "sad"
+                if t < 0.65
+                else "hopeful"
+            ),
+
             facing=facing,
-            blink=blink_at(frame)
+            blink=blink_at(frame),
+
+            arms_front=True
         )
 
 
@@ -295,27 +611,29 @@ def hug(
     ground=-3.5
 ):
 
-    for frame in range(start_frame, end_frame + 1):
+    for frame in range(
+        start_frame,
+        end_frame + 1
+    ):
 
-        t = (
-            (frame - start_frame)
-            / max(1, end_frame - start_frame)
+        t = progress(
+            frame,
+            start_frame,
+            end_frame
         )
 
-        approach = smoothstep(t / 0.45)
+        approach = smoothstep(
+            t / 0.40
+        )
 
         embrace = smoothstep(
-            (t - 0.20) / 0.40
+            (t - 0.20) / 0.35
         )
 
         separation = lerp(
-            0.95, 0.48, approach
-        )
-
-        sway = (
-            math.sin(t * math.pi * 2)
-            * 0.025
-            * embrace
+            0.875,
+            0.53,
+            approach
         )
 
         for character, side in (
@@ -328,44 +646,110 @@ def hug(
             x = (
                 center_x
                 + side * separation
-                + sway
             )
+
+            breath = (
+                math.sin(frame / FPS * 2.0)
+                * 0.012
+                * embrace
+            )
+
+            travel = (
+                0.875 - separation
+            )
+
+            planted = (
+                -facing * travel
+            )
+
+            step = smoothstep(
+                (t - 0.15) / 0.25
+            )
+
+            lift = (
+                math.sin(step * math.pi)
+                * 0.13
+            )
+
+            left_foot = (
+                -0.16 + planted * (1 - step),
+                FOOT_Y
+            )
+
+            right_foot = (
+                0.18 + planted * (1 - step),
+                FOOT_Y + lift
+            )
+
+            if side == -1:
+
+                left_target = (
+                    facing * 0.88,
+                    2.28
+                )
+
+                right_target = (
+                    facing * 0.74,
+                    1.97
+                )
+
+            else:
+
+                left_target = (
+                    facing * 0.74,
+                    1.97
+                )
+
+                right_target = (
+                    facing * 0.88,
+                    2.28
+                )
 
             character.pose(
                 frame=frame,
                 position=(x, ground),
-                hip=(0, 1.50),
+
+                hip=(0, 1.49),
+
                 shoulder=(
-                    facing * 0.10 * embrace,
-                    2.55
+                    facing * 0.045 * embrace,
+                    2.55 + breath
                 ),
-                left_hand=(
-                    lerp(
-                        -0.40,
-                        facing * 0.65,
-                        embrace
-                    ),
-                    lerp(1.65, 2.25, embrace)
+
+                left_hand=mix_point(
+                    (-0.29, 1.47),
+                    left_target,
+                    embrace
                 ),
-                right_hand=(
-                    lerp(
-                        0.40,
-                        facing * 0.78,
-                        embrace
-                    ),
-                    lerp(1.65, 2.05, embrace)
+
+                right_hand=mix_point(
+                    (0.29, 1.47),
+                    right_target,
+                    embrace
                 ),
-                left_foot=(-0.23, 0.07),
-                right_foot=(0.23, 0.07),
-                head_tilt=-facing * 12 * embrace,
+
+                left_foot=left_foot,
+                right_foot=right_foot,
+
+                head_tilt=(
+                    -facing * 9 * embrace
+                ),
+
                 emotion=(
                     "worried"
                     if t < 0.25
                     else "loving"
                 ),
-                facing=facing,
+
+                facing=(
+                    facing
+                    * lerp(1.0, 0.65, embrace)
+                ),
+
                 blink=(
                     blink_at(frame)
-                    or t > 0.65
-                )
+                    or t > 0.72
+                ),
+
+                arms_front=True
             )
