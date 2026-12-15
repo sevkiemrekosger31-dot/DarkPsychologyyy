@@ -25,49 +25,28 @@ MODEL = os.getenv(
 )
 
 ALLOWED_EMOTIONS = {
-    "neutral",
-    "sad",
-    "crying",
-    "happy",
-    "exhausted",
-    "mysterious",
-    "loving",
-    "worried",
-    "hopeful",
-    "angry"
+    "neutral", "sad", "crying", "happy",
+    "exhausted", "mysterious", "loving",
+    "worried", "hopeful", "angry"
 }
 
 ALLOWED_ACTIONS = {
-    "standing",
-    "walking",
-    "sitting",
-    "working",
-    "hugging",
-    "crying",
-    "lowering the head",
-    "arguing",
-    "comforting",
-    "holding hands",
-    "smiling",
-    "phone",
-    "door"
+    "standing", "walking", "sitting",
+    "working", "hugging", "crying",
+    "lowering the head", "arguing",
+    "comforting", "holding hands",
+    "smiling", "phone", "door"
 }
 
 ALLOWED_CAMERAS = {
-    "wide shot",
-    "slow zoom in",
-    "slow zoom out",
-    "close up",
-    "face close up",
-    "horizontal tracking",
-    "vertical pan",
-    "static shot"
+    "wide shot", "slow zoom in",
+    "slow zoom out", "close up",
+    "face close up", "horizontal tracking",
+    "vertical pan", "static shot"
 }
 
 ALLOWED_STYLES = {
-    "classic",
-    "short_hair",
-    "long_hair"
+    "classic", "short_hair", "long_hair"
 }
 
 ALLOWED_MUSIC = {
@@ -80,11 +59,7 @@ ALLOWED_MUSIC = {
 
 
 def clamp(value, minimum, maximum):
-
-    return max(
-        minimum,
-        min(maximum, value)
-    )
+    return max(minimum, min(maximum, value))
 
 
 def number(value, default, minimum, maximum):
@@ -99,23 +74,25 @@ def number(value, default, minimum, maximum):
         if not math.isfinite(value):
             return default
 
-        return clamp(
-            value,
-            minimum,
-            maximum
-        )
+        return clamp(value, minimum, maximum)
 
     except (ValueError, TypeError):
 
         return default
 
 
+def safe_text(value, default=""):
+
+    if isinstance(value, str) and value.strip():
+        return value.strip()
+
+    return default
+
+
 def load_config():
 
     return json.loads(
-        CONFIG_FILE.read_text(
-            encoding="utf-8"
-        )
+        CONFIG_FILE.read_text(encoding="utf-8")
     )
 
 
@@ -124,9 +101,7 @@ def load_history():
     if HISTORY_FILE.exists():
 
         data = json.loads(
-            HISTORY_FILE.read_text(
-                encoding="utf-8"
-            )
+            HISTORY_FILE.read_text(encoding="utf-8")
         )
 
         if isinstance(data, list):
@@ -185,7 +160,7 @@ RECENT CONTENT TO AVOID:
 {json.dumps(history[-100:], ensure_ascii=False)}
 
 The production rules below take priority over
-older visual and duration settings in the configuration.
+older visual and duration settings.
 
 MISSION:
 
@@ -193,9 +168,10 @@ Create a deeply relatable emotional animated
 short film using simple 2D stick figures.
 
 Make viewers recognize themselves, their
-relationships or their own emotional experiences.
+relationships and their emotional experiences.
 
-Tell stories instead of delivering generic lectures.
+Tell specific human stories instead of
+generic motivational lectures.
 
 CONTENT SUBJECTS:
 
@@ -220,13 +196,13 @@ Self-respect.
 Emotional intelligence.
 Personal growth.
 
-Possible story examples:
+STORY EXAMPLES:
 
 A husband spends the entire day carrying
 responsibilities but smiles when he sees his family.
 
 A wife feels emotionally exhausted but cannot
-find the words to explain what she is feeling.
+find the words to explain her feelings.
 
 Two people love each other but slowly stop
 communicating.
@@ -234,8 +210,14 @@ communicating.
 Someone feels lonely even when surrounded
 by people.
 
-A person finally recognizes a manipulative
+Someone cannot understand why they feel sad
+even though their life appears normal.
+
+A person recognizes a manipulative
 relationship pattern.
+
+A parent hides their exhaustion to make
+their child feel safe.
 
 Choose ONE central subject.
 
@@ -245,25 +227,23 @@ Do not diagnose viewers.
 Do not invent psychological research.
 Do not use gender stereotypes.
 Do not romanticize depression.
-Do not present manipulation as a desirable skill.
+Do not glorify manipulation.
 Encourage appropriate support when relevant.
 
 STORY STRUCTURE:
 
 1. Immediate emotional hook.
 2. Establish the situation visually.
-3. Develop the emotional conflict.
+3. Develop emotional conflict.
 4. Show a meaningful turning point.
 5. Deliver a memorable ending.
 
-The opening must create curiosity within
-the first two seconds.
+The opening must create curiosity
+within the first two seconds.
 
 Do not introduce the channel.
 
-Avoid generic motivational speeches.
-
-Show specific recognizable human experiences.
+Use specific recognizable human experiences.
 
 NARRATION:
 
@@ -271,11 +251,11 @@ Natural American English.
 
 Target 85 to 105 spoken words.
 
-Accepted range: 75 to 115 words.
+Accepted range: 75 to 125 words.
 
 Create 15 to 18 scenes.
 
-Each scene should contain a short meaningful
+Each scene must contain a meaningful
 piece of narration.
 
 Target planned duration: 45 to 55 seconds.
@@ -289,7 +269,7 @@ connected to the opening.
 
 VOICE DIRECTION:
 
-Assign a specific emotion to each scene.
+Assign a specific emotion to every scene.
 
 Allowed emotions:
 
@@ -307,14 +287,11 @@ angry
 Use believable human delivery.
 
 Sad narration should sound vulnerable.
-
 Happy narration should sound genuinely warm.
-
 Angry narration should sound controlled.
-
 Hopeful endings should become uplifting.
 
-Do not exaggerate crying or emotional distress.
+Do not exaggerate emotional distress.
 
 pause_after_ms must be between 0 and 200.
 
@@ -322,16 +299,13 @@ Normally use 50 to 120 milliseconds.
 
 VISUAL STYLE:
 
-All human characters are animated 2D stick figures.
+All human characters are animated
+2D stick figures.
 
 Cream-colored round heads.
-
 Bold dark line arms, legs and torso.
-
 Simple expressive eyes and mouths.
-
 Consistent character appearance.
-
 Cinematic illustrated environments.
 
 No realistic human anatomy.
@@ -342,11 +316,12 @@ No 3D characters.
 
 CHARACTER IDENTITY SYSTEM:
 
-Create a cast of one to three recurring characters.
+Create a cast of one to three recurring
+characters.
 
-Each character must have a permanent character_id.
+Each character has a permanent character_id.
 
-Example:
+Examples:
 
 A
 B
@@ -360,33 +335,30 @@ long_hair
 
 Hair styles distinguish characters visually.
 
-Do not change a character's style between scenes.
+Do not change character style between scenes.
 
-Use distinct styles for recurring characters
-whenever possible.
+Use distinct styles for recurring characters.
 
 Character appearance is independent of gender.
 
-Adult scale: approximately 1.45 to 1.70.
+Adult scale: 1.45 to 1.70.
+Child scale: 0.85 to 1.10.
 
-Child scale: approximately 0.85 to 1.10.
-
-Maintain the same scale for each character
-throughout the story.
+Maintain consistent scale for each character.
 
 Use camera movement instead of changing
 character scale for close-ups.
 
-Each scene must explicitly define its visible
-characters.
+Each scene must explicitly define
+its visible characters.
 
 Do not show every character in every scene.
 
-Use the characters required by the story.
+Use only characters required by the story.
 
 CHARACTER ACTION SYSTEM:
 
-The animation engine supports these actions:
+Supported actions:
 
 standing
 walking
@@ -402,32 +374,25 @@ smiling
 phone
 door
 
-Use ONLY these actions.
-
-ACTION DETAILS:
+Use ONLY supported actions.
 
 standing:
-Character stands naturally with subtle movement.
+Natural subtle body movement.
 
 walking:
-Character walks in the specified facing direction.
+Walk in the specified facing direction.
 
 sitting:
-The animation engine automatically draws a chair.
-The character sits on that chair.
+The animation engine draws a chair.
 
 working:
-The animation engine automatically draws a chair,
-desk and notebook.
-The character performs a simple working gesture.
+The engine draws a chair, desk and notebook.
 
 phone:
-The animation engine draws a phone in the
-character's hand.
+The engine draws a phone in the hand.
 
 door:
-The animation engine draws a door and animates
-the door opening.
+The engine draws and animates a door.
 
 hugging:
 Exactly two characters approach and embrace.
@@ -436,29 +401,25 @@ holding hands:
 Exactly two characters reach toward each other.
 
 crying:
-Character raises hands toward the face
-and displays animated tears.
+Hands move toward the face with animated tears.
 
 lowering the head:
-Character gradually lowers the head.
+The character gradually lowers their head.
 
 arguing:
-Character performs an expressive arm gesture.
+Expressive arm gestures.
 
 comforting:
-Character reaches toward another person.
+Reach toward another person.
 
 smiling:
-Character displays a warm facial expression.
+Warm facial expression.
 
 Do not request unsupported actions such as
 driving, eating, cooking, typing on a laptop,
 lying in bed or climbing stairs.
 
-Do not describe actions that cannot be shown
-by the animation engine.
-
-The narration and character action must agree.
+Narration and visible action must agree.
 
 If narration says a person is sitting,
 use sitting or working.
@@ -474,12 +435,10 @@ use hugging for both characters.
 
 EMOTIONAL TRANSITIONS:
 
-Each character has:
+Every character has:
 
 expression
 end_expression
-
-These can be different.
 
 Example:
 
@@ -493,17 +452,12 @@ Use emotional transitions at meaningful moments.
 
 Do not change expressions randomly.
 
-For a character who remains sad:
-
-expression: sad
-end_expression: sad
+If emotion remains unchanged,
+use the same value for both fields.
 
 CHARACTER POSITIONING:
 
-x is the normalized horizontal position.
-
-0.0 means the left edge.
-1.0 means the right edge.
+x is normalized horizontal position.
 
 Keep x between 0.18 and 0.82.
 
@@ -511,7 +465,7 @@ ground_y is the foot contact position.
 
 Default ground_y: 0.76.
 
-Characters sharing the same floor must have
+Characters sharing a floor must have
 the same ground_y.
 
 Facing values:
@@ -519,47 +473,47 @@ Facing values:
 1 means right.
 -1 means left.
 
-For a conversation:
+Conversation:
 
 Character A x: 0.32, facing: 1.
 Character B x: 0.68, facing: -1.
 
-For walking together:
+Walking together:
 
 Both characters face the same direction.
 
-For hugging:
+Hugging:
 
 Character A x: 0.41, facing: 1.
 Character B x: 0.59, facing: -1.
 
 Both use hugging.
 
-For holding hands:
+Holding hands:
 
 Character A x: 0.36, facing: 1.
 Character B x: 0.64, facing: -1.
 
 Both use holding hands.
 
-For opening a door:
+Opening a door:
 
 Use one character.
 
-Place the character around x: 0.35 when
-facing right.
+Place character around x: 0.35
+when facing right.
 
-Place the character around x: 0.65 when
-facing left.
+Place character around x: 0.65
+when facing left.
 
-For working:
+Working:
 
-Use one character when possible.
+Use one character.
 
 Leave space in front of the character
 for the procedural desk.
 
-For a lonely scene:
+Lonely scenes:
 
 Use one character.
 
@@ -568,62 +522,70 @@ of every single scene.
 
 BACKGROUND GENERATION:
 
+Every scene must have a unique visual_prompt.
+
+Create 15 to 18 visually distinct
+background compositions.
+
+Do not reuse an identical composition.
+
+When returning to the same location,
+maintain architecture, decoration,
+lighting and visual identity.
+
+Change framing, composition, environmental
+details and visual emphasis.
+
+Do not use extreme perspectives.
+
 Backgrounds are generated separately.
 
-The background MUST contain no humans,
-stick figures, human silhouettes or reflections.
+The background must contain no humans,
+stick figures, silhouettes or reflections.
 
 The animation engine draws all characters.
 
 The animation engine also draws interactive
 chairs, desks, notebooks, phones and doors.
 
-Do NOT request those interactive objects
-inside the generated background.
+Do not request these interactive objects
+in the foreground of generated backgrounds.
 
-For sitting scenes:
+Sitting scenes:
 
-Describe an empty room with a clear floor
-where the animation engine can place a chair.
+Describe an empty room with clear floor
+space for the procedural chair.
 
-For working scenes:
+Working scenes:
 
-Describe an office environment with an
-unobstructed foreground.
+Describe an office with unobstructed foreground.
 
 Do not request a foreground desk or chair.
 
-For door scenes:
+Door scenes:
 
-Describe a room with a clear empty wall
-and floor where the engine can draw a door.
+Describe a room with clear empty wall
+and floor space for the procedural door.
 
-Do not request another foreground door.
+Phone scenes:
 
-For phone scenes:
-
-Do not request a phone in the background.
+Do not request a foreground phone.
 
 Use a clearly visible horizontal floor plane.
 
 Avoid steep slopes and impossible perspectives.
 
 The foot contact position is approximately
-76 percent down from the top of the image.
+76 percent down from the top.
 
 Keep the central foreground unobstructed.
 
-Furniture and decorative objects can appear
-in the distant background or at the edges.
-
-Do not place objects over the characters.
-
-Maintain consistent visual atmosphere for
-scenes taking place in the same location.
+Furniture and decorative objects may appear
+in distant backgrounds or at the edges.
 
 LOCATION CONTINUITY:
 
-Each scene must include location_id.
+Each scene includes location_id.
 
 Reuse the same location_id for the same
 physical environment and lighting conditions.
@@ -635,15 +597,20 @@ street_evening
 living_room_night
 bedroom_night
 
-Scenes with the same location_id should have
-the same background description.
+The background field describes the shared
+location identity.
 
-Use a new location_id when the location
-or lighting meaningfully changes.
+The visual_prompt describes a UNIQUE
+composition for that particular scene.
+
+Same location does not mean identical image.
+
+Use new location IDs when the physical
+location or lighting changes.
 
 CAMERA SYSTEM:
 
-Allowed camera descriptions:
+Allowed cameras:
 
 wide shot
 slow zoom in
@@ -660,29 +627,20 @@ Use face close up for emotional revelations.
 
 Use horizontal tracking for walking.
 
-Use focus_character to identify the visible
-character that the camera should focus on.
-
-focus_character is a zero-based index
+focus_character is the zero-based index
 inside the scene characters array.
 
-Use close-ups intentionally.
-
-Avoid repeating the same camera for
-more than two consecutive scenes.
+Avoid repeating the same camera for more
+than two consecutive scenes.
 
 ENVIRONMENT MOTION:
-
-Allowed examples:
 
 none
 rain
 floating dust
 light particles
 
-Rain is appropriate for outdoor scenes.
-
-Avoid rain inside buildings.
+Use rain only for appropriate outdoor scenes.
 
 Use environmental movement sparingly.
 
@@ -748,11 +706,11 @@ Use this exact structure:
       "character_action": "standing",
       "ground_y": 0.76,
       "location_id": "living_room_evening",
-      "background": "Warm illustrated living room with unobstructed foreground floor",
+      "background": "Warm illustrated living room with clear foreground floor",
       "camera": "wide shot",
       "focus_character": 0,
       "environment_motion": "floating dust",
-      "visual_prompt": "Cinematic illustrated empty living room, amber evening light, clear horizontal foreground floor, no people, no text",
+      "visual_prompt": "Unique cinematic composition of an empty warm living room with amber evening light and a clear horizontal foreground floor, no people",
       "characters": [
         {{
           "character_id": "A",
@@ -785,9 +743,12 @@ Generate all 15 to 18 scenes.
 
 Use 85 to 105 narration words.
 
-Maintain character identity and location continuity.
+Maintain character identity.
 
-Make the characters physically act out
+Create a unique visual composition
+for every scene.
+
+Make characters physically act out
 the emotional story.
 
 Return valid JSON only.
@@ -796,11 +757,7 @@ Return valid JSON only.
 
 def parse_response(response):
 
-    if getattr(
-        response,
-        "stop_reason",
-        None
-    ) == "max_tokens":
+    if getattr(response, "stop_reason", None) == "max_tokens":
 
         raise ValueError(
             "Claude response was truncated"
@@ -838,15 +795,27 @@ def normalize_emotion(value):
         "tired": "exhausted",
         "anxious": "worried",
         "upset": "sad",
-        "frustrated": "angry"
+        "frustrated": "angry",
+        "depressed": "sad",
+        "heartbroken": "sad",
+        "confused": "worried",
+        "calm": "neutral",
+        "peaceful": "hopeful",
+        "affectionate": "loving",
+        "vulnerable": "sad"
     }
 
     value = aliases.get(value, value)
 
-    if value not in ALLOWED_EMOTIONS:
-        return "neutral"
+    if value in ALLOWED_EMOTIONS:
+        return value
 
-    return value
+    for emotion in ALLOWED_EMOTIONS:
+
+        if emotion in value:
+            return emotion
+
+    return "neutral"
 
 
 def normalize_action(value):
@@ -923,7 +892,9 @@ def normalize_style(value):
         "female": "long_hair",
         "woman": "long_hair",
         "character_a": "short_hair",
-        "character_b": "long_hair"
+        "character_b": "long_hair",
+        "short hair": "short_hair",
+        "long hair": "long_hair"
     }
 
     value = aliases.get(value, value)
@@ -935,6 +906,14 @@ def normalize_style(value):
 
 
 def normalize_facing(value):
+
+    if isinstance(value, str):
+
+        if value.lower().strip() == "left":
+            return -1
+
+        if value.lower().strip() == "right":
+            return 1
 
     try:
 
@@ -953,7 +932,9 @@ def validate_cast(data):
         raise ValueError("Missing cast array")
 
     if not 1 <= len(supplied) <= 3:
-        raise ValueError("Cast must contain 1 to 3 characters")
+        raise ValueError(
+            "Cast must contain 1 to 3 characters"
+        )
 
     cast = {}
 
@@ -962,23 +943,19 @@ def validate_cast(data):
         if not isinstance(character, dict):
             raise ValueError("Invalid cast character")
 
-        character_id = str(
-            character.get(
-                "character_id",
-                chr(65 + index)
-            )
-        ).strip().upper()
-
-        if not character_id:
-            raise ValueError("Empty character ID")
+        character_id = safe_text(
+            character.get("character_id"),
+            chr(65 + index)
+        ).upper()
 
         if character_id in cast:
             raise ValueError("Duplicate character ID")
 
         cast[character_id] = {
             "character_id": character_id,
-            "role": str(
-                character.get("role", "Character")
+            "role": safe_text(
+                character.get("role"),
+                "Character"
             ),
             "style": normalize_style(
                 character.get("style", "classic")
@@ -1019,6 +996,62 @@ def validate_cast(data):
     return cast
 
 
+def repair_scene_fields(scene, index):
+
+    supplied = scene.get("characters", [])
+
+    primary = (
+        supplied[0]
+        if isinstance(supplied, list)
+        and supplied
+        and isinstance(supplied[0], dict)
+        else {}
+    )
+
+    primary_expression = safe_text(
+        primary.get("expression"),
+        "neutral"
+    )
+
+    primary_action = safe_text(
+        primary.get("action"),
+        "standing"
+    )
+
+    scene["id"] = index
+
+    defaults = {
+        "expression": primary_expression,
+        "character_action": primary_action,
+        "emotion": primary_expression,
+        "voice_direction": "Natural emotional delivery",
+        "camera": "slow zoom in",
+        "environment_motion": "none",
+        "background": safe_text(
+            scene.get("visual_prompt"),
+            "Empty cinematic illustrated room with clear floor"
+        ),
+        "location_id": f"location_{index}"
+    }
+
+    for key, default in defaults.items():
+
+        if not safe_text(scene.get(key)):
+
+            scene[key] = default
+
+            print(
+                f"Scene {index}: repaired missing {key}"
+            )
+
+    scene["visual_prompt"] = safe_text(
+        scene.get("visual_prompt"),
+        scene["background"]
+    )
+
+    return scene
+
+
 def validate_characters(scene, cast):
 
     ground = number(
@@ -1032,60 +1065,77 @@ def validate_characters(scene, cast):
 
     supplied = scene.get("characters")
 
-    if not isinstance(supplied, list):
-        raise ValueError(
-            f"Scene {scene['id']}: missing characters"
-        )
+    if not isinstance(supplied, list) or not supplied:
 
-    if not 1 <= len(supplied) <= 3:
-        raise ValueError(
-            f"Scene {scene['id']}: invalid character count"
+        first_id = next(iter(cast))
+
+        supplied = [{
+            "character_id": first_id,
+            "x": 0.50,
+            "expression": scene["expression"],
+            "end_expression": scene["expression"],
+            "action": scene["character_action"],
+            "facing": 1
+        }]
+
+        print(
+            f"Scene {scene['id']}: repaired missing characters"
         )
 
     characters = []
     used_ids = set()
 
-    for character in supplied:
+    for character in supplied[:3]:
 
         if not isinstance(character, dict):
-            raise ValueError("Invalid character")
+            continue
 
-        character_id = str(
-            character.get("character_id", "")
-        ).strip().upper()
+        character_id = safe_text(
+            character.get("character_id")
+        ).upper()
 
         if character_id not in cast:
 
-            raise ValueError(
-                f"Unknown character ID: {character_id}"
-            )
+            available = [
+                key for key in cast
+                if key not in used_ids
+            ]
+
+            if not available:
+                continue
+
+            character_id = available[0]
 
         if character_id in used_ids:
-
-            raise ValueError(
-                f"Duplicate character in scene: {character_id}"
-            )
+            continue
 
         used_ids.add(character_id)
 
         identity = cast[character_id]
 
         expression = normalize_emotion(
-            character.get(
-                "expression",
+            safe_text(
+                character.get("expression"),
                 scene["expression"]
             )
         )
 
         action = normalize_action(
-            character.get(
-                "action",
+            safe_text(
+                character.get("action"),
                 scene["character_action"]
             )
         )
 
         if action == "smiling":
             expression = "happy"
+
+        end_expression = normalize_emotion(
+            safe_text(
+                character.get("end_expression"),
+                expression
+            )
+        )
 
         characters.append({
             "character_id": character_id,
@@ -1099,16 +1149,28 @@ def validate_characters(scene, cast):
             "scale": identity["scale"],
             "style": identity["style"],
             "expression": expression,
-            "end_expression": normalize_emotion(
-                character.get(
-                    "end_expression",
-                    expression
-                )
-            ),
+            "end_expression": end_expression,
             "action": action,
             "facing": normalize_facing(
                 character.get("facing", 1)
             )
+        })
+
+    if not characters:
+
+        first_id = next(iter(cast))
+        identity = cast[first_id]
+
+        characters.append({
+            "character_id": first_id,
+            "x": 0.50,
+            "ground_y": ground,
+            "scale": identity["scale"],
+            "style": identity["style"],
+            "expression": scene["expression"],
+            "end_expression": scene["expression"],
+            "action": "standing",
+            "facing": 1
         })
 
     focus_index = int(
@@ -1131,18 +1193,19 @@ def validate_characters(scene, cast):
         for character in characters
     }
 
-    if (
-        "hugging" in actions
-        or "holding hands" in actions
-    ) and len(characters) != 2:
-
-        raise ValueError(
-            "Hugging and holding hands require two characters"
-        )
-
     if len(characters) == 1:
 
         character = characters[0]
+
+        if character["action"] in {
+            "hugging",
+            "holding hands"
+        }:
+
+            raise ValueError(
+                f"Scene {scene['id']}: "
+                "interaction requires two characters"
+            )
 
         if character["action"] == "door":
 
@@ -1185,7 +1248,8 @@ def validate_characters(scene, cast):
         if "door" in actions or "working" in actions:
 
             raise ValueError(
-                "Door and working scenes require one character"
+                f"Scene {scene['id']}: "
+                "door and working require one character"
             )
 
         if "hugging" in actions:
@@ -1250,7 +1314,8 @@ def validate_characters(scene, cast):
         }):
 
             raise ValueError(
-                "Unsupported three-character interaction"
+                f"Scene {scene['id']}: "
+                "unsupported three-character interaction"
             )
 
         positions = [
@@ -1268,14 +1333,20 @@ def validate_characters(scene, cast):
     scene["characters"] = characters
 
     scene["focus_character"] = next(
-        index
-        for index, character in enumerate(characters)
-        if character["character_id"] == focus_id
+        (
+            index
+            for index, character in enumerate(characters)
+            if character["character_id"] == focus_id
+        ),
+        0
     )
 
-    primary = characters[scene["focus_character"]]
+    primary = characters[
+        scene["focus_character"]
+    ]
 
     scene["expression"] = primary["expression"]
+
     scene["character_action"] = primary["action"]
 
     return scene
@@ -1291,10 +1362,6 @@ def validate_script(data):
         "topic",
         "category",
         "description",
-        "hashtags",
-        "tags",
-        "music_mood",
-        "character_reference",
         "cast",
         "scenes"
     ]
@@ -1308,34 +1375,53 @@ def validate_script(data):
         "title",
         "topic",
         "category",
-        "description",
-        "character_reference"
+        "description"
     ):
 
-        if (
-            not isinstance(data[key], str)
-            or not data[key].strip()
-        ):
+        value = safe_text(data.get(key))
 
+        if not value:
             raise ValueError(
                 f"Invalid text field: {key}"
             )
 
-        data[key] = data[key].strip()
+        data[key] = value
 
-    for key in ("hashtags", "tags"):
+    data["character_reference"] = safe_text(
+        data.get("character_reference"),
+        "Consistent cinematic 2D stick figures"
+    )
 
-        if not isinstance(data[key], list):
-            raise ValueError(f"Invalid list: {key}")
+    default_lists = {
+        "hashtags": [
+            "#Psychology",
+            "#HumanBehavior",
+            "#Shorts"
+        ],
+        "tags": [
+            "psychology",
+            "human behavior",
+            "emotional storytelling"
+        ]
+    }
 
-        data[key] = [
+    for key, default in default_lists.items():
+
+        supplied = data.get(key)
+
+        if not isinstance(supplied, list):
+            supplied = default
+
+        cleaned = [
             value.strip()
-            for value in data[key]
+            for value in supplied
             if isinstance(value, str)
             and value.strip()
         ]
 
-    if data["music_mood"] not in ALLOWED_MUSIC:
+        data[key] = cleaned or default
+
+    if data.get("music_mood") not in ALLOWED_MUSIC:
 
         data["music_mood"] = "emotional_piano"
 
@@ -1352,20 +1438,9 @@ def validate_script(data):
             f"Invalid scene count: {len(scenes)}"
         )
 
-    required_scene_fields = [
-        "narration",
-        "emotion",
-        "voice_direction",
-        "expression",
-        "character_action",
-        "background",
-        "camera",
-        "environment_motion",
-        "visual_prompt",
-        "location_id"
-    ]
-
     locations = {}
+
+    used_visual_prompts = set()
 
     for index, scene in enumerate(
         scenes,
@@ -1375,36 +1450,37 @@ def validate_script(data):
         if not isinstance(scene, dict):
             raise ValueError("Invalid scene")
 
-        scene["id"] = index
+        scene = repair_scene_fields(
+            scene,
+            index
+        )
 
-        for key in required_scene_fields:
+        narration = safe_text(
+            scene.get("narration")
+        )
 
-            if (
-                key not in scene
-                or not isinstance(scene[key], str)
-                or not scene[key].strip()
-            ):
+        if not narration:
 
-                raise ValueError(
-                    f"Scene {index}: invalid {key}"
-                )
+            raise ValueError(
+                f"Scene {index}: missing narration"
+            )
 
-            scene[key] = scene[key].strip()
+        scene["narration"] = narration
 
         scene["emotion"] = normalize_emotion(
-            scene["emotion"]
+            scene.get("emotion")
         )
 
         scene["expression"] = normalize_emotion(
-            scene["expression"]
+            scene.get("expression")
         )
 
         scene["character_action"] = normalize_action(
-            scene["character_action"]
+            scene.get("character_action")
         )
 
         scene["camera"] = normalize_camera(
-            scene["camera"]
+            scene.get("camera")
         )
 
         scene["pause_after_ms"] = int(
@@ -1433,6 +1509,7 @@ def validate_script(data):
         ).strip("_")
 
         if not location_id:
+
             location_id = f"location_{index}"
 
         scene["location_id"] = location_id
@@ -1478,21 +1555,51 @@ def validate_script(data):
 
         scene["procedural_props"] = sorted(props)
 
-        scene["visual_prompt"] += (
+        visual_prompt = safe_text(
+            scene.get("visual_prompt"),
+            scene["background"]
+        )
+
+        normalized_visual = normalize_topic(
+            visual_prompt
+        )
+
+        if normalized_visual in used_visual_prompts:
+
+            visual_prompt += (
+                f". Create a distinct composition "
+                f"for scene {index}, with different "
+                "environmental emphasis and framing "
+                "while maintaining location identity."
+            )
+
+        used_visual_prompts.add(
+            normalize_topic(visual_prompt)
+        )
+
+        visual_prompt += (
             ". Empty cinematic illustrated environment. "
             "No humans, no stick figures, no silhouettes, "
             "no human reflections, no text. "
-            "Clear unobstructed horizontal foreground floor."
+            "Clear unobstructed horizontal foreground floor. "
+            "Maintain a readable frontal or gentle perspective. "
+            "Do not use extreme camera angles."
         )
 
         if props:
 
-            scene["visual_prompt"] += (
+            visual_prompt += (
                 " The animation engine separately draws: "
                 + ", ".join(sorted(props))
                 + ". Do not draw these interactive props "
                 "in the foreground."
             )
+
+        scene["visual_prompt"] = visual_prompt
+
+        scene["visual_id"] = (
+            f"{location_id}_scene_{index:03d}"
+        )
 
         scenes[index - 1] = scene
 
@@ -1503,7 +1610,7 @@ def validate_script(data):
 
     word_count = len(narration.split())
 
-    if not 75 <= word_count <= 115:
+    if not 75 <= word_count <= 125:
 
         raise ValueError(
             f"Invalid word count: {word_count}. "
@@ -1536,12 +1643,21 @@ def validate_script(data):
         )
 
     data["full_narration"] = narration
+
     data["word_count"] = word_count
-    data["estimated_duration"] = round(duration, 2)
+
+    data["estimated_duration"] = round(
+        duration,
+        2
+    )
+
     data["scene_count"] = len(scenes)
-    data["animation_version"] = "3.0"
+
+    data["animation_version"] = "3.1"
 
     data["location_count"] = len(locations)
+
+    data["visual_count"] = len(scenes)
 
     return data
 
@@ -1553,7 +1669,9 @@ def generate_script():
     )
 
     config = load_config()
+
     history = load_history()
+
     category = select_category(config)
 
     print(
@@ -1571,7 +1689,7 @@ def generate_script():
     for attempt in range(1, 4):
 
         print(
-            f"Generating V3 script: {attempt}/3"
+            f"Generating V3.1 script: {attempt}/3"
         )
 
         try:
@@ -1598,13 +1716,9 @@ def generate_script():
 
             data = parse_response(response)
 
+            data["category"] = category["name"]
+
             data = validate_script(data)
-
-            if data["category"] != category["name"]:
-
-                raise ValueError(
-                    "Category does not match selected category"
-                )
 
             recent = {
                 normalize_topic(
@@ -1657,13 +1771,16 @@ def generate_script():
             )
 
             print("=" * 60)
-            print("V3 SCRIPT GENERATED")
+
+            print("V3.1 SCRIPT GENERATED")
+
             print(f"Title: {data['title']}")
             print(f"Topic: {data['topic']}")
             print(f"Scenes: {data['scene_count']}")
             print(f"Words: {data['word_count']}")
             print(f"Cast: {len(data['cast'])}")
             print(f"Locations: {data['location_count']}")
+            print(f"Visual plans: {data['visual_count']}")
 
             print(
                 "Planned duration: "
@@ -1685,6 +1802,7 @@ def generate_script():
             )
 
             print(f"Saved to: {SCRIPT_FILE}")
+
             print("=" * 60)
 
             return data
@@ -1692,7 +1810,8 @@ def generate_script():
         except (
             ValueError,
             TypeError,
-            KeyError
+            KeyError,
+            AttributeError
         ) as error:
 
             last_error = error
