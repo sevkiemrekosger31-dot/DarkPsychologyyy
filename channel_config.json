@@ -1,0 +1,326 @@
+
+{
+  "channel_name": "DarkPsychologyyy",
+  "language": "en-US",
+  "target_audience": "United States",
+  "channel_mission": "Put into words the feelings people struggle to explain through emotionally engaging stickman storytelling.",
+  "content": {
+    "categories": [
+      {
+        "name": "Marriage and Relationships",
+        "weight": 20,
+        "topics": [
+          "Understanding your husband",
+          "Understanding your wife",
+          "Unspoken needs in marriage",
+          "Emotional connection between partners",
+          "Why couples slowly grow apart",
+          "Communication and appreciation",
+          "Love, loyalty and trust",
+          "Understanding your partner's silence"
+        ]
+      },
+      {
+        "name": "Depression and Unspoken Emotions",
+        "weight": 20,
+        "topics": [
+          "Feeling depressed without knowing why",
+          "Being unable to explain your emotions",
+          "Feeling empty when everything seems fine",
+          "Losing interest in things you once loved",
+          "Emotional exhaustion",
+          "Hidden sadness behind a smile",
+          "Feeling lonely around other people",
+          "Overthinking and emotional numbness",
+          "Anxiety and burnout"
+        ]
+      },
+      {
+        "name": "Invisible Daily Struggles",
+        "weight": 15,
+        "topics": [
+          "A husband working all day and smiling when he returns home",
+          "The invisible pressure of providing for a family",
+          "Men struggling silently with financial stress",
+          "Women carrying invisible emotional responsibilities",
+          "Parents hiding their exhaustion from their children",
+          "Feeling unappreciated despite your efforts",
+          "The pressure of always appearing strong",
+          "Finding peace after a difficult day"
+        ]
+      },
+      {
+        "name": "Dark Psychology",
+        "weight": 15,
+        "topics": [
+          "Recognizing emotional manipulation",
+          "Gaslighting awareness",
+          "Toxic relationship patterns",
+          "Emotional control",
+          "Psychological boundaries",
+          "Recognizing unhealthy behavior",
+          "The psychology of rejection",
+          "Emotional dependency"
+        ]
+      },
+      {
+        "name": "Human Behavior",
+        "weight": 10,
+        "topics": [
+          "Why people hide their feelings",
+          "The psychology of silence",
+          "Fear of rejection",
+          "Attachment styles",
+          "Body language in context",
+          "Why people seek approval",
+          "Emotional intelligence",
+          "Childhood experiences and adult behavior"
+        ]
+      },
+      {
+        "name": "Family and Parenthood",
+        "weight": 10,
+        "topics": [
+          "The invisible sacrifices of fathers",
+          "The emotional struggles of mothers",
+          "Understanding your parents",
+          "Parenthood and responsibility",
+          "Family misunderstandings",
+          "The comfort of coming home",
+          "Feeling loved and appreciated"
+        ]
+      },
+      {
+        "name": "Love and Loneliness",
+        "weight": 5,
+        "topics": [
+          "Heartbreak",
+          "Missing someone",
+          "Betrayal",
+          "Unspoken love",
+          "Feeling misunderstood",
+          "Emotional distance"
+        ]
+      },
+      {
+        "name": "Personal Growth",
+        "weight": 5,
+        "topics": [
+          "Self respect",
+          "Building confidence",
+          "Learning to let go",
+          "Finding inner peace",
+          "Emotional resilience",
+          "Learning to express feelings"
+        ]
+      }
+    ],
+    "rules": [
+      "Never repeat recent video topics.",
+      "Create emotionally engaging original stories.",
+      "Make viewers feel understood.",
+      "Use relatable everyday situations.",
+      "Explore both male and female perspectives.",
+      "Avoid gender stereotypes.",
+      "Never present unsupported psychological claims as facts.",
+      "Never diagnose viewers with mental health conditions.",
+      "Do not romanticize depression or emotional suffering.",
+      "Encourage appropriate support when discussing serious mental health struggles.",
+      "Avoid generic motivational speeches.",
+      "Use natural American English.",
+      "Show emotions through storytelling rather than simply listing facts.",
+      "Create a meaningful emotional journey.",
+      "End with a memorable and thoughtful message."
+    ]
+  },
+  "storytelling": {
+    "duration_seconds": {
+      "min": 45,
+      "max": 60
+    },
+    "target_word_count": {
+      "min": 95,
+      "max": 130
+    },
+    "hook_duration_seconds": 3,
+    "narrative_style": "Emotional cinematic storytelling",
+    "structure": [
+      "Powerful emotional hook",
+      "Relatable everyday situation",
+      "Hidden emotional conflict",
+      "Psychological insight",
+      "Emotional turning point",
+      "Memorable ending"
+    ],
+    "avoid": [
+      "Robotic narration",
+      "Repetitive introductions",
+      "Unnecessary explanations",
+      "Predictable endings",
+      "Fake psychological facts",
+      "Forced engagement requests"
+    ]
+  },
+  "visuals": {
+    "style": "STRICT 2D STICKMAN ANIMATION ONLY",
+    "character_design": {
+      "head": "Simple round cream or white head",
+      "body": "Thin black stick figure lines",
+      "arms": "Thin black lines",
+      "legs": "Thin black lines",
+      "eyes": "Simple expressive cartoon eyes",
+      "mouth": "Minimal expressive cartoon mouth",
+      "expressions": [
+        "happy",
+        "sad",
+        "exhausted",
+        "crying",
+        "worried",
+        "confused",
+        "angry",
+        "hopeful",
+        "lonely",
+        "relieved",
+        "loving"
+      ]
+    },
+    "background_style": "Warm cinematic 2D illustrated environments with emotional lighting",
+    "character_consistency": true,
+    "scene_count": {
+      "min": 15,
+      "max": 20
+    },
+    "scene_duration_seconds": {
+      "min": 2,
+      "max": 4
+    },
+    "aspect_ratio": "9:16",
+    "width": 1080,
+    "height": 1920,
+    "forbidden_styles": [
+      "Photorealistic humans",
+      "Real human faces",
+      "3D characters",
+      "Anime",
+      "Realistic anatomy",
+      "Marble statues",
+      "Stock photography",
+      "Non-stickman characters",
+      "Text inside generated images",
+      "Watermarks"
+    ]
+  },
+  "animation": {
+    "enabled": true,
+    "fps": 30,
+    "static_slideshow": false,
+    "character_motion": true,
+    "camera_motion": true,
+    "environment_motion": true,
+    "character_actions": [
+      "walking",
+      "running",
+      "sitting",
+      "standing",
+      "hugging",
+      "crying",
+      "smiling",
+      "blinking",
+      "breathing",
+      "head movement",
+      "hand gestures",
+      "opening doors",
+      "working at a desk",
+      "holding hands",
+      "looking through a window"
+    ],
+    "camera_effects": [
+      "slow zoom in",
+      "slow zoom out",
+      "horizontal pan",
+      "vertical pan",
+      "parallax",
+      "emotional close up",
+      "smooth tracking"
+    ],
+    "environment_effects": [
+      "rain",
+      "moving shadows",
+      "changing light",
+      "moving clouds",
+      "window reflections",
+      "subtle atmospheric particles"
+    ],
+    "rules": [
+      "Match every movement to the narration.",
+      "Keep character proportions consistent.",
+      "Avoid excessive camera shaking.",
+      "Use meaningful character actions.",
+      "Do not rely exclusively on image zooming.",
+      "Keep transitions smooth and cinematic."
+    ]
+  },
+  "voice": {
+    "provider": "fish_audio",
+    "language": "en-US",
+    "gender": "male",
+    "style": "Natural emotional human storyteller",
+    "emotion_per_segment": true,
+    "natural_pauses": true,
+    "emotions": {
+      "sad": "Soft, slow, vulnerable and emotional",
+      "crying": "Subtle trembling and restrained sadness",
+      "happy": "Warm, bright and genuinely joyful",
+      "exhausted": "Quiet, tired and slightly heavy",
+      "mysterious": "Low, intimate and intriguing",
+      "loving": "Gentle, warm and sincere",
+      "worried": "Concerned with natural hesitation",
+      "hopeful": "Comforting and gradually uplifting",
+      "angry": "Controlled and emotionally intense",
+      "neutral": "Natural and conversational"
+    },
+    "rules": [
+      "Never sound robotic.",
+      "Avoid exaggerated acting.",
+      "Change emotion according to the story.",
+      "Use meaningful pauses.",
+      "Emphasize important emotional words.",
+      "Maintain a consistent narrator identity."
+    ]
+  },
+  "subtitles": {
+    "enabled": true,
+    "style": "Bold animated captions",
+    "font": "DejaVuSans-Bold",
+    "max_words_per_line": 5,
+    "max_lines": 2,
+    "word_highlighting": true,
+    "synchronized": true,
+    "safe_zone": true
+  },
+  "music": {
+    "enabled": true,
+    "copyright_safe_only": true,
+    "adaptive_mood": true,
+    "volume": 0.08,
+    "moods": [
+      "emotional piano",
+      "melancholic ambient",
+      "warm hopeful",
+      "subtle mystery",
+      "peaceful cinematic"
+    ]
+  },
+  "publishing": {
+    "platform": "YouTube Shorts",
+    "videos_per_day": 2,
+    "timezone": "America/New_York",
+    "publish_times": [
+      "08:00",
+      "19:00"
+    ],
+    "automatic_upload": true,
+    "test_before_publishing": true,
+    "avoid_duplicate_topics": true
+  }
+}
