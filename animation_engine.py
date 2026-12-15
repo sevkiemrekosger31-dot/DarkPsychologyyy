@@ -4,15 +4,15 @@ import random
 import subprocess
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFilter, ImageOps
+from PIL import Image, ImageDraw, ImageOps
 
 W = 1080
 H = 1920
 FPS = 30
 
 INK = (34, 30, 28)
-HEAD = (250, 239, 218)
-EDGE = (218, 205, 185)
+CREAM = (250, 239, 218)
+EDGE = (220, 208, 190)
 
 BASE = Path(__file__).resolve().parent
 OUTPUT = BASE / "output"
@@ -21,57 +21,93 @@ ANIMATION_DIR = OUTPUT / "animations"
 ANIMATION_DIR.mkdir(parents=True, exist_ok=True)
 
 
-def clamp(value, low, high):
-    return max(low, min(high, value))
+def clamp(v, a, b):
+    return max(a, min(b, v))
 
 
-def wave(t, speed=1.0):
+def smooth(v):
+    v = clamp(v, 0, 1)
+    return v * v * (3 - 2 * v)
+
+
+def wave(t, speed=1):
     return math.sin(t * math.pi * 2 * speed)
 
 
-def smoothstep(value):
-    value = clamp(value, 0, 1)
-    return value * value * (3 - 2 * value)
+def lerp(a, b, t):
+    return a + (b - a) * t
 
 
-def camera_motion(image, t, duration, camera):
+def normalize_action(action):
 
-    progress = smoothstep(t / max(duration, 0.1))
+    action = str(action).lower()
+
+    aliases = [
+        ("phone", "phone"),
+        ("door", "door"),
+        ("hug", "hugging"),
+        ("hold", "holding hands"),
+        ("walk", "walking"),
+        ("run", "walking"),
+        ("work", "working"),
+        ("writ", "working"),
+        ("desk", "working"),
+        ("sit", "sitting"),
+        ("cry", "crying"),
+        ("wip", "crying"),
+        ("argu", "arguing"),
+        ("point", "arguing"),
+        ("comfort", "comforting"),
+        ("reach", "comforting"),
+        ("lower", "lowering the head"),
+        ("smil", "smiling")
+    ]
+
+    for keyword, result in aliases:
+        if keyword in action:
+            return result
+
+    return "standing"
+
+
+def camera_motion(
+    image,
+    t,
+    duration,
+    camera,
+    focus_x=0.5,
+    focus_y=0.5
+):
+
+    p = smooth(t / max(duration, 0.1))
     camera = str(camera).lower()
 
     zoom = 1.0
-    dx = 0
-    dy = 0
 
-    if "close" in camera:
-        zoom = 1.22 + 0.10 * progress
-        dy = -100
+    if "face" in camera or "close" in camera:
+        zoom = 1.85 + 0.20 * p
 
     elif "zoom out" in camera:
-        zoom = 1.18 - 0.16 * progress
+        zoom = 1.20 - 0.20 * p
 
     elif "zoom in" in camera:
-        zoom = 1.02 + 0.12 * progress
+        zoom = 1.02 + 0.15 * p
 
-    elif "tracking" in camera or "horizontal" in camera:
-        zoom = 1.12
-        dx = int((progress - 0.5) * 100)
+    elif "tracking" in camera:
+        zoom = 1.08
 
     elif "vertical" in camera:
-        zoom = 1.12
-        dy = int((progress - 0.5) * 100)
+        zoom = 1.10
+        focus_y += (p - 0.5) * 0.08
 
-    elif "wide" in camera:
-        zoom = 1.0
+    elif "wide" in camera or "static" in camera:
+        return image
 
     else:
-        zoom = 1.01 + 0.04 * progress
+        zoom = 1.02 + 0.04 * p
 
-    nw = int(W * zoom)
-    nh = int(H * zoom)
-
-    if nw == W and nh == H:
-        return image
+    nw = round(W * zoom)
+    nh = round(H * zoom)
 
     image = image.resize(
         (nw, nh),
@@ -79,13 +115,13 @@ def camera_motion(image, t, duration, camera):
     )
 
     left = clamp(
-        (nw - W) // 2 + dx,
+        round(focus_x * nw - W / 2),
         0,
         nw - W
     )
 
     top = clamp(
-        (nh - H) // 2 + dy,
+        round(focus_y * nh - H / 2),
         0,
         nh - H
     )
@@ -95,39 +131,187 @@ def camera_motion(image, t, duration, camera):
     )
 
 
-def draw_shadow(frame, x, ground, scale):
-
-    layer = Image.new(
-        "RGBA",
-        frame.size,
-        (0, 0, 0, 0)
-    )
-
-    draw = ImageDraw.Draw(layer)
-
-    rx = 65 * scale
-    ry = 10 * scale
+def shadow(draw, x, ground, scale):
 
     draw.ellipse(
         (
-            x - rx,
-            ground - ry,
-            x + rx,
-            ground + ry
+            x - 65 * scale,
+            ground - 8 * scale,
+            x + 65 * scale,
+            ground + 8 * scale
         ),
-        fill=(0, 0, 0, 85)
+        fill=(0, 0, 0, 45)
     )
 
-    layer = layer.filter(
-        ImageFilter.GaussianBlur(
-            max(2, int(5 * scale))
+
+def draw_chair(draw, x, ground, scale, facing):
+
+    s = scale
+    seat_y = ground - 95 * s
+
+    back_x = x - 48 * s * facing
+    front_x = x + 60 * s * facing
+
+    left = min(back_x, front_x)
+    right = max(back_x, front_x)
+
+    wood = (128, 93, 68)
+    dark = (75, 55, 43)
+
+    width = max(4, int(8 * s))
+
+    draw.line(
+        (
+            back_x,
+            seat_y - 115 * s,
+            back_x,
+            ground
+        ),
+        fill=dark,
+        width=width
+    )
+
+    draw.line(
+        (
+            front_x,
+            seat_y,
+            front_x,
+            ground
+        ),
+        fill=dark,
+        width=width
+    )
+
+    draw.rounded_rectangle(
+        (
+            left - 8 * s,
+            seat_y - 8 * s,
+            right + 8 * s,
+            seat_y + 8 * s
+        ),
+        radius=max(2, int(5 * s)),
+        fill=wood,
+        outline=dark,
+        width=3
+    )
+
+    draw.rounded_rectangle(
+        (
+            back_x - 10 * s,
+            seat_y - 115 * s,
+            back_x + 10 * s,
+            seat_y - 35 * s
+        ),
+        radius=5,
+        fill=wood,
+        outline=dark,
+        width=3
+    )
+
+
+def draw_desk(draw, x, ground, scale, facing):
+
+    s = scale
+
+    center = x + 110 * s * facing
+    y = ground - 175 * s
+
+    left = center - 100 * s
+    right = center + 100 * s
+
+    wood = (139, 103, 76)
+    dark = (75, 55, 43)
+
+    width = max(5, int(9 * s))
+
+    for leg in (left + 12 * s, right - 12 * s):
+
+        draw.line(
+            (leg, y, leg, ground),
+            fill=dark,
+            width=width
         )
+
+    draw.rounded_rectangle(
+        (
+            left,
+            y - 7 * s,
+            right,
+            y + 9 * s
+        ),
+        radius=6,
+        fill=wood,
+        outline=dark,
+        width=3
     )
 
-    return Image.alpha_composite(
-        frame.convert("RGBA"),
-        layer
-    ).convert("RGB")
+    # Notebook.
+
+    draw.rectangle(
+        (
+            center - 35 * s,
+            y - 8 * s,
+            center + 35 * s,
+            y - 2 * s
+        ),
+        fill=(244, 236, 215),
+        outline=dark,
+        width=2
+    )
+
+
+def draw_door(draw, x, ground, scale, progress):
+
+    s = scale
+    width = 155 * s
+    height = 440 * s
+
+    left = x - width / 2
+    top = ground - height
+
+    draw.rectangle(
+        (left, top, left + width, ground),
+        fill=(65, 48, 39),
+        outline=INK,
+        width=8
+    )
+
+    opening = smooth(progress)
+
+    panel_width = width * (
+        1 - 0.80 * opening
+    )
+
+    draw.polygon(
+        [
+            (left, top),
+            (left + panel_width, top + 20 * opening),
+            (
+                left + panel_width,
+                ground - 20 * opening
+            ),
+            (left, ground)
+        ],
+        fill=(153, 112, 79),
+        outline=INK
+    )
+
+    knob_x = left + panel_width * 0.85
+    knob_y = ground - height * 0.48
+
+    draw.ellipse(
+        (
+            knob_x - 6 * s,
+            knob_y - 6 * s,
+            knob_x + 6 * s,
+            knob_y + 6 * s
+        ),
+        fill=(225, 188, 102),
+        outline=INK,
+        width=2
+    )
+
+    return knob_x, knob_y
 
 
 def draw_stickman(
@@ -136,50 +320,24 @@ def draw_stickman(
     ground,
     scale,
     t,
+    duration,
     expression="neutral",
     action="standing",
-    phase=0.0,
+    phase=0,
     facing=1,
-    head_color=HEAD,
-    partner_x=None
+    style="classic",
+    partner=None,
+    end_expression=None,
+    door_handle=None
 ):
 
+    action = normalize_action(action)
     expression = str(expression).lower()
-    action = str(action).lower()
 
-    walking = any(
-        word in action
-        for word in ["walk", "run"]
-    )
+    p = smooth(t / max(duration, 0.1))
 
-    sitting = any(
-        word in action
-        for word in ["sit", "desk", "working"]
-    )
-
-    hugging = "hug" in action
-
-    crying = (
-        "cry" in action
-        or "cry" in expression
-        or "tear" in action
-    )
-
-    arguing = any(
-        word in action
-        for word in [
-            "argu", "point", "confront",
-            "accus", "shout"
-        ]
-    )
-
-    reaching = any(
-        word in action
-        for word in [
-            "reach", "open", "hold",
-            "touch", "comfort"
-        ]
-    )
+    if end_expression and p > 0.65:
+        expression = str(end_expression).lower()
 
     sad = expression in {
         "sad", "crying", "exhausted",
@@ -191,312 +349,399 @@ def draw_stickman(
         "relieved", "smiling"
     }
 
+    crying = (
+        action == "crying"
+        or expression == "crying"
+    )
+
+    sitting = action in {
+        "sitting", "working"
+    }
+
+    walking = action == "walking"
+
+    breath = wave(t + phase, 0.4) * 3
+    gesture = wave(t + phase, 0.8) * 7
+
     stride = (
-        wave(t + phase, 1.4)
+        wave(t + phase, 1.3)
         if walking else 0
     )
 
-    breathing = wave(
-        t + phase, 0.38
-    ) * 3
-
-    gesture = wave(
-        t + phase, 0.8
-    ) * 8
-
-    hip_y = -150
-    shoulder_y = -275
-    head_y = -350
-
-    if sitting:
-        hip_y = -95
-        shoulder_y = -220
-        head_y = -295
-
-    hip_y += breathing
-    shoulder_y += breathing
-    head_y += breathing
+    hip = -95 if sitting else -150
+    shoulder = hip - 125 + breath
+    head = shoulder - 75
 
     lean = 0
 
     if sad:
         lean = 10 * facing
-        head_y += 12
+        head += 10
 
-    if "lower" in action:
-        lean += 15 * smoothstep(t)
-        head_y += 10 * smoothstep(t)
+    if action == "lowering the head":
+        lean += 15 * p * facing
+        head += 18 * p
 
     if walking:
-        head_y -= abs(stride) * 5
-        shoulder_y -= abs(stride) * 5
+        shoulder -= abs(stride) * 5
+        head -= abs(stride) * 5
 
-    def point(px, py):
+    def pt(px, py):
+
         return (
             int(x + px * scale),
             int(ground + py * scale)
         )
 
-    width = max(4, int(11 * scale))
+    def line(points, thickness=10, color=INK):
 
-    def line(points, thickness=None, color=INK):
-
-        pts = [
-            point(px, py)
+        coords = [
+            pt(px, py)
             for px, py in points
         ]
 
-        stroke = (
-            width if thickness is None
-            else max(2, int(thickness * scale))
+        width = max(
+            2,
+            int(thickness * scale)
         )
 
         if color == INK:
+
             draw.line(
-                pts,
+                coords,
                 fill=EDGE,
-                width=stroke + max(2, int(3 * scale)),
+                width=width + max(2, int(2 * scale)),
                 joint="curve"
             )
 
         draw.line(
-            pts,
+            coords,
             fill=color,
-            width=stroke,
+            width=width,
             joint="curve"
         )
 
-    def ellipse(box, fill, outline=None, stroke=1):
+    def ellipse(box, fill, outline=None, width=1):
 
-        p1 = point(box[0], box[1])
-        p2 = point(box[2], box[3])
+        a = pt(box[0], box[1])
+        b = pt(box[2], box[3])
 
         draw.ellipse(
-            (*p1, *p2),
+            (*a, *b),
             fill=fill,
             outline=outline,
-            width=max(1, int(stroke * scale))
+            width=max(1, int(width * scale))
         )
 
-    # Legs: ground-relative coordinates.
-    # Breathing never changes foot height.
+    # Grounded legs.
 
     if sitting:
 
-        line([
-            (0, hip_y),
-            (55 * facing, -90),
-            (65 * facing, 0)
-        ])
+        for offset in (-12, 12):
 
-        line([
-            (-10, hip_y),
-            (25 * facing, -75),
-            (15 * facing, 0)
-        ])
+            knee = (55 + offset) * facing
+            foot = (65 + offset) * facing
 
-        foot_left = 15 * facing
-        foot_right = 65 * facing
+            line([
+                (offset, hip),
+                (knee, -90),
+                (foot, 0)
+            ])
 
-    elif walking:
-
-        foot_left = -35 + stride * 52
-        foot_right = 35 - stride * 52
-
-        lift_left = max(0, stride) * 30
-        lift_right = max(0, -stride) * 30
-
-        line([
-            (0, hip_y),
-            (-25 + stride * 28, -75),
-            (foot_left, -lift_left)
-        ])
-
-        line([
-            (0, hip_y),
-            (25 - stride * 28, -75),
-            (foot_right, -lift_right)
-        ])
-
-        line([
-            (foot_left, -lift_left),
-            (foot_left + 16 * facing, -lift_left)
-        ], 8)
-
-        line([
-            (foot_right, -lift_right),
-            (foot_right + 16 * facing, -lift_right)
-        ], 8)
+            line([
+                (foot, 0),
+                (foot + 15 * facing, 0)
+            ], 8)
 
     else:
 
-        foot_left = -43
-        foot_right = 43
+        for side in (-1, 1):
 
-        line([
-            (0, hip_y),
-            (-32, -75),
-            (foot_left, 0)
-        ])
+            swing = stride * side
 
-        line([
-            (0, hip_y),
-            (32, -75),
-            (foot_right, 0)
-        ])
-
-    if not walking:
-
-        line([
-            (foot_left, 0),
-            (foot_left + 15 * facing, 0)
-        ], 8)
-
-        line([
-            (foot_right, 0),
-            (foot_right + 15 * facing, 0)
-        ], 8)
-
-    # Torso and neck.
-
-    line([
-        (0, hip_y),
-        (lean, shoulder_y),
-        (lean, head_y + 55)
-    ])
-
-    # Arms.
-
-    if hugging:
-
-        reach = 100
-
-        if partner_x is not None:
-            reach = clamp(
-                abs(partner_x - x) / scale * 0.7,
-                65,
-                150
+            foot_x = (
+                side * 35
+                + swing * 45
             )
 
+            lift = (
+                max(0, swing) * 25
+                if walking else 0
+            )
+
+            line([
+                (0, hip),
+                (
+                    side * 25 + swing * 25,
+                    -75
+                ),
+                (foot_x, -lift)
+            ])
+
+            line([
+                (foot_x, -lift),
+                (
+                    foot_x + 16 * facing,
+                    -lift
+                )
+            ], 8)
+
+    # Body.
+
+    line([
+        (0, hip),
+        (lean, shoulder),
+        (lean, head + 55)
+    ], 11)
+
+    # Arm poses.
+
+    if action == "hugging" and partner:
+
+        partner_x, partner_ground, partner_scale = partner
+
+        target_x = (
+            partner_x - x
+        ) / scale
+
+        target_y = (
+            partner_ground
+            - 275 * partner_scale
+            - ground
+        ) / scale
+
+        reach = smooth(p * 2)
+
+        hand_x = lerp(
+            45 * facing,
+            target_x * 0.80,
+            reach
+        )
+
         line([
-            (lean, shoulder_y),
-            (55 * facing, shoulder_y + 25),
-            (reach * facing, shoulder_y + 5)
+            (lean, shoulder),
+            (55 * facing, shoulder + 30),
+            (hand_x, target_y + 20)
         ])
 
         line([
-            (lean, shoulder_y),
-            (40 * facing, shoulder_y + 65),
-            (reach * facing, shoulder_y + 50)
+            (lean, shoulder),
+            (45 * facing, shoulder + 70),
+            (hand_x, target_y + 70)
+        ])
+
+    elif action == "holding hands" and partner:
+
+        partner_x, _, _ = partner
+
+        hand_x = (
+            partner_x - x
+        ) / scale / 2
+
+        line([
+            (lean, shoulder),
+            (45 * facing, shoulder + 65),
+            (hand_x, hip - 10)
+        ])
+
+        line([
+            (lean, shoulder),
+            (-40 * facing, shoulder + 65),
+            (-45 * facing, hip)
         ])
 
     elif crying:
 
         line([
-            (lean, shoulder_y),
-            (-55, shoulder_y + 35),
-            (-22, head_y + 15 + gesture)
+            (lean, shoulder),
+            (-50, shoulder + 30),
+            (-23, head + 15 + gesture)
         ])
 
         line([
-            (lean, shoulder_y),
-            (55, shoulder_y + 35),
-            (22, head_y + 20 - gesture)
+            (lean, shoulder),
+            (50, shoulder + 30),
+            (23, head + 15 - gesture)
         ])
 
-    elif arguing:
+    elif action == "phone":
+
+        hand_x = 45 * facing
+        hand_y = shoulder - 35
 
         line([
-            (lean, shoulder_y),
-            (55 * facing, shoulder_y + 25),
+            (lean, shoulder),
+            (70 * facing, shoulder + 60),
+            (hand_x, hand_y)
+        ])
+
+        a = pt(hand_x - 12, hand_y - 23)
+        b = pt(hand_x + 12, hand_y + 20)
+
+        draw.rounded_rectangle(
+            (*a, *b),
+            radius=5,
+            fill=(45, 48, 53),
+            outline=INK,
+            width=3
+        )
+
+        line([
+            (lean, shoulder),
+            (-40 * facing, shoulder + 60),
+            (-45 * facing, hip)
+        ])
+
+    elif action == "door" and door_handle:
+
+        hx = (door_handle[0] - x) / scale
+        hy = (door_handle[1] - ground) / scale
+
+        line([
+            (lean, shoulder),
+            (hx * 0.55, shoulder + 30),
+            (hx, hy)
+        ])
+
+        line([
+            (lean, shoulder),
+            (-40 * facing, shoulder + 60),
+            (-45 * facing, hip)
+        ])
+
+    elif action == "working":
+
+        line([
+            (lean, shoulder),
+            (50 * facing, shoulder + 50),
             (
-                (115 + gesture) * facing,
-                shoulder_y - 15
+                (110 + gesture) * facing,
+                -180
             )
         ])
 
         line([
-            (lean, shoulder_y),
-            (-45 * facing, shoulder_y + 55),
-            (-30 * facing, hip_y - 15)
+            (lean, shoulder),
+            (30 * facing, shoulder + 65),
+            (80 * facing, -175)
         ])
 
-    elif reaching:
+    elif action in {
+        "arguing", "comforting"
+    }:
+
+        reach = (
+            110 if action == "arguing"
+            else 90
+        )
 
         line([
-            (lean, shoulder_y),
-            (55 * facing, shoulder_y + 35),
+            (lean, shoulder),
+            (50 * facing, shoulder + 30),
             (
-                (95 + gesture) * facing,
-                shoulder_y + 20
+                (reach + gesture) * facing,
+                shoulder + 15
             )
         ])
 
         line([
-            (lean, shoulder_y),
-            (-40 * facing, shoulder_y + 55),
-            (-45 * facing, hip_y - 10)
-        ])
-
-    elif sitting:
-
-        line([
-            (lean, shoulder_y),
-            (-45, shoulder_y + 65),
-            (15, hip_y - 20 + gesture)
-        ])
-
-        line([
-            (lean, shoulder_y),
-            (50, shoulder_y + 65),
-            (65, hip_y - 20 - gesture)
+            (lean, shoulder),
+            (-40 * facing, shoulder + 65),
+            (-45 * facing, hip)
         ])
 
     else:
 
-        line([
-            (lean, shoulder_y),
-            (-45 + stride * 20, shoulder_y + 60),
-            (-55 + stride * 40, hip_y - 10 + gesture)
-        ])
+        for side in (-1, 1):
 
-        line([
-            (lean, shoulder_y),
-            (45 - stride * 20, shoulder_y + 60),
-            (55 - stride * 40, hip_y - 10 - gesture)
-        ])
+            swing = stride * side
 
-    # Head.
+            line([
+                (lean, shoulder),
+                (
+                    side * 45 + swing * 20,
+                    shoulder + 60
+                ),
+                (
+                    side * 50 + swing * 35,
+                    hip - 10 + gesture
+                )
+            ])
+
+    # Character identity.
+
+    style = str(style).lower()
+
+    hair = style in {
+        "long_hair", "woman",
+        "female", "character_b"
+    }
+
+    if hair:
+
+        ellipse(
+            (
+                lean - 72,
+                head - 70,
+                lean + 72,
+                head + 92
+            ),
+            (77, 52, 40),
+            INK,
+            5
+        )
 
     ellipse(
         (
             lean - 65,
-            head_y - 65,
+            head - 65,
             lean + 65,
-            head_y + 65
+            head + 65
         ),
-        head_color,
+        CREAM,
         INK,
-        8
+        7
     )
 
+    if style in {
+        "short_hair", "man",
+        "male", "character_a"
+    }:
+
+        line([
+            (lean - 27, head - 58),
+            (lean - 10, head - 75),
+            (lean + 5, head - 60),
+            (lean + 20, head - 72)
+        ], 6)
+
+    if hair:
+
+        line([
+            (lean - 55, head - 30),
+            (lean - 35, head - 57),
+            (lean + 5, head - 62),
+            (lean + 42, head - 38)
+        ], 8, (77, 52, 40))
+
+    # Eyes and blinking.
+
     blink = (
-        (t + phase + 1.2) % 3.8
+        (t + phase + 1.1) % 3.7
     ) < 0.13
 
-    eye_shift = facing * 4
-
-    for side in [-1, 1]:
+    for side in (-1, 1):
 
         eye_x = (
-            lean + side * 22 + eye_shift
+            lean + side * 22
+            + facing * 4
         )
 
         if blink:
 
             line([
-                (eye_x - 8, head_y - 8),
-                (eye_x + 8, head_y - 8)
+                (eye_x - 7, head - 8),
+                (eye_x + 7, head - 8)
             ], 4)
 
         else:
@@ -504,9 +749,9 @@ def draw_stickman(
             ellipse(
                 (
                     eye_x - 6,
-                    head_y - 17,
+                    head - 17,
                     eye_x + 6,
-                    head_y + 1
+                    head + 1
                 ),
                 INK
             )
@@ -516,32 +761,32 @@ def draw_stickman(
     if sad or crying:
 
         line([
-            (lean - 35, head_y - 25),
-            (lean - 12, head_y - 36)
+            (lean - 35, head - 25),
+            (lean - 12, head - 36)
         ], 5)
 
         line([
-            (lean + 12, head_y - 36),
-            (lean + 35, head_y - 25)
+            (lean + 12, head - 36),
+            (lean + 35, head - 25)
         ], 5)
 
     elif expression == "angry":
 
         line([
-            (lean - 35, head_y - 36),
-            (lean - 12, head_y - 25)
+            (lean - 35, head - 36),
+            (lean - 12, head - 25)
         ], 5)
 
         line([
-            (lean + 12, head_y - 25),
-            (lean + 35, head_y - 36)
+            (lean + 12, head - 25),
+            (lean + 35, head - 36)
         ], 5)
 
     # Mouth.
 
     mouth_box = (
-        *point(lean - 24, head_y + 8),
-        *point(lean + 24, head_y + 39)
+        *pt(lean - 24, head + 8),
+        *pt(lean + 24, head + 39)
     )
 
     if happy:
@@ -551,7 +796,7 @@ def draw_stickman(
             0,
             180,
             fill=INK,
-            width=max(3, int(6 * scale))
+            width=max(3, int(5 * scale))
         )
 
     elif sad or crying:
@@ -561,17 +806,17 @@ def draw_stickman(
             180,
             360,
             fill=INK,
-            width=max(3, int(6 * scale))
+            width=max(3, int(5 * scale))
         )
 
-    elif arguing:
+    elif action == "arguing":
 
         ellipse(
             (
-                lean - 15,
-                head_y + 15,
-                lean + 15,
-                head_y + 28 + abs(gesture)
+                lean - 14,
+                head + 14,
+                lean + 14,
+                head + 27 + abs(gesture)
             ),
             INK
         )
@@ -579,22 +824,22 @@ def draw_stickman(
     else:
 
         line([
-            (lean - 15, head_y + 25),
-            (lean + 15, head_y + 25)
+            (lean - 15, head + 25),
+            (lean + 15, head + 25)
         ], 5)
 
-    # Animated tears.
+    # Tears.
 
     if crying:
 
-        for side in [-1, 1]:
+        for side in (-1, 1):
 
             tear_y = (
-                head_y + 5
-                + ((t * 45 + side * 9) % 55)
+                head + 5
+                + ((t * 42 + side * 9) % 50)
             )
 
-            tear_x = lean + side * 23
+            tear_x = lean + side * 22
 
             ellipse(
                 (
@@ -603,13 +848,16 @@ def draw_stickman(
                     tear_x + 4,
                     tear_y + 13
                 ),
-                (110, 175, 220)
+                (105, 170, 215)
             )
 
 
 def environment_layer(frame, t, motion):
 
     motion = str(motion).lower()
+
+    if motion in {"none", "", "static"}:
+        return frame
 
     overlay = Image.new(
         "RGBA",
@@ -619,17 +867,16 @@ def environment_layer(frame, t, motion):
 
     draw = ImageDraw.Draw(overlay)
 
+    rng = random.Random(42)
+
     if "rain" in motion:
 
-        rng = random.Random(42)
-
-        for _ in range(90):
+        for _ in range(85):
 
             x = rng.randrange(W)
-            start_y = rng.randrange(H)
 
             y = int(
-                (start_y + t * 650) % H
+                (rng.randrange(H) + t * 650) % H
             )
 
             draw.line(
@@ -640,29 +887,20 @@ def environment_layer(frame, t, motion):
 
     elif any(
         word in motion
-        for word in [
-            "particle", "dust", "light"
-        ]
+        for word in ("dust", "particle", "light")
     ):
-
-        rng = random.Random(27)
 
         for _ in range(25):
 
             x = rng.randrange(W)
-            start_y = rng.randrange(H)
 
             y = int(
-                (start_y - t * 18) % H
-            )
-
-            opacity = int(
-                25 + 20 * abs(wave(t + x, 0.3))
+                (rng.randrange(H) - t * 18) % H
             )
 
             draw.ellipse(
                 (x, y, x + 5, y + 5),
-                fill=(255, 218, 160, opacity)
+                fill=(255, 218, 160, 45)
             )
 
     return Image.alpha_composite(
@@ -673,115 +911,104 @@ def environment_layer(frame, t, motion):
 
 def get_characters(scene):
 
-    action = str(
-        scene.get("character_action", "standing")
-    ).lower()
-
-    expression = scene.get(
-        "expression",
-        "neutral"
-    )
+    supplied = scene.get("characters")
 
     ground = clamp(
         float(scene.get("ground_y", 0.76)),
-        0.48,
-        0.92
+        0.65,
+        0.85
     )
 
-    supplied = scene.get("characters")
+    if not isinstance(supplied, list) or not supplied:
 
-    if isinstance(supplied, list) and supplied:
+        supplied = [{
+            "x": 0.5,
+            "ground_y": ground,
+            "scale": 1.6,
+            "expression": scene.get(
+                "expression", "neutral"
+            ),
+            "action": scene.get(
+                "character_action", "standing"
+            ),
+            "facing": 1
+        }]
 
-        result = []
+    result = []
 
-        for index, character in enumerate(supplied[:3]):
+    for index, char in enumerate(supplied[:3]):
 
-            if not isinstance(character, dict):
-                continue
+        if not isinstance(char, dict):
+            continue
 
-            result.append({
-                "x": clamp(
-                    float(character.get("x", 0.5)),
-                    0.15,
-                    0.85
-                ),
-                "ground_y": clamp(
-                    float(character.get("ground_y", ground)),
-                    0.48,
-                    0.92
-                ),
-                "scale": clamp(
-                    float(character.get("scale", 1.65)),
-                    0.65,
-                    2.1
-                ),
-                "expression": character.get(
-                    "expression", expression
-                ),
-                "action": character.get(
-                    "action", action
-                ),
-                "facing": (
-                    -1 if character.get("facing") == -1
-                    else 1
-                )
-            })
+        result.append({
+            "x": clamp(
+                float(char.get("x", 0.5)),
+                0.18,
+                0.82
+            ),
+            "ground_y": clamp(
+                float(char.get("ground_y", ground)),
+                0.65,
+                0.85
+            ),
+            "scale": clamp(
+                float(char.get("scale", 1.6)),
+                0.85,
+                1.75
+            ),
+            "expression": char.get(
+                "expression", "neutral"
+            ),
+            "end_expression": char.get(
+                "end_expression"
+            ),
+            "action": normalize_action(
+                char.get("action", "standing")
+            ),
+            "facing": (
+                -1
+                if char.get("facing") == -1
+                else 1
+            ),
+            "style": char.get(
+                "style",
+                "classic"
+            )
+        })
 
-        if result:
-            return result
+    if not result:
+        raise ValueError("No valid characters")
 
-    context = (
-        action + " "
-        + str(scene.get("background", ""))
-    ).lower()
+    if len(result) == 2:
 
-    interaction = any(
-        word in context
-        for word in [
-            "hug", "argu", "couple",
-            "confront", "holding hands",
-            "comforting", "talking to",
-            "partner", "wife", "husband"
-        ]
-    )
+        if all(
+            c["action"] == "walking"
+            for c in result
+        ):
 
-    if interaction:
+            direction = result[0]["facing"]
 
-        hugging = "hug" in action
+            for c in result:
+                c["facing"] = direction
 
-        return [
-            {
-                "x": 0.41 if hugging else 0.32,
-                "ground_y": ground,
-                "scale": 1.50,
-                "expression": expression,
-                "action": action,
-                "facing": 1
-            },
-            {
-                "x": 0.59 if hugging else 0.68,
-                "ground_y": ground,
-                "scale": 1.50,
-                "expression": (
-                    "loving" if hugging
-                    else "worried"
-                ),
-                "action": (
-                    "hugging" if hugging
-                    else "standing"
-                ),
-                "facing": -1
-            }
-        ]
+        elif any(
+            c["action"] == "hugging"
+            for c in result
+        ):
 
-    return [{
-        "x": 0.5,
-        "ground_y": ground,
-        "scale": 1.65,
-        "expression": expression,
-        "action": action,
-        "facing": 1
-    }]
+            result.sort(key=lambda c: c["x"])
+
+            result[0]["x"] = 0.41
+            result[1]["x"] = 0.59
+
+            result[0]["facing"] = 1
+            result[1]["facing"] = -1
+
+            for c in result:
+                c["action"] = "hugging"
+
+    return result
 
 
 def render_scene(
@@ -792,13 +1019,10 @@ def render_scene(
 ):
 
     scene_id = int(scene["id"])
-
     duration = float(duration)
 
     if not math.isfinite(duration) or duration <= 0:
-        raise ValueError(
-            f"Invalid duration for scene {scene_id}"
-        )
+        raise ValueError("Invalid scene duration")
 
     if output_path is None:
 
@@ -824,13 +1048,11 @@ def render_scene(
     characters = get_characters(scene)
 
     camera = scene.get(
-        "camera",
-        "slow zoom in"
+        "camera", "wide shot"
     )
 
     motion = scene.get(
-        "environment_motion",
-        ""
+        "environment_motion", "none"
     )
 
     frame_count = max(
@@ -861,9 +1083,9 @@ def render_scene(
     )
 
     print(
-        f"Animating V2 scene {scene_id}: "
+        f"V3 scene {scene_id}: "
         f"{duration:.2f}s, "
-        f"{len(characters)} character(s)"
+        f"{len(characters)} characters"
     )
 
     try:
@@ -872,93 +1094,152 @@ def render_scene(
 
             t = index / FPS
 
-            progress = (
-                index / max(1, frame_count - 1)
+            p = index / max(
+                1,
+                frame_count - 1
             )
 
             frame = background.copy()
 
             positions = []
 
-            for character in characters:
+            for char in characters:
 
-                x = W * character["x"]
-                ground = H * character["ground_y"]
+                x = W * char["x"]
+                ground = H * char["ground_y"]
+                scale = char["scale"]
+                action = char["action"]
+                facing = char["facing"]
 
-                action = str(
-                    character["action"]
-                ).lower()
-
-                facing = character["facing"]
-
-                if "walk" in action or "run" in action:
+                if action == "walking":
 
                     x += (
-                        (progress - 0.5)
+                        (p - 0.5)
                         * 220
+                        * facing
+                    )
+
+                elif action == "hugging":
+
+                    x -= (
+                        (1 - smooth(p * 2))
+                        * 45
                         * facing
                     )
 
                 x = clamp(
                     x,
-                    W * 0.13,
-                    W * 0.87
+                    W * 0.14,
+                    W * 0.86
                 )
 
                 positions.append(
-                    (x, ground)
+                    (x, ground, scale)
                 )
 
-            # Draw contact shadows before characters.
+            # Contact shadows.
 
-            for char_index, character in enumerate(
-                characters
-            ):
+            overlay = Image.new(
+                "RGBA",
+                (W, H),
+                (0, 0, 0, 0)
+            )
 
-                x, ground = positions[char_index]
+            shadow_draw = ImageDraw.Draw(
+                overlay
+            )
 
-                frame = draw_shadow(
-                    frame,
+            for x, ground, scale in positions:
+
+                shadow(
+                    shadow_draw,
                     x,
                     ground,
-                    character["scale"]
+                    scale
                 )
+
+            frame = Image.alpha_composite(
+                frame.convert("RGBA"),
+                overlay
+            ).convert("RGB")
 
             draw = ImageDraw.Draw(frame)
 
-            # Draw distant characters first.
+            door_handles = {}
+
+            # Props behind characters.
+
+            for i, char in enumerate(characters):
+
+                x, ground, scale = positions[i]
+
+                action = char["action"]
+                facing = char["facing"]
+
+                if action in {
+                    "sitting", "working"
+                }:
+
+                    draw_chair(
+                        draw,
+                        x,
+                        ground,
+                        scale,
+                        facing
+                    )
+
+                elif action == "door":
+
+                    door_handles[i] = draw_door(
+                        draw,
+                        x + 130 * scale * facing,
+                        ground,
+                        scale,
+                        p
+                    )
 
             order = sorted(
                 range(len(characters)),
                 key=lambda i: positions[i][1]
             )
 
-            for char_index in order:
+            for i in order:
 
-                character = characters[char_index]
+                char = characters[i]
 
-                x, ground = positions[char_index]
+                x, ground, scale = positions[i]
 
-                partner_x = None
+                partner = None
 
                 if len(characters) == 2:
-
-                    partner_x = positions[
-                        1 - char_index
-                    ][0]
+                    partner = positions[1 - i]
 
                 draw_stickman(
                     draw=draw,
                     x=x,
                     ground=ground,
-                    scale=character["scale"],
+                    scale=scale,
                     t=t,
-                    expression=character["expression"],
-                    action=character["action"],
-                    phase=char_index * 0.7,
-                    facing=character["facing"],
-                    partner_x=partner_x
+                    duration=duration,
+                    expression=char["expression"],
+                    action=char["action"],
+                    phase=i * 0.7,
+                    facing=char["facing"],
+                    style=char["style"],
+                    partner=partner,
+                    end_expression=char["end_expression"],
+                    door_handle=door_handles.get(i)
                 )
+
+                if char["action"] == "working":
+
+                    draw_desk(
+                        draw,
+                        x,
+                        ground,
+                        scale,
+                        char["facing"]
+                    )
 
             frame = environment_layer(
                 frame,
@@ -966,11 +1247,48 @@ def render_scene(
                 motion
             )
 
+            focus_x = sum(
+                pos[0]
+                for pos in positions
+            ) / len(positions) / W
+
+            focus_y = 0.5
+
+            if "close" in camera.lower() or "face" in camera.lower():
+
+                focus_index = int(
+                    scene.get("focus_character", 0)
+                )
+
+                focus_index = clamp(
+                    focus_index,
+                    0,
+                    len(positions) - 1
+                )
+
+                fx, fy, fs = positions[focus_index]
+
+                seated = characters[focus_index]["action"] in {
+                    "sitting", "working"
+                }
+
+                head_height = (
+                    295 if seated else 350
+                )
+
+                focus_x = fx / W
+
+                focus_y = (
+                    fy - head_height * fs
+                ) / H
+
             frame = camera_motion(
                 frame,
                 t,
                 duration,
-                camera
+                camera,
+                focus_x,
+                focus_y
             )
 
             process.stdin.write(
@@ -1000,7 +1318,7 @@ def render_scene(
         )
 
     print(
-        f"Animation V2 completed: {output_path}"
+        f"V3 animation completed: {output_path}"
     )
 
     return output_path
