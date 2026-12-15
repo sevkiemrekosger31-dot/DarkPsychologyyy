@@ -33,7 +33,7 @@ FPS = 30
 
 IMAGE_MODEL = os.getenv(
     "IMAGE_MODEL",
-    "gpt-image-1-mini"
+    "gpt-image-2.6-flare"
 )
 
 IMAGE_QUALITY = os.getenv(
@@ -42,7 +42,9 @@ IMAGE_QUALITY = os.getenv(
 )
 
 client = OpenAI(
-    api_key=os.environ["OPENAI_API_KEY"]
+    api_key=os.environ["OPENAI_API_KEY"],
+    timeout=180.0,
+    max_retries=2
 )
 
 
@@ -169,7 +171,7 @@ def generate_background(scene, script):
         n=1
     )
 
-    image_data = response.data[0].b64_json
+    image_data = response.data[0].b64_json if response.data else None
 
     if not image_data:
 
@@ -576,6 +578,9 @@ def main():
     config = load_json(
         BASE / "channel_config.json"
     )
+
+    print(f"Checking image model: {IMAGE_MODEL}")
+    client.models.retrieve(IMAGE_MODEL)
 
     # STEP 1: Generate original script.
     print("STEP 1: Script generation")
