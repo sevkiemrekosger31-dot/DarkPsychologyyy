@@ -116,41 +116,66 @@ def build_location_map(script):
             locations[location_id] = {
                 "background": scene["background"],
                 "props": set(),
-                "grounds": [],
                 "scene_ids": []
             }
 
-        location = locations[location_id]
-
-        location["props"].update(
+        locations[location_id]["props"].update(
             scene.get("procedural_props", [])
         )
 
-        location["grounds"].append(
-            float(scene.get("ground_y", 0.76))
-        )
-
-        location["scene_ids"].append(
+        locations[location_id]["scene_ids"].append(
             scene["id"]
         )
 
     return locations
 
 
-def background_prompt(location_id, location, script):
+def background_prompt(scene, script, locations):
+
+    scene_id = int(scene["id"])
+
+    location_id = str(
+        scene.get(
+            "location_id",
+            f"scene_{scene_id}"
+        )
+    )
+
+    location = locations[location_id]
 
     props = ", ".join(
         sorted(location["props"])
     ) or "none"
 
-    grounds = location["grounds"]
+    ground = float(
+        scene.get("ground_y", 0.76)
+    ) * 100
 
-    ground_min = min(grounds) * 100
-    ground_max = max(grounds) * 100
+    character_positions = []
+
+    for character in scene.get("characters", []):
+
+        x = float(
+            character.get("x", 0.5)
+        ) * 100
+
+        character_positions.append(
+            f"{x:.0f}% horizontal position"
+        )
+
+    positions = (
+        ", ".join(character_positions)
+        or "50% horizontal position"
+    )
+
+    camera = scene.get(
+        "camera",
+        "wide shot"
+    )
 
     return f"""
-Create a premium cinematic hand-drawn 2D
-illustrated environment for an emotional
+Create a premium cinematic hand-drawn
+2D illustrated environment for an emotional
 stick figure animated short film.
 
 CHANNEL:
@@ -159,16 +184,43 @@ DarkPsychologyyy
 STORY CONTEXT:
 {script["topic"]}
 
-LOCATION:
+SCENE:
+{scene_id} of {len(script["scenes"])}
+
+LOCATION IDENTITY:
 {location_id}
 
-ENVIRONMENT:
+SHARED LOCATION DESCRIPTION:
 {location["background"]}
 
-This is a reusable background plate.
+UNIQUE SCENE COMPOSITION:
+{scene.get("visual_prompt", scene["background"])}
 
-Multiple animated scenes will take place
-inside this same environment.
+NARRATIVE CONTEXT:
+{scene["narration"]}
+
+EMOTIONAL ATMOSPHERE:
+{scene.get("emotion", "neutral")}
+
+CAMERA INTENTION:
+{camera}
+
+This image is a unique background plate
+for this particular animated scene.
+
+Every scene receives its own image.
+
+Do not create a generic repetitive
+background composition.
+
+When this location appears again,
+maintain consistent architecture,
+materials, decoration and color palette.
+
+Change environmental framing,
+visual emphasis and composition
+without changing the identity
+of the physical location.
 
 ABSOLUTE REQUIREMENTS:
 
@@ -193,8 +245,8 @@ PROCEDURAL INTERACTIVE OBJECTS:
 
 {props}
 
-These objects will be drawn separately
-by the animation engine when needed.
+These objects are drawn separately
+by the animation engine when required.
 
 Do not draw duplicate versions of these
 objects in the foreground.
@@ -215,21 +267,26 @@ GROUND AND PERSPECTIVE:
 Create a clearly visible continuous
 horizontal floor or ground plane.
 
-Character feet will be positioned between
-{ground_min:.0f}% and {ground_max:.0f}%
-down from the top of the image.
+Character foot contact position:
+
+Approximately {ground:.0f}% down
+from the top of the final image.
+
+Character horizontal positions:
+
+{positions}
 
 These positions must be on walkable ground.
 
-The floor must extend continuously toward
-the bottom of the image.
+The floor must extend continuously
+toward the bottom of the image.
 
 Keep the central foreground unobstructed.
 
 Avoid furniture between 12% and 88%
 of the image width in the foreground.
 
-Use a frontal or gentle perspective.
+Use frontal or gentle perspective.
 
 No overhead angles.
 No extreme low angles.
@@ -238,40 +295,49 @@ No steep slopes.
 No stairs.
 No floating platforms.
 
+The animation engine performs its own
+camera zoom, tracking and close-ups.
+
+Even for emotional close-up scenes,
+generate a complete environment with
+a usable floor plane.
+
 ART DIRECTION:
 
-Beautiful cinematic 2D illustration.
+Premium cinematic 2D illustration.
 
-Thoughtful hand-drawn textures.
+Beautiful hand-drawn textures.
 
 Atmospheric lighting.
 
 Soft environmental shadows.
 
-Premium animated short film aesthetic.
+Emotional visual storytelling.
 
-Warm amber and cream colors for
-comforting environments.
+Use warm amber and cream colors
+for comforting environments.
 
-Muted blue and gray colors for
-lonely or emotionally difficult settings.
+Use muted blue and gray colors
+for emotionally difficult environments.
 
-Maintain strong visual readability.
+Use visual contrast to support
+the emotional development of the story.
 
-Keep foreground lighting bright enough
-for dark stick figure outlines.
+Avoid excessively dark foregrounds.
 
-Add environmental storytelling details
-without overcrowding the composition.
+Keep dark stick figure outlines readable.
 
-Use consistent lighting and perspective.
+Include meaningful environmental details
+without overcrowding the scene.
+
+Make each scene visually engaging.
 
 Portrait vertical composition.
 
-The final video will use a 9:16 crop.
+The final video uses a 9:16 crop.
 
-Keep important details away from the
-outer left and right edges.
+Keep important details away from
+the outer left and right edges.
 
 No photorealism.
 No 3D rendering.
@@ -284,43 +350,43 @@ def generate_background(
     locations
 ):
 
-    location_id = str(
+    scene_id = int(scene["id"])
+
+    visual_id = str(
         scene.get(
-            "location_id",
-            f"scene_{scene['id']}"
+            "visual_id",
+            f"scene_{scene_id:03d}"
         )
     )
 
-    if location_id in BACKGROUND_CACHE:
+    cache_id = f"{scene_id}:{visual_id}"
 
-        cached = BACKGROUND_CACHE[location_id]
+    if cache_id in BACKGROUND_CACHE:
+
+        cached = BACKGROUND_CACHE[cache_id]
 
         if cached.is_file():
 
-            print(
-                f"Reusing location: {location_id}"
-            )
-
             return cached
 
-    location = locations[location_id]
-
     prompt = background_prompt(
-        location_id,
-        location,
-        script
+        scene,
+        script,
+        locations
     )
 
     cache_key = hashlib.sha256(
         (
-            prompt
+            str(scene_id)
+            + visual_id
+            + prompt
             + IMAGE_MODEL
             + IMAGE_QUALITY
         ).encode("utf-8")
     ).hexdigest()[:16]
 
     final_path = BACKGROUNDS / (
-        f"location_{cache_key}.png"
+        f"scene_{scene_id:03d}_{cache_key}.png"
     )
 
     if final_path.is_file():
@@ -330,7 +396,11 @@ def generate_background(
             with Image.open(final_path) as image:
                 image.verify()
 
-            BACKGROUND_CACHE[location_id] = final_path
+            BACKGROUND_CACHE[cache_id] = final_path
+
+            print(
+                f"Scene {scene_id}: cached image"
+            )
 
             return final_path
 
@@ -339,7 +409,12 @@ def generate_background(
             final_path.unlink(missing_ok=True)
 
     print(
-        f"Generating V3 location: {location_id}"
+        f"Generating unique image "
+        f"{scene_id}/{len(script['scenes'])}"
+    )
+
+    print(
+        f"Location: {scene.get('location_id')}"
     )
 
     response = get_client().images.generate(
@@ -359,11 +434,11 @@ def generate_background(
     if not image_data:
 
         raise RuntimeError(
-            f"No image returned for {location_id}"
+            f"No image returned for scene {scene_id}"
         )
 
     raw_path = BACKGROUNDS / (
-        f"raw_{cache_key}.png"
+        f"raw_{scene_id:03d}_{cache_key}.png"
     )
 
     raw_path.write_bytes(
@@ -381,9 +456,13 @@ def generate_background(
 
         image.save(final_path)
 
-    BACKGROUND_CACHE[location_id] = final_path
+    BACKGROUND_CACHE[cache_id] = final_path
 
     raw_path.unlink(missing_ok=True)
+
+    print(
+        f"Unique background saved: {final_path.name}"
+    )
 
     return final_path
 
@@ -436,7 +515,7 @@ def generate_subtitles(
 
     header = """
 [Script Info]
-Title: DarkPsychologyyy V3
+Title: DarkPsychologyyy V3.1
 ScriptType: v4.00+
 PlayResX: 1080
 PlayResY: 1920
@@ -548,7 +627,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         encoding="utf-8"
     )
 
-    print("V3 subtitles generated")
+    print("V3.1 subtitles generated")
 
     return subtitle_path
 
@@ -909,7 +988,7 @@ def test_character(
 def animation_test():
 
     print(
-        "Running API-free V3 animation test"
+        "Running API-free V3.1 animation test"
     )
 
     background = create_test_background()
@@ -1035,7 +1114,7 @@ def animation_test():
     )
 
     print(
-        f"V3 test completed: {test_video}"
+        f"V3.1 test completed: {test_video}"
     )
 
 
@@ -1093,7 +1172,7 @@ def validate_audio_segments(
 def main():
 
     print("=" * 60)
-    print("DarkPsychologyyy Production Engine V3")
+    print("DarkPsychologyyy Production Engine V3.1")
     print("=" * 60)
 
     BACKGROUND_CACHE.clear()
@@ -1128,15 +1207,23 @@ def main():
     # STEP 1: Generate story and cast.
 
     print(
-        "STEP 1: V3 script generation"
+        "STEP 1: V3.1 script generation"
     )
 
     script = generate_script()
 
+    scenes = script["scenes"]
+
+    if not 15 <= len(scenes) <= 18:
+
+        raise RuntimeError(
+            f"Invalid scene count: {len(scenes)}"
+        )
+
     locations = build_location_map(script)
 
     print(
-        f"Scenes: {len(script['scenes'])}"
+        f"Scenes: {len(scenes)}"
     )
 
     print(
@@ -1144,8 +1231,7 @@ def main():
     )
 
     print(
-        f"Potential image requests saved: "
-        f"{len(script['scenes']) - len(locations)}"
+        f"Required unique backgrounds: {len(scenes)}"
     )
 
     # STEP 2: Generate emotional narration.
@@ -1191,31 +1277,52 @@ def main():
         voice_metadata
     )
 
-    # STEP 3: Generate location backgrounds.
+    # STEP 3: Generate one image per scene.
 
     print(
-        "STEP 3: V3 location backgrounds"
+        "STEP 3: Unique scene backgrounds"
     )
 
-    for scene in script["scenes"]:
+    scene_backgrounds = {}
 
-        generate_background(
-            scene,
-            script,
-            locations
+    for scene in scenes:
+
+        scene_id = int(scene["id"])
+
+        scene_backgrounds[scene_id] = (
+            generate_background(
+                scene,
+                script,
+                locations
+            )
         )
+
+    unique_backgrounds = {
+        path.resolve()
+        for path in scene_backgrounds.values()
+    }
+
+    if len(unique_backgrounds) != len(scenes):
+
+        raise RuntimeError(
+            "Background count does not match "
+            "scene count"
+        )
+
+    print(
+        f"Backgrounds ready: "
+        f"{len(unique_backgrounds)}/{len(scenes)}"
+    )
 
     # STEP 4: Animate characters and props.
 
     print(
-        "STEP 4: V3 character animation"
+        "STEP 4: V3.1 character animation"
     )
 
     scene_paths = []
 
     cumulative_frames = 0
-
-    scenes = script["scenes"]
 
     for index, scene in enumerate(scenes):
 
@@ -1251,11 +1358,7 @@ def main():
 
         cumulative_frames = target_frames
 
-        background = generate_background(
-            scene,
-            script,
-            locations
-        )
+        background = scene_backgrounds[scene_id]
 
         scene_path = ANIMATIONS / (
             f"scene_{scene_id:03d}.mp4"
@@ -1280,7 +1383,7 @@ def main():
     # STEP 5: Combine scenes.
 
     print(
-        "STEP 5: Combining V3 animation"
+        "STEP 5: Combining animation"
     )
 
     animation = concatenate_scenes(
@@ -1323,19 +1426,21 @@ def main():
     final_duration = duration(final_video)
 
     production_report = {
-        "version": "3.0",
+        "version": "3.1",
         "title": script["title"],
         "topic": script["topic"],
         "scenes": len(scene_paths),
         "locations": len(locations),
-        "potential_image_requests_saved": (
-            len(scene_paths) - len(locations)
+        "unique_backgrounds": len(
+            unique_backgrounds
         ),
         "duration_seconds": round(
-            final_duration, 2
+            final_duration,
+            2
         ),
         "voice_speed_factor": round(
-            speed_factor, 4
+            speed_factor,
+            4
         ),
         "image_model": IMAGE_MODEL,
         "image_quality": IMAGE_QUALITY
@@ -1350,11 +1455,15 @@ def main():
     )
 
     print("=" * 60)
-    print("V3 VIDEO PRODUCTION COMPLETED")
+    print("V3.1 VIDEO PRODUCTION COMPLETED")
     print(f"Title: {script['title']}")
     print(f"Topic: {script['topic']}")
     print(f"Scenes: {len(scene_paths)}")
     print(f"Unique locations: {len(locations)}")
+    print(
+        f"Unique backgrounds: "
+        f"{len(unique_backgrounds)}"
+    )
     print(f"Duration: {final_duration:.2f}s")
     print(f"Video: {final_video}")
     print(f"Metadata: {metadata}")
