@@ -1,6 +1,6 @@
 name: DarkPsychologyyy - 2 Daily Shorts
 
-on:
+"on":
   workflow_dispatch:
     inputs:
       upload:
@@ -16,10 +16,19 @@ on:
         default: false
 
   schedule:
-    - cron: '0 0,12,13,23 * * *'
+    # New York local time. Backup checks share the same dated upload key.
+    - cron: '0 8 * * *'
+      timezone: America/New_York
+    - cron: '17 10,14 * * *'
+      timezone: America/New_York
+    - cron: '0 19 * * *'
+      timezone: America/New_York
+    - cron: '17 21,23 * * *'
+      timezone: America/New_York
 
 permissions:
   contents: write
+  actions: read
 
 concurrency:
   group: darkpsychologyyy-production
@@ -58,10 +67,15 @@ jobs:
 
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          # Read the current ledger even when a queued run has an older SHA.
+          ref: ${{ github.ref }}
+          fetch-depth: 0
 
       - name: Check publishing schedule
         id: gate
         env:
+          GH_TOKEN: ${{ github.token }}
           EVENT_NAME: ${{ github.event_name }}
           SCHEDULE: ${{ github.event.schedule }}
           MANUAL_UPLOAD: ${{ inputs.upload }}
@@ -69,51 +83,83 @@ jobs:
 
         run: |
           python3 - <<'PY'
-          import os
-          from datetime import datetime, timezone
+          import json, os, subprocess
+          from datetime import datetime, timedelta
+          from pathlib import Path
           from zoneinfo import ZoneInfo
 
-          event = os.getenv("EVENT_NAME", "")
-          auto = os.getenv("AUTO_PUBLISH", "").lower() == "true"
-
-          now = datetime.now(timezone.utc)
-          local = now.astimezone(ZoneInfo("America/New_York"))
-
-          generate = False
+          env = os.environ
+          ny = ZoneInfo("America/New_York")
+          now = datetime.now(ny)
+          event = env["EVENT_NAME"]
+          auto = env.get("AUTO_PUBLISH", "").strip().lower()
+          run_id = env["GITHUB_RUN_ID"]
+          ledger = Path(".github/darkpsychologyyy_uploads.json")
+          history = json.loads(ledger.read_text()) if ledger.exists() else {}
+          if not isinstance(history, dict):
+              raise SystemExit("Invalid upload ledger")
+          key = ""
           upload = False
           privacy = "private"
 
+          def report(reason, generate=False):
+              values = dict(generate=str(generate).lower(),
+                            upload=str(generate and upload).lower(),
+                            privacy=privacy if generate else "private", key=key)
+              print(reason, values, flush=True)
+              with open(env["GITHUB_OUTPUT"], "a") as f:
+                  for k, v in values.items():
+                      print(f"{k}={v}", file=f)
+              with open(env["GITHUB_STEP_SUMMARY"], "a") as f:
+                  print(f"**{reason}**  \nNew York {now:%Y-%m-%d %H:%M %Z} · {key or event}", file=f)
+              if not generate:
+                  raise SystemExit(0)
+
+          print("New York time:", now, "Event:", event, "Cron:", env.get("SCHEDULE"))
           if event == "workflow_dispatch":
-              generate = True
-
-              upload = (
-                  os.getenv("MANUAL_UPLOAD", "").lower()
-                  == "true"
-              )
-
-              publish = (
-                  os.getenv("MANUAL_PUBLISH", "").lower()
-                  == "true"
-              )
-
-              if upload and publish:
-                  privacy = "public"
-
+              upload = env.get("MANUAL_UPLOAD", "").lower() == "true"
+              if upload:
+                  key = "manual-" + run_id
+                  if env.get("MANUAL_PUBLISH", "").lower() == "true":
+                      privacy = "public"
           elif event == "schedule":
-              if auto and local.hour in (8, 19):
-                  generate = True
-                  upload = True
-                  privacy = "public"
+              if auto != "true":
+                  print("::warning::Automatic uploads require repository variable AUTO_PUBLISH=true.")
+                  report("Skipped — AUTO_PUBLISH is disabled or missing")
+              schedules = {"0 8 * * *": 8, "17 10,14 * * *": 8,
+                           "0 19 * * *": 19, "17 21,23 * * *": 19}
+              hour = schedules[env["SCHEDULE"]]
+              # Use the original creation time, so a re-run cannot become tomorrow's upload.
+              created = subprocess.check_output([
+                  "gh", "api", f"repos/{env['GITHUB_REPOSITORY']}/actions/runs/{run_id}",
+                  "--jq", ".created_at"
+              ], text=True).strip()
+              start = datetime.fromisoformat(created.replace("Z", "+00:00")).astimezone(ny)
+              due = start.replace(hour=hour, minute=0, second=0, microsecond=0)
+              if start < due:
+                  due -= timedelta(days=1)
+              end = due.replace(hour=19) if hour == 8 else (due + timedelta(days=1)).replace(hour=8)
+              key = f"{due:%Y-%m-%d-%H}"
+              if not (due <= start < end and due <= now < end):
+                  report("Skipped — the next publishing window has already started")
+              # On migration the previous workflow may have published before this file was installed.
+              if not any(not k.startswith("manual-") for k in history):
+                  stamp = subprocess.check_output([
+                      "git", "log", "-1", "--format=%ct", "--", ".github/workflows/daily_shorts.yml"
+                  ], text=True).strip()
+                  if stamp and int(stamp) > due.timestamp():
+                      report("Skipped — this window began before workflow installation")
+              upload, privacy = True, "public"
+          else:
+              report("Skipped — unsupported event")
 
-          print("New York time:", local)
-          print("Generate:", generate)
-          print("Upload:", upload)
-          print("Privacy:", privacy)
-
-          with open(os.environ["GITHUB_OUTPUT"], "a") as f:
-              f.write(f"generate={str(generate).lower()}\n")
-              f.write(f"upload={str(upload).lower()}\n")
-              f.write(f"privacy={privacy}\n")
+          if key and key in history:
+              entry = history[key]
+              if entry.get("status") == "uploaded":
+                  report("Skipped — upload already completed")
+              print(f"::warning::Check YouTube Studio and run {entry.get('run')} before retrying {key}.")
+              report("Skipped — earlier upload unconfirmed, check YouTube Studio")
+          report("Generating video", True)
           PY
 
       - name: Set up Python
@@ -410,7 +456,7 @@ jobs:
         if: steps.gate.outputs.generate == 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: DarkPsychologyyy-V53-${{ github.run_id }}
+          name: DarkPsychologyyy-V53-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
             output/short.mp4
             output/script.json
@@ -422,47 +468,92 @@ jobs:
           retention-days: 7
           if-no-files-found: error
 
+      - name: Reserve upload before contacting YouTube
+        if: steps.gate.outputs.upload == 'true'
+        env:
+          UPLOAD_KEY: ${{ steps.gate.outputs.key }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          path = Path(".github/darkpsychologyyy_uploads.json")
+          key = os.environ["UPLOAD_KEY"]
+          history = json.loads(path.read_text()) if path.exists() else {}
+          if not key or key in history:
+              raise SystemExit("Missing or duplicate upload key")
+          history[key] = {"status": "pending", "run": os.environ["GITHUB_RUN_ID"]}
+          path.write_text(json.dumps(history, indent=2, sort_keys=True) + "\n")
+          PY
+          git add -- .github/darkpsychologyyy_uploads.json
+          git commit --only -m "Reserve DarkPsychologyyy upload $UPLOAD_KEY" -- .github/darkpsychologyyy_uploads.json
+          # A concurrent change must fail safely before upload. Never force push.
+          receipt=$(git push --porcelain origin "HEAD:$GITHUB_REF")
+          printf '%s\n' "$receipt"
+          if ! grep -q '^ ' <<< "$receipt"; then
+            echo "::error::Expected a new fast-forward reservation. Upload stopped."
+            exit 1
+          fi
+
       - name: Upload to YouTube
+        id: youtube
         if: steps.gate.outputs.upload == 'true'
         env:
           YOUTUBE_PRIVACY_STATUS: ${{ steps.gate.outputs.privacy }}
         run: |
+          set -euo pipefail
           python -u upload_youtube.py \
             output/short.mp4 \
             output/metadata.json
 
+      - name: Confirm upload and save topic history
+        id: confirm
+        if: steps.youtube.outcome == 'success'
+        env:
+          UPLOAD_KEY: ${{ steps.gate.outputs.key }}
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          path = Path(".github/darkpsychologyyy_uploads.json")
+          history = json.loads(path.read_text())
+          entry = history[os.environ["UPLOAD_KEY"]]
+          if entry != {"status": "pending", "run": os.environ["GITHUB_RUN_ID"]}:
+              raise SystemExit("Upload reservation changed")
+          entry["status"] = "uploaded"
+          path.write_text(json.dumps(history, indent=2, sort_keys=True) + "\n")
+          PY
+          files=(.github/darkpsychologyyy_uploads.json)
+          if [ -f topic_history.json ]; then
+            files+=(topic_history.json)
+          fi
+          git add -- "${files[@]}"
+          git commit --only -m "Record DarkPsychologyyy upload $UPLOAD_KEY" -- "${files[@]}"
+          git push origin "HEAD:$GITHUB_REF"
+          echo "Upload command completed for $UPLOAD_KEY" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Flag unconfirmed upload
+        if: failure() && (steps.youtube.outcome == 'failure' || steps.confirm.outcome == 'failure')
+        run: |
+          echo "::warning::Upload status uncertain. Check YouTube Studio before attempting another upload."
+          echo "Upload status uncertain. Check YouTube Studio before retrying." >> "$GITHUB_STEP_SUMMARY"
+
       - name: Save upload result
-        if: steps.gate.outputs.upload == 'true'
+        if: always() && steps.youtube.outcome == 'success'
         uses: actions/upload-artifact@v4
         with:
-          name: YouTube-Upload-${{ github.run_id }}
+          name: YouTube-Upload-${{ github.run_id }}-${{ github.run_attempt }}
           path: output/upload_result.json
           retention-days: 7
-
-      - name: Save topic history
-        if: steps.gate.outputs.upload == 'true'
-        run: |
-          if [ -f topic_history.json ]; then
-
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-
-            git add topic_history.json
-
-            if ! git diff --cached --quiet; then
-
-              git commit -m "Update published topic history"
-              git push
-
-            fi
-
-          fi
 
       - name: Save debugging files
         if: failure() && steps.gate.outputs.generate == 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: Debug-V53-${{ github.run_id }}
+          name: Debug-V53-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
             output/*.json
             output/*.ass
