@@ -538,19 +538,12 @@ of every single scene.
 
 BACKGROUND GENERATION:
 
-Every scene must have a unique visual_prompt.
-
-Create 15 to 18 visually distinct
-background compositions.
-
-Do not reuse an identical composition.
-
-When returning to the same location,
-maintain architecture, decoration,
-lighting and visual identity.
-
-Change framing, composition, environmental
-details and visual emphasis.
+Plan one illustrated background per physical place for the whole story.
+Keep all 15 to 18 story beats. Move to a different place only when
+the action or story calls for it. There is no fixed location quota.
+Keep the same place for a continuous conversation, reaction or gesture.
+Make each beat visually legible through acting, focus, props and framing.
+Respect screen direction and character positions across consecutive shots.
 
 Do not use extreme perspectives.
 
@@ -574,7 +567,8 @@ space for the procedural chair.
 
 Working scenes:
 
-Describe an office with unobstructed foreground.
+Keep the current setting with unobstructed foreground.
+Only one character may be visible for working or door actions.
 
 Do not request a foreground desk or chair.
 
@@ -601,28 +595,17 @@ in distant backgrounds or at the edges.
 
 LOCATION CONTINUITY:
 
-Each scene includes location_id.
-
-Reuse the same location_id for the same
-physical environment and lighting conditions.
-
-Examples:
-
-office_day
-street_evening
-living_room_night
-bedroom_night
-
-The background field describes the shared
-location identity.
-
-The visual_prompt describes a UNIQUE
-composition for that particular scene.
-
-Same location does not mean identical image.
-
-Use new location IDs when the physical
-location or lighting changes.
+Each scene has a stable location_id, background and time_of_day.
+Use a short English snake_case ID for the physical space only.
+Return to the exact same ID and background even after a cutaway.
+A different room, building or outdoor setting needs a different ID.
+Distinguish similar rooms in separate homes, e.g. home_kitchen vs moms_kitchen.
+Do not use a scene number, time, lighting, mood, shot, object or action
+as a new place. A window close-up in the living room is still living_room.
+Example: living_room -> living_room -> kitchen -> living_room uses two images.
+Describe the permanent layout and distinctive details in background.
+Put time changes only in time_of_day (morning, day, evening, night).
+Keep time consistent unless the story indicates a real passage of time.
 
 CAMERA SYSTEM:
 
@@ -721,12 +704,12 @@ Use this exact structure:
       "expression": "exhausted",
       "character_action": "standing",
       "ground_y": 0.76,
-      "location_id": "living_room_evening",
+      "location_id": "living_room",
+      "time_of_day": "evening",
       "background": "Warm illustrated living room with clear foreground floor",
       "camera": "wide shot",
       "focus_character": 0,
       "environment_motion": "floating dust",
-      "visual_prompt": "Unique cinematic composition of an empty warm living room with amber evening light and a clear horizontal foreground floor, no people",
       "characters": [
         {{
           "character_id": "A",
@@ -761,8 +744,8 @@ Aim for 85 to 105 narration words without sacrificing the story.
 
 Maintain character identity.
 
-Create a unique visual composition
-for every scene.
+Reuse each physical location across shots. Vary the acting and camera
+with the story, keeping interactions visible.
 
 Make characters physically act out
 the emotional story.
@@ -1023,8 +1006,7 @@ def repair_scene_fields(scene, index):
         "background": safe_text(
             scene.get("visual_prompt"),
             "Empty cinematic illustrated room with clear floor"
-        ),
-        "location_id": f"location_{index}"
+        )
     }
 
     for key, default in defaults.items():
@@ -1036,11 +1018,6 @@ def repair_scene_fields(scene, index):
             print(
                 f"Scene {index}: repaired missing {key}"
             )
-
-    scene["visual_prompt"] = safe_text(
-        scene.get("visual_prompt"),
-        scene["background"]
-    )
 
     return scene
 
@@ -1345,6 +1322,31 @@ def validate_characters(scene, cast):
     return scene
 
 
+# Older scripts included time, framing and shot labels in location IDs.
+# Strip only known trailing modifiers, preserving names like night_market
+# and distinct rooms such as home_kitchen and moms_kitchen.
+TIME_NAMES = {
+    "dawn": "morning", "sunrise": "morning", "morning": "morning",
+    "day": "day", "daytime": "day", "noon": "day", "afternoon": "day",
+    "golden_hour": "evening", "evening": "evening", "sunset": "evening",
+    "dusk": "evening", "night": "night", "midnight": "night",
+}
+SHOT_SUFFIX = re.compile(
+    r"_(?:wide(?:_shot)?|close_?up|medium_shot|final|past|now|warm|cool|"
+    r"late|early|(?:shot|scene)_?[0-9]+|" + "|".join(TIME_NAMES) + r")$"
+)
+
+
+def physical_location(value):
+    key = re.sub(r"[^a-z0-9]+", "_", safe_text(value).lower()).strip("_")
+    time = None
+    while match := SHOT_SUFFIX.search(key):
+        if not time:
+            time = TIME_NAMES.get(match.group()[1:])
+        key = key[:match.start()]
+    return key, time
+
+
 def validate_script(data):
 
     if not isinstance(data, dict):
@@ -1433,7 +1435,8 @@ def validate_script(data):
 
     locations = {}
 
-    used_visual_prompts = set()
+    times = {}
+    known_descriptions = {}
 
     for index, scene in enumerate(
         scenes,
@@ -1495,25 +1498,19 @@ def validate_script(data):
             2
         )
 
-        location_id = re.sub(
-            r"[^a-z0-9_-]+",
-            "_",
-            scene["location_id"].lower()
-        ).strip("_")
-
+        location_id, suffix_time = physical_location(scene.get("location_id"))
+        description = safe_text(scene["background"])
         if not location_id:
-
-            location_id = f"location_{index}"
-
+            # An omitted ID must not force a paid image for every shot.
+            location_id = known_descriptions.get(description.casefold())
+            if not location_id:
+                location_id = f"unassigned_{index}"
+        known_descriptions.setdefault(description.casefold(), location_id)
         scene["location_id"] = location_id
-
-        if location_id not in locations:
-
-            locations[location_id] = scene["background"]
-
-        else:
-
-            scene["background"] = locations[location_id]
+        scene["background"] = locations.setdefault(location_id, description)
+        time = TIME_NAMES.get(safe_text(scene.get("time_of_day")).lower())
+        times[location_id] = time or suffix_time or times.get(location_id, "day")
+        scene["time_of_day"] = times[location_id]
 
         scene = validate_characters(
             scene,
@@ -1548,51 +1545,8 @@ def validate_script(data):
 
         scene["procedural_props"] = sorted(props)
 
-        visual_prompt = safe_text(
-            scene.get("visual_prompt"),
-            scene["background"]
-        )
-
-        normalized_visual = normalize_topic(
-            visual_prompt
-        )
-
-        if normalized_visual in used_visual_prompts:
-
-            visual_prompt += (
-                f". Create a distinct composition "
-                f"for scene {index}, with different "
-                "environmental emphasis and framing "
-                "while maintaining location identity."
-            )
-
-        used_visual_prompts.add(
-            normalize_topic(visual_prompt)
-        )
-
-        visual_prompt += (
-            ". Empty cinematic illustrated environment. "
-            "No humans, no stick figures, no silhouettes, "
-            "no human reflections, no text. "
-            "Clear unobstructed horizontal foreground floor. "
-            "Maintain a readable frontal or gentle perspective. "
-            "Do not use extreme camera angles."
-        )
-
-        if props:
-
-            visual_prompt += (
-                " The animation engine separately draws: "
-                + ", ".join(sorted(props))
-                + ". Do not draw these interactive props "
-                "in the foreground."
-            )
-
-        scene["visual_prompt"] = visual_prompt
-
-        scene["visual_id"] = (
-            f"{location_id}_scene_{index:03d}"
-        )
+        scene["visual_id"] = location_id
+        scene["visual_prompt"] = scene["background"]
 
         scenes[index - 1] = scene
 
@@ -1650,7 +1604,7 @@ def validate_script(data):
 
     data["location_count"] = len(locations)
 
-    data["visual_count"] = len(scenes)
+    data["visual_count"] = len(locations)
 
     return data
 
