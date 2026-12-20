@@ -45,8 +45,6 @@ TEST_MODE = os.getenv(
 
 client = None
 
-BACKGROUND_CACHE = {}
-
 
 def get_client():
 
@@ -104,73 +102,27 @@ def build_location_map(script):
 
     for scene in script["scenes"]:
 
-        location_id = str(
-            scene.get(
-                "location_id",
-                f"scene_{scene['id']}"
-            )
-        )
-
-        if location_id not in locations:
-
-            locations[location_id] = {
-                "background": scene["background"],
-                "props": set(),
-                "scene_ids": []
-            }
-
-        locations[location_id]["props"].update(
-            scene.get("procedural_props", [])
-        )
-
-        locations[location_id]["scene_ids"].append(
-            scene["id"]
-        )
+        location_id = scene["location_id"]
+        location = locations.setdefault(location_id, {
+            "background": scene["background"],
+            "props": set(),
+            "times": set(),
+            "scene_ids": [],
+        })
+        location["props"].update(scene.get("procedural_props", []))
+        location["times"].add(scene.get("time_of_day", "day"))
+        location["scene_ids"].append(scene["id"])
 
     return locations
 
 
-def background_prompt(scene, script, locations):
-
-    scene_id = int(scene["id"])
-
-    location_id = str(
-        scene.get(
-            "location_id",
-            f"scene_{scene_id}"
-        )
-    )
-
-    location = locations[location_id]
-
-    props = ", ".join(
-        sorted(location["props"])
-    ) or "none"
-
-    ground = float(
-        scene.get("ground_y", 0.76)
-    ) * 100
-
-    character_positions = []
-
-    for character in scene.get("characters", []):
-
-        x = float(
-            character.get("x", 0.5)
-        ) * 100
-
-        character_positions.append(
-            f"{x:.0f}% horizontal position"
-        )
-
-    positions = (
-        ", ".join(character_positions)
-        or "50% horizontal position"
-    )
-
-    camera = scene.get(
-        "camera",
-        "wide shot"
+def background_prompt(location_id, location, script):
+    props = ", ".join(sorted(location["props"])) or "none"
+    lighting = (
+        "Use soft neutral light, no visible sun, moon or strong directional "
+        "shadows. The same set will be color graded locally for different times."
+        if len(location["times"]) > 1
+        else "Use natural " + next(iter(location["times"])) + " lighting."
     )
 
     return f"""
@@ -178,49 +130,17 @@ Create a premium cinematic hand-drawn
 2D illustrated environment for an emotional
 stick figure animated short film.
 
-CHANNEL:
-DarkPsychologyyy
-
 STORY CONTEXT:
 {script["topic"]}
 
-SCENE:
-{scene_id} of {len(script["scenes"])}
-
-LOCATION IDENTITY:
+PHYSICAL LOCATION:
 {location_id}
-
-SHARED LOCATION DESCRIPTION:
 {location["background"]}
 
-UNIQUE SCENE COMPOSITION:
-{scene.get("visual_prompt", scene["background"])}
-
-NARRATIVE CONTEXT:
-{scene["narration"]}
-
-EMOTIONAL ATMOSPHERE:
-{scene.get("emotion", "neutral")}
-
-CAMERA INTENTION:
-{camera}
-
-This image is a unique background plate
-for this particular animated scene.
-
-Every scene receives its own image.
-
-Do not create a generic repetitive
-background composition.
-
-When this location appears again,
-maintain consistent architecture,
-materials, decoration and color palette.
-
-Change environmental framing,
-visual emphasis and composition
-without changing the identity
-of the physical location.
+{lighting}
+Create one full, stable establishing view suitable for all shots in this
+location. Keep distinctive architectural details in the visible middle
+distance. The animation engine handles reframing and character movement.
 
 ABSOLUTE REQUIREMENTS:
 
@@ -267,16 +187,8 @@ GROUND AND PERSPECTIVE:
 Create a clearly visible continuous
 horizontal floor or ground plane.
 
-Character foot contact position:
-
-Approximately {ground:.0f}% down
-from the top of the final image.
-
-Character horizontal positions:
-
-{positions}
-
-These positions must be on walkable ground.
+Keep the full band from 70% to 82% down from the top walkable
+for characters entering, interacting or crossing the shot.
 
 The floor must extend continuously
 toward the bottom of the image.
@@ -344,50 +256,12 @@ No 3D rendering.
 """
 
 
-def generate_background(
-    scene,
-    script,
-    locations
-):
-
-    scene_id = int(scene["id"])
-
-    visual_id = str(
-        scene.get(
-            "visual_id",
-            f"scene_{scene_id:03d}"
-        )
-    )
-
-    cache_id = f"{scene_id}:{visual_id}"
-
-    if cache_id in BACKGROUND_CACHE:
-
-        cached = BACKGROUND_CACHE[cache_id]
-
-        if cached.is_file():
-
-            return cached
-
-    prompt = background_prompt(
-        scene,
-        script,
-        locations
-    )
-
+def generate_background(location_id, location, script):
+    prompt = background_prompt(location_id, location, script)
     cache_key = hashlib.sha256(
-        (
-            str(scene_id)
-            + visual_id
-            + prompt
-            + IMAGE_MODEL
-            + IMAGE_QUALITY
-        ).encode("utf-8")
-    ).hexdigest()[:16]
-
-    final_path = BACKGROUNDS / (
-        f"scene_{scene_id:03d}_{cache_key}.png"
-    )
+        (prompt + IMAGE_MODEL + IMAGE_QUALITY + "1024x1536").encode("utf-8")
+    ).hexdigest()[:20]
+    final_path = BACKGROUNDS / f"location_{cache_key}.png"
 
     if final_path.is_file():
 
@@ -396,27 +270,13 @@ def generate_background(
             with Image.open(final_path) as image:
                 image.verify()
 
-            BACKGROUND_CACHE[cache_id] = final_path
-
-            print(
-                f"Scene {scene_id}: cached image"
-            )
-
+            print(f"Cached background: {location_id}")
             return final_path
 
-        except Exception:
-
+        except (OSError, SyntaxError):
             final_path.unlink(missing_ok=True)
 
-    print(
-        f"Generating unique image "
-        f"{scene_id}/{len(script['scenes'])}"
-    )
-
-    print(
-        f"Location: {scene.get('location_id')}"
-    )
-
+    print(f"Generating background: {location_id} for scenes {location['scene_ids']}")
     response = get_client().images.generate(
         model=IMAGE_MODEL,
         prompt=prompt,
@@ -434,11 +294,11 @@ def generate_background(
     if not image_data:
 
         raise RuntimeError(
-            f"No image returned for scene {scene_id}"
+            f"No image returned for location {location_id}"
         )
 
     raw_path = BACKGROUNDS / (
-        f"raw_{scene_id:03d}_{cache_key}.png"
+        f"raw_{cache_key}.png"
     )
 
     raw_path.write_bytes(
@@ -456,8 +316,6 @@ def generate_background(
 
         image.save(final_path)
 
-    BACKGROUND_CACHE[cache_id] = final_path
-
     raw_path.unlink(missing_ok=True)
 
     print(
@@ -465,6 +323,21 @@ def generate_background(
     )
 
     return final_path
+
+
+def prepare_backgrounds(script, locations):
+    # Allocate once per location, including non-consecutive returns.
+    paths = {}
+    for key, location in locations.items():
+        paths[key] = generate_background(key, location, script)
+        if not paths[key].is_file():
+            raise RuntimeError(f"Missing background for {key}")
+    scene_paths = {
+        scene["id"]: paths[scene["location_id"]] for scene in script["scenes"]
+    }
+    if len(scene_paths) != len(script["scenes"]):
+        raise RuntimeError("Duplicate scene ID")
+    return scene_paths
 
 
 def ass_time(seconds):
@@ -1177,8 +1050,6 @@ def main():
     print("DarkPsychologyyy Production Engine V5.3")
     print("=" * 60)
 
-    BACKGROUND_CACHE.clear()
-
     # Prepare local CMU motion files before any paid API calls.
     from motion_library import get_motion
     run("python", BASE / "download_motions.py")
@@ -1242,7 +1113,7 @@ def main():
     )
 
     print(
-        f"Required unique backgrounds: {len(scenes)}"
+        f"Required unique backgrounds: {len(locations)}"
     )
 
     # STEP 2: Generate emotional narration.
@@ -1295,42 +1166,11 @@ def main():
         voice_metadata
     )
 
-    # STEP 3: Generate one image per scene.
-
-    print(
-        "STEP 3: Unique scene backgrounds"
-    )
-
-    scene_backgrounds = {}
-
-    for scene in scenes:
-
-        scene_id = int(scene["id"])
-
-        scene_backgrounds[scene_id] = (
-            generate_background(
-                scene,
-                script,
-                locations
-            )
-        )
-
-    unique_backgrounds = {
-        path.resolve()
-        for path in scene_backgrounds.values()
-    }
-
-    if len(unique_backgrounds) != len(scenes):
-
-        raise RuntimeError(
-            "Background count does not match "
-            "scene count"
-        )
-
-    print(
-        f"Backgrounds ready: "
-        f"{len(unique_backgrounds)}/{len(scenes)}"
-    )
+    # STEP 3: Keep the complete scene sequence, sharing physical sets.
+    print("STEP 3: Location backgrounds")
+    scene_backgrounds = prepare_backgrounds(script, locations)
+    unique_backgrounds = set(scene_backgrounds.values())
+    print(f"Backgrounds ready: {len(unique_backgrounds)} for {len(scenes)} scenes")
 
     # STEP 4: Animate characters and props.
 
@@ -1389,9 +1229,11 @@ def main():
             f"Props: {scene.get('procedural_props', [])}"
         )
 
+        # Only grade a set locally if the story visits it at different times.
         render_scene(
             scene=scene,
             background_path=background,
+            grade_time=len(locations[scene["location_id"]]["times"]) > 1,
             duration=scene_duration,
             output_path=scene_path
         )
@@ -1449,6 +1291,8 @@ def main():
         "topic": script["topic"],
         "scenes": len(scene_paths),
         "locations": len(locations),
+        "background_reuses": len(scenes) - len(unique_backgrounds),
+        "location_scenes": {key: loc["scene_ids"] for key, loc in locations.items()},
         "unique_backgrounds": len(
             unique_backgrounds
         ),

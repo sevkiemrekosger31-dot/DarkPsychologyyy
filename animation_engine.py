@@ -884,11 +884,27 @@ def get_characters(scene):
     return result
 
 
+def grade_background(background, time_of_day):
+    # Apply once per shot, before characters, props and subtitles are composited.
+    gain = {
+        "morning": (1.06, 1.02, 0.95),
+        "evening": (1.02, 0.85, 0.72),
+        "night": (0.62, 0.71, 0.89),
+    }.get(time_of_day)
+    if gain is None:
+        return background
+    return background.point([
+        min(255, round(level * channel)) for channel in gain for level in range(256)
+    ])
+
+
 def render_scene(
     scene,
     background_path,
     duration,
-    output_path=None
+    output_path=None,
+    *,
+    grade_time=False
 ):
 
     scene_id = int(scene["id"])
@@ -917,6 +933,9 @@ def render_scene(
             (W, H),
             method=Image.Resampling.LANCZOS
         )
+
+    if grade_time:
+        background = grade_background(background, scene.get("time_of_day"))
 
     characters = get_characters(scene)
 
