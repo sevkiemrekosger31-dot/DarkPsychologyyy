@@ -3,6 +3,11 @@ name: DarkPsychologyyy - 2 Daily Shorts
 "on":
   workflow_dispatch:
     inputs:
+      recover_slot:
+        description: "Optional missed window YYYY-MM-DD-HH (America/New_York). Uses normal release log."
+        type: string
+        required: false
+        default: ''
       upload:
         description: "Upload video to YouTube?"
         required: true
@@ -16,14 +21,10 @@ name: DarkPsychologyyy - 2 Daily Shorts
         default: false
 
   schedule:
-    # New York local time. Backup checks share the same dated upload key.
-    - cron: '0 8 * * *'
+    # Offset probes absorb scheduler lag. Only the matching local window may publish.
+    - cron: '17 5,8,10 * * *'
       timezone: America/New_York
-    - cron: '17 10,14 * * *'
-      timezone: America/New_York
-    - cron: '0 19 * * *'
-      timezone: America/New_York
-    - cron: '17 21,23 * * *'
+    - cron: '17 16,19,21 * * *'
       timezone: America/New_York
 
 permissions:
@@ -35,7 +36,66 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  window:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      proceed: ${{ steps.when.outputs.proceed }}
+      slot: ${{ steps.when.outputs.slot }}
+    steps:
+      - name: Check the original release window before any production calls
+        id: when
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SCHEDULE: ${{ github.event.schedule }}
+          RECOVER: ${{ inputs.recover_slot }}
+          CONFIRMED: ${{ inputs.upload == true && inputs.publish == true }}
+        run: |
+          python3 - <<'PY'
+          import os, subprocess
+          from datetime import datetime, timedelta
+          from zoneinfo import ZoneInfo
+          env = os.environ
+          tz = ZoneInfo('America/New_York')
+          triggers = {'17 5,8,10 * * *': 8, '17 16,19,21 * * *': 19, '0 8 * * *': 8, '0 19 * * *': 19, '17 10,14 * * *': 8, '17 21,23 * * *': 19}
+          def current(t):
+              local = t.astimezone(tz)
+              hours = sorted(set(triggers.values()))
+              if local.hour < hours[0]:
+                  local -= timedelta(days=1)
+                  hour = hours[-1]
+              else:
+                  hour = max(h for h in hours if h <= local.hour)
+              return f"{local:%Y-%m-%d}-{hour:02d}"
+
+          def report(run, key='', reason=''):
+              with open(env['GITHUB_OUTPUT'], 'a') as f:
+                  print('proceed=' + str(run).lower(), 'slot=' + key, sep='\n', file=f)
+              msg = ('Continue' if run else 'Skip') + ' ' + key + ' ' + reason
+              print(msg)
+              with open(env['GITHUB_STEP_SUMMARY'], 'a') as f:
+                  print(msg, file=f)
+              raise SystemExit(0)
+
+          event, requested = env['GITHUB_EVENT_NAME'], env.get('RECOVER', '')
+          if event != 'schedule' and not requested:
+              report(True, reason='Existing non-scheduled mode')
+          raw = subprocess.check_output(['gh', 'api', 'repos/' + env['GITHUB_REPOSITORY']
+                  + '/actions/runs/' + env['GITHUB_RUN_ID'], '--jq', '.created_at'], text=True)
+          key = current(datetime.fromisoformat(raw.strip().replace('Z', '+00:00')))
+          if key != current(datetime.now(tz)):
+              report(False, key, 'Expired run')
+          if event == 'schedule':
+              if triggers.get(env['SCHEDULE']) != int(key[-2:]):
+                  report(False, key, 'Outside the intended window')
+          elif event != 'workflow_dispatch' or requested != key or env['CONFIRMED'] != 'true':
+              report(False, key, 'Recovery needs the current date, hour and publication confirmation')
+          report(True, key)
+          PY
   generate-short:
+    needs: window
+    if: needs.window.outputs.proceed == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 90
 
@@ -77,6 +137,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           EVENT_NAME: ${{ github.event_name }}
+          RELEASE_SLOT: ${{ needs.window.outputs.slot }}
           SCHEDULE: ${{ github.event.schedule }}
           MANUAL_UPLOAD: ${{ inputs.upload }}
           MANUAL_PUBLISH: ${{ inputs.publish }}
@@ -116,32 +177,21 @@ jobs:
                   raise SystemExit(0)
 
           print("New York time:", now, "Event:", event, "Cron:", env.get("SCHEDULE"))
-          if event == "workflow_dispatch":
+          if event == "workflow_dispatch" and not env.get("RELEASE_SLOT"):
               upload = env.get("MANUAL_UPLOAD", "").lower() == "true"
               if upload:
                   key = "manual-" + run_id
                   if env.get("MANUAL_PUBLISH", "").lower() == "true":
                       privacy = "public"
-          elif event == "schedule":
+          elif event == "schedule" or (event == "workflow_dispatch" and env.get("RELEASE_SLOT")):
               if auto != "true":
                   print("::warning::Automatic uploads require repository variable AUTO_PUBLISH=true.")
                   report("Skipped — AUTO_PUBLISH is disabled or missing")
-              schedules = {"0 8 * * *": 8, "17 10,14 * * *": 8,
-                           "0 19 * * *": 19, "17 21,23 * * *": 19}
-              hour = schedules[env["SCHEDULE"]]
-              # Use the original creation time, so a re-run cannot become tomorrow's upload.
-              created = subprocess.check_output([
-                  "gh", "api", f"repos/{env['GITHUB_REPOSITORY']}/actions/runs/{run_id}",
-                  "--jq", ".created_at"
-              ], text=True).strip()
-              start = datetime.fromisoformat(created.replace("Z", "+00:00")).astimezone(ny)
-              due = start.replace(hour=hour, minute=0, second=0, microsecond=0)
-              if start < due:
-                  due -= timedelta(days=1)
-              end = due.replace(hour=19) if hour == 8 else (due + timedelta(days=1)).replace(hour=8)
-              key = f"{due:%Y-%m-%d-%H}"
-              if not (due <= start < end and due <= now < end):
-                  report("Skipped — the next publishing window has already started")
+              key = env["RELEASE_SLOT"]
+              due = datetime.strptime(key, "%Y-%m-%d-%H").replace(tzinfo=ny)
+              end = due.replace(hour=19) if due.hour == 8 else (due+timedelta(days=1)).replace(hour=8)
+              if due.hour not in (8, 19) or not due <= now < end:
+                  report("Skipped — outside the selected publishing window")
               # On migration the previous workflow may have published before this file was installed.
               if not any(not k.startswith("manual-") for k in history):
                   stamp = subprocess.check_output([
@@ -251,7 +301,7 @@ jobs:
           bash -n draw.sh
 
       - name: Check OpenAI image model
-        if: steps.gate.outputs.generate == 'true'
+        if: steps.gate.outputs.generate == 'true' && steps.gate.outputs.key != '2026-12-21-08'
         run: |
           python - <<'PY'
           import os
@@ -277,8 +327,52 @@ jobs:
               )
           PY
 
+      - name: Recover the approved narration, script and painted sets
+        if: steps.gate.outputs.generate == 'true' && steps.gate.outputs.key == '2026-12-21-08'
+        uses: actions/download-artifact@v5
+        with:
+          name: episode-material
+          run-id: 50772266411
+          github-token: ${{ github.token }}
+          path: output
+
+      - name: Direct the verified episode locally using V7 without paid generation
+        if: steps.gate.outputs.generate == 'true' && steps.gate.outputs.key == '2026-12-21-08'
+        env:
+          OPENAI_API_KEY: ''
+          ANTHROPIC_API_KEY: ''
+          FISH_API_KEY: ''
+        run: |
+          cd output
+          echo '07c204108d68b1336bc0d1eba18248bb3c4864d632078ce17cfc16aadee70fb0  script.json' | sha256sum -c -
+          echo '803640fb883f5d84e77daaf31cd2f66ddf60f0a155fb8d1e948a7c60e1f8054e  narration.wav' | sha256sum -c -
+          cd ..
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          import generate_short as g
+          from direct import render
+          script = g.load_json(g.OUTPUT / 'script.json')
+          speech = g.load_json(g.OUTPUT / 'voice_metadata.json')
+          assert not any(x['title'] == script['title'] for x in g.load_json('topic_history.json'))
+          assert [s['narration'] for s in script['scenes']] == [s['narration'] for s in speech['segments']]
+          segments = g.validate_audio_segments(script, speech)
+          voice = g.OUTPUT / 'narration.wav'
+          narration, speed = g.prepare_narration(voice, g.duration(voice))
+          sets = {'office_hallway': 'c2dc792829872c30f37d', 'office_desk': '1a2a865c25319f208855',
+                  'home_kitchen': '4b6ec1e62ad9336d638f'}
+          backgrounds = {s['id']: g.BACKGROUNDS / ('location_'+sets[s['location_id']]+'.png') for s in script['scenes']}
+          assert all(p.is_file() for p in backgrounds.values())
+          movie, shots = render(script, segments, speed, narration, g.duration(narration), backgrounds)
+          g.create_metadata(script)
+          report = dict(version='7.0', title=script['title'], shots=shots, scenes=len(segments),
+                        unique_backgrounds=len(sets), reused_run=50772266411, duration_seconds=g.duration(movie))
+          (g.OUTPUT/'production_report.json').write_text(json.dumps(report, indent=2))
+          print(report)
+          PY
+
       - name: Generate DarkPsychologyyy V7 Short
-        if: steps.gate.outputs.generate == 'true'
+        if: steps.gate.outputs.generate == 'true' && steps.gate.outputs.key != '2026-12-21-08'
         run: |
           python -u generate_short.py
 
