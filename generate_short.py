@@ -218,7 +218,12 @@ ART DIRECTION:
 
 Premium cinematic 2D illustration.
 
-Beautiful hand-drawn textures.
+Deeply layered painted backgrounds in the tradition of hand-painted animated drama.
+Clear depth from the floor to objects near the far wall to the world outside.
+Design the architecture for an intimate close shot as well as a wide view.
+Rich materials, indirect bounce lighting, fine texture and saturated accents.
+Warm practical lights against deep peacock shadows. Surround a clear central
+acting area with beautifully crafted detail near the edges. Strong depth.
 
 Atmospheric lighting.
 
