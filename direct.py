@@ -51,22 +51,49 @@ def build(script, segments, speed, length):
         elif i==0 or camera=='face close up':lens='portrait'
         elif many:lens='together' if i%3 else 'wide'
         else:lens='medium' if camera!='wide shot' else 'wide'
-        if shots and shots[-1]['lens']==lens and action=='standing' and len(chars)<3:
+        if shots and shots[-1]['lens']==lens and action=='standing' and len(chars)<3 and camera!='face close up':
             lens='portrait' if lens!='portrait' else ('together' if many else 'medium')
+        if not contact and action not in ('door','working','walking','phone') and len(chars)<3:
+            if camera in ('close up','face close up'):lens='portrait'
+            elif camera=='horizontal tracking':lens='track'
+            elif camera=='wide shot' and i>0:lens='wide'
+            elif camera=='slow zoom out':lens='portrait'
+            elif camera=='slow zoom in':lens='together' if many else 'medium'
         second=''
         if b-a>2.68 or (message and b-a>1.55):
             if action=='working':second='desk'
-            elif action=='phone':second='screen'
+            elif action=='phone':second='screen' if message or i%2==0 else 'portrait'
             elif action=='holding hands':second='hands'
             elif action=='hugging':second='wide'
             elif len(chars)==2:second='reaction' if talk or lens=='portrait' else 'portrait'
             elif lens=='portrait':second='medium'
             else:second='portrait'
-        shots.append(dict(message=message,cast=people,start=a,end=b,lens=lens,second=second,cut=a+(b-a)*.56,
+        if action=='standing' and speaker and len(chars)==2 and b-a>=2.1:second='reaction'
+        if action=='door' and b-a>=2.45:second='handle'
+        if camera=='slow zoom out' and not message and not contact:second=''
+        repeated=bool(shots and shots[-1]['cast'][shots[-1]['lead']]['action']==action)
+        if action=='working' and second=='desk':
+            if repeated:lens,second='desk','portrait'
+            else:second='overhead'
+        if camera=='static shot' and not message:second=''
+        if lens=='track' and b-a>3.5 and action=='walking':second='portrait'
+        # Put the reveal on a pause, or on the word that changes the action.
+        fraction=.50 if second in ('screen','hands','handle') else .56
+        if second and len(s['narration'].split())>4 and second not in ('handle','screen'):
+            words=s['narration'].split()
+            pauses=[(j+1)/len(words) for j,w in enumerate(words) if w.rstrip('”"').endswith(('.',',','?','!'))]
+            choices=[v for v in pauses if .36<=v<=.7]
+            if choices:fraction=min(choices,key=lambda v:abs(v-.54))
+        # A continuous move into the insert retains the exact same hand positions.
+        transition='dolly' if second in ('screen','hands','handle','desk') else 'cut'
+        if second=='portrait' and camera in ('vertical pan','slow zoom in'):transition='dolly'
+        if second=='reaction' and not contact:transition='reverse'
+        shots.append(dict(camera=camera,transition=transition,message=message,cast=people,
+                          start=a,end=b,lens=lens,second=second,cut=a+(b-a)*fraction,
                           weather=s.get('environment_motion','none'),time=s.get('time_of_day','day'),
                           board=rooms.index(s['location_id']),lead=lead,contact=contact,speaker=speaker,
                           light=(-1)**(seed+rooms.index(s['location_id']))))
-    return dict(seed=seed,shots=shots,rooms=len(rooms),frames=round(length*FPS))
+    return dict(seed=seed,version=7,shots=shots,rooms=len(rooms),frames=round(length*FPS))
 
 def stamp(t):
     n=max(0,round(t*100))
@@ -143,6 +170,15 @@ def render(script,segments,speed,narration,length,backgrounds):
     levels=np.sqrt(np.mean(samples.reshape(-1,800)**2,axis=1))
     power=np.minimum(1,levels/max(.02,float(np.percentile(levels,89))))
     story['levels']=np.round(power,3).tolist()
+    # Snap reaction cuts to local speech minima, never move the dialogue itself.
+    for shot in story["shots"]:
+        if not shot['second']:continue
+        center=round(shot['cut']*FPS)
+        radius=min(5,int((shot['end']-shot['start'])*FPS*.09))
+        options=range(max(0,center-radius),min(len(power),center+radius+1))
+        if options:
+            at=min(options,key=lambda j:float(power[j])+.035*abs(j-center))
+            shot['cut']=at/FPS
     (OUT/'story.json').write_text(json.dumps(story,indent=1))
     captions(script,story,power)
     music(story,length,script['music_mood'])
@@ -152,4 +188,10 @@ def render(script,segments,speed,narration,length,backgrounds):
     v,a=streams
     assert (v['width'],v['height'])==(1080,1920) and int(v['nb_frames'])==story['frames']
     assert a['codec_type']=='audio' and abs(float(a['duration'])-float(v['duration']))<.10
+    quality=subprocess.run(['ffmpeg','-hide_banner','-nostats','-xerror','-i',str(movie),
+        '-vf','scale=256:-2,blackdetect=d=0.4:pix_th=0.06,freezedetect=n=-65dB:d=1.5',
+        '-af','silencedetect=noise=-52dB:d=1.6','-f','null','-'],capture_output=True,text=True)
+    if quality.returncode or any(flag in quality.stderr for flag in ('black_start:', 'freeze_start:', 'silence_start:')):
+        raise RuntimeError('Playback check failed: '+quality.stderr[-1200:])
+    print(f"Verified {story['frames']} frames and the complete audio track")
     return movie,len(story['shots'])+sum(bool(x['second']) for x in story['shots'])

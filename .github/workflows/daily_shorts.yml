@@ -246,6 +246,7 @@ jobs:
         run: |
           python -m unittest test_location_backgrounds test_direct
           node --check portrait.js
+          node --check lens.js
           node --check drama.js
           bash -n draw.sh
 
@@ -276,7 +277,7 @@ jobs:
               )
           PY
 
-      - name: Generate DarkPsychologyyy V6 Short
+      - name: Generate DarkPsychologyyy V7 Short
         if: steps.gate.outputs.generate == 'true'
         run: |
           python -u generate_short.py
@@ -355,7 +356,7 @@ jobs:
         if: steps.gate.outputs.generate == 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: DarkPsychologyyy-V6-${{ github.run_id }}-${{ github.run_attempt }}
+          name: DarkPsychologyyy-V7-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
             output/short.mp4
             output/script.json
@@ -452,7 +453,7 @@ jobs:
         if: failure() && steps.gate.outputs.generate == 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: Debug-V6-${{ github.run_id }}-${{ github.run_attempt }}
+          name: Debug-V7-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
             output/*.json
             output/*.ass

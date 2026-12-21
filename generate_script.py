@@ -390,7 +390,7 @@ Natural subtle body movement.
 
 walking:
 Walk in the specified facing direction.
-Walking uses recorded human motion; reserve it for actual walking or arrival scenes.
+Use walking for travel or arrivals, with enough time for a few steps.
 Do not use walking as a substitute for an unsupported action.
 Prefer a single walking character per scene, with a clear foreground floor.
 Use varied supported actions throughout the story.
@@ -625,6 +625,12 @@ Use wide shots for physical interactions.
 Use face close up for emotional revelations.
 
 Use horizontal tracking for walking.
+Use a slow zoom out when a reaction needs space, and a vertical pan to follow
+hands up to a face. Use a static shot for a deliberate pause. If a phone message
+changes the story, quote the actual message in double quotes (under 36 characters).
+Show the reading character in that scene, then show what changed on their face.
+Use the listener as focus on the next beat of a conversation. Keep left and right
+consistent. Let gestures finish before the location changes.
 
 focus_character is the zero-based index
 inside the scene characters array.

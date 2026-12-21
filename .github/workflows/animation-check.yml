@@ -1,0 +1,30 @@
+name: Check animation and camera
+"on":
+  push:
+    branches: [main]
+    paths: [direct.py, drama.js, portrait.js, lens.js, paint.cc, draw.sh, test_direct.py, generate_script.py, generate_short.py, .github/workflows/animation-check.yml]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check all actions and lenses without production credentials
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq librsvg2-2 libcairo2 g++
+          python -m pip install -q -r requirements.txt numpy==1.26.4
+          python -m unittest test_location_backgrounds test_direct
+          bash -n draw.sh
+          g++ -O3 -std=c++17 paint.cc -o /tmp/paint -l:librsvg-2.so.2 -l:libcairo.so.2 -l:libgobject-2.0.so.0

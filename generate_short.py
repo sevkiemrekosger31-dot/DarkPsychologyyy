@@ -1052,7 +1052,7 @@ def validate_audio_segments(
 def main():
 
     print("=" * 60)
-    print("DarkPsychologyyy Production Engine V6")
+    print("DarkPsychologyyy Production Engine V7")
     print("=" * 60)
 
     if TEST_MODE:
@@ -1184,7 +1184,7 @@ def main():
     final_duration = duration(final_video)
 
     production_report = {
-        "version": "6.0",
+        "version": "7.0",
         "title": script["title"],
         "topic": script["topic"],
         "scenes": len(scenes),
@@ -1216,7 +1216,7 @@ def main():
     )
 
     print("=" * 60)
-    print("V6 VIDEO PRODUCTION COMPLETED")
+    print("V7 VIDEO PRODUCTION COMPLETED")
     print(f"Title: {script['title']}")
     print(f"Topic: {script['topic']}")
     print(f"Scenes: {len(scenes)}")
