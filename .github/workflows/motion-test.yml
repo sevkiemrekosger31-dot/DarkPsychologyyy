@@ -1,0 +1,51 @@
+name: Offline production replay
+on:
+  push:
+    branches: ['studio/motion-cut-1221']
+    paths: ['.github/workflows/motion-test.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends ffmpeg fonts-dejavu-core librsvg2-2 libcairo2 g++
+          python -m pip install -q -r requirements.txt numpy==1.26.4
+          python -m unittest test_location_backgrounds test_direct
+          node --check portrait.js
+          node --check drama.js
+          bash -n draw.sh
+      - uses: actions/download-artifact@v5
+        with:
+          name: episode-material
+          run-id: 50772266411
+          github-token: ${{ github.token }}
+          path: output
+      - name: Render from existing media without channel access
+        run: |
+          python -u - <<'PY'
+          from unittest.mock import patch
+          import generate_short as g
+          from pathlib import Path
+          script=g.load_json(g.OUTPUT/'script.json')
+          voice=g.load_json(g.OUTPUT/'voice_metadata.json')
+          with patch('generate_short.generate_script',return_value=script),patch('voice_engine.generate_voice',return_value=voice),patch('generate_short.get_client') as client:
+              client.return_value.images.generate.side_effect=AssertionError('must use existing pictures')
+              g.main()
+              assert Path('output/metadata.json').is_file()
+          PY
+          test -s output/short.mp4
+
