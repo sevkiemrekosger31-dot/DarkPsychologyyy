@@ -54,7 +54,7 @@ jobs:
       CLAUDE_MODEL: claude-sonnet-4-6
 
       IMAGE_MODEL: gpt-image-2.6-flare
-      IMAGE_QUALITY: medium
+      IMAGE_QUALITY: low
 
       YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
       YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
@@ -173,7 +173,7 @@ jobs:
         if: steps.gate.outputs.generate == 'true'
         run: |
           sudo apt-get update
-          sudo apt-get install -y ffmpeg fonts-dejavu-core
+          sudo apt-get install -y ffmpeg fonts-dejavu-core librsvg2-2 libcairo2 g++
 
           ffmpeg -version
           ffprobe -version
@@ -237,118 +237,17 @@ jobs:
             stickman_renderer.py \
             download_motions.py
 
-      - name: Prepare V5.3 motion capture library
+      - uses: actions/setup-node@v4
+        if: steps.gate.outputs.generate == 'true'
+        with:
+          node-version: '22'
+      - name: Test staging, artwork and shot timing
         if: steps.gate.outputs.generate == 'true'
         run: |
-          mkdir -p motion_cache output
-
-          echo "Checking local motion capture files"
-
-          ls -lah motions/07/
-
-          python -u download_motions.py
-
-      - name: Validate V5.3 motion capture library
-        if: steps.gate.outputs.generate == 'true'
-        run: |
-          python - <<'PY'
-          import math
-
-          from motion_library import get_motion
-          from stickman_renderer import StickmanRenderer
-
-          names = [
-              "walk_normal",
-              "walk_variant_01",
-              "walk_variant_02"
-          ]
-
-          required = {
-              "root", "head", "thorax",
-              "lhumerus", "rhumerus",
-              "lradius", "rradius",
-              "lfemur", "rfemur",
-              "ltibia", "rtibia",
-              "lfoot", "rfoot"
-          }
-
-          renderer = StickmanRenderer(
-              width=1080,
-              height=1920
-          )
-
-          for name in names:
-              motion = get_motion(name)
-
-              if motion.get("fps") != 30:
-                  raise RuntimeError(
-                      f"{name}: invalid FPS"
-                  )
-
-              frames = motion.get("frames", [])
-
-              if not frames:
-                  raise RuntimeError(
-                      f"{name}: no motion frames"
-                  )
-
-              for index, frame in enumerate(frames):
-                  missing = required - set(frame)
-
-                  if missing:
-                      raise RuntimeError(
-                          f"{name} frame {index}: "
-                          f"missing joints {missing}"
-                      )
-
-                  for joint in required:
-                      coords = frame[joint]
-
-                      if len(coords) != 3:
-                          raise RuntimeError(
-                              f"{name}: invalid joint {joint}"
-                          )
-
-                      if not all(
-                          math.isfinite(float(v))
-                          for v in coords
-                      ):
-                          raise RuntimeError(
-                              f"{name}: invalid coordinates"
-                          )
-
-              prepared = renderer.prepare_motion(
-                  frames,
-                  view="auto"
-              )
-
-              if not prepared["frames"]:
-                  raise RuntimeError(
-                      f"{name}: renderer returned no poses"
-                  )
-
-              image = renderer.render_frame(
-                  pose=prepared["frames"][0],
-                  character_height=prepared["character_height"],
-                  background=None,
-                  style="short_hair",
-                  emotion="neutral",
-                  facing=1,
-                  frame_index=0
-              )
-
-              if image.size != (1080, 1920):
-                  raise RuntimeError(
-                      f"{name}: invalid rendered dimensions"
-                  )
-
-              print(
-                  f"Motion validated: {name} "
-                  f"({len(frames)} frames)"
-              )
-
-          print("V5.3 motion library validated.")
-          PY
+          python -m unittest test_location_backgrounds test_direct
+          node --check portrait.js
+          node --check drama.js
+          bash -n draw.sh
 
       - name: Check OpenAI image model
         if: steps.gate.outputs.generate == 'true'
@@ -377,7 +276,7 @@ jobs:
               )
           PY
 
-      - name: Generate DarkPsychologyyy V5.3 Short
+      - name: Generate DarkPsychologyyy V6 Short
         if: steps.gate.outputs.generate == 'true'
         run: |
           python -u generate_short.py
@@ -456,7 +355,7 @@ jobs:
         if: steps.gate.outputs.generate == 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: DarkPsychologyyy-V53-${{ github.run_id }}-${{ github.run_attempt }}
+          name: DarkPsychologyyy-V6-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
             output/short.mp4
             output/script.json
@@ -464,7 +363,7 @@ jobs:
             output/voice_metadata.json
             output/captions.ass
             output/production_report.json
-            motions/manifest.json
+            output/story.json
           retention-days: 7
           if-no-files-found: error
 
@@ -553,10 +452,10 @@ jobs:
         if: failure() && steps.gate.outputs.generate == 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: Debug-V53-${{ github.run_id }}-${{ github.run_attempt }}
+          name: Debug-V6-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
             output/*.json
             output/*.ass
-            motions/manifest.json
+            output/story.json
           retention-days: 3
           if-no-files-found: ignore

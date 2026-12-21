@@ -35,7 +35,7 @@ IMAGE_MODEL = os.getenv(
 
 IMAGE_QUALITY = os.getenv(
     "IMAGE_QUALITY",
-    "medium"
+    "low"
 )
 
 TEST_MODE = os.getenv(
@@ -218,7 +218,12 @@ ART DIRECTION:
 
 Premium cinematic 2D illustration.
 
-Beautiful hand-drawn textures.
+Deeply layered painted backgrounds in the tradition of hand-painted animated drama.
+Clear depth from the floor to objects near the far wall to the world outside.
+Design the architecture for an intimate close shot as well as a wide view.
+Rich materials, indirect bounce lighting, fine texture and saturated accents.
+Warm practical lights against deep peacock shadows. Surround a clear central
+acting area with beautifully crafted detail near the edges. Strong depth.
 
 Atmospheric lighting.
 
@@ -388,7 +393,7 @@ def generate_subtitles(
 
     header = """
 [Script Info]
-Title: DarkPsychologyyy V5.3
+Title: DarkPsychologyyy V6
 ScriptType: v4.00+
 PlayResX: 1080
 PlayResY: 1920
@@ -500,7 +505,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         encoding="utf-8"
     )
 
-    print("V5.3 subtitles generated")
+    print("V6 subtitles generated")
 
     return subtitle_path
 
@@ -863,7 +868,7 @@ def test_character(
 def animation_test():
 
     print(
-        "Running API-free V5.3 animation test"
+        "Running API-free V6 animation test"
     )
 
     background = create_test_background()
@@ -989,7 +994,7 @@ def animation_test():
     )
 
     print(
-        f"V5.3 test completed: {test_video}"
+        f"V6 test completed: {test_video}"
     )
 
 
@@ -1047,19 +1052,11 @@ def validate_audio_segments(
 def main():
 
     print("=" * 60)
-    print("DarkPsychologyyy Production Engine V5.3")
+    print("DarkPsychologyyy Production Engine V6")
     print("=" * 60)
 
-    # Prepare local CMU motion files before any paid API calls.
-    from motion_library import get_motion
-    run("python", BASE / "download_motions.py")
-    for name in ("walk_normal", "walk_variant_01", "walk_variant_02"):
-        motion = get_motion(name)
-        if motion.get("fps") != FPS or not motion.get("frames"):
-            raise RuntimeError(f"Invalid motion cache: {name}")
-    print("V5.3 local motion cache ready")
-
     if TEST_MODE:
+        run("python", BASE / "download_motions.py")
 
         if os.getenv(
             "AUTO_PUBLISH", ""
@@ -1089,7 +1086,7 @@ def main():
     # STEP 1: Generate story and cast.
 
     print(
-        "STEP 1: V5.3 script generation"
+        "STEP 1: V6 script generation"
     )
 
     script = generate_script()
@@ -1172,108 +1169,9 @@ def main():
     unique_backgrounds = set(scene_backgrounds.values())
     print(f"Backgrounds ready: {len(unique_backgrounds)} for {len(scenes)} scenes")
 
-    # STEP 4: Animate characters and props.
-
-    print(
-        "STEP 4: V5.3 character animation"
-    )
-
-    scene_paths = []
-
-    cumulative_frames = 0
-
-    for index, scene in enumerate(scenes):
-
-        scene_id = int(scene["id"])
-
-        if index + 1 < len(scenes):
-
-            next_id = int(
-                scenes[index + 1]["id"]
-            )
-
-            target_end = (
-                float(
-                    segments[next_id]["start"]
-                )
-                / speed_factor
-            )
-
-        else:
-
-            target_end = total_duration
-
-        target_frames = max(
-            cumulative_frames + 1,
-            round(target_end * FPS)
-        )
-
-        scene_frames = (
-            target_frames - cumulative_frames
-        )
-
-        scene_duration = scene_frames / FPS
-
-        cumulative_frames = target_frames
-
-        background = scene_backgrounds[scene_id]
-
-        scene_path = ANIMATIONS / (
-            f"scene_{scene_id:03d}.mp4"
-        )
-
-        print(
-            f"Scene {scene_id}: "
-            f"{scene_duration:.2f}s | "
-            f"Location: {scene['location_id']} | "
-            f"Props: {scene.get('procedural_props', [])}"
-        )
-
-        # Only grade a set locally if the story visits it at different times.
-        render_scene(
-            scene=scene,
-            background_path=background,
-            grade_time=len(locations[scene["location_id"]]["times"]) > 1,
-            duration=scene_duration,
-            output_path=scene_path
-        )
-
-        scene_paths.append(scene_path)
-
-    # STEP 5: Combine scenes.
-
-    print(
-        "STEP 5: Combining animation"
-    )
-
-    animation = concatenate_scenes(
-        scene_paths
-    )
-
-    # STEP 6: Generate subtitles.
-
-    print(
-        "STEP 6: Animated subtitles"
-    )
-
-    subtitles = generate_subtitles(
-        voice_metadata,
-        speed_factor
-    )
-
-    # STEP 7: Render final video.
-
-    print(
-        "STEP 7: Final video rendering"
-    )
-
-    final_video = render_final_video(
-        animation=animation,
-        narration=narration,
-        subtitles=subtitles,
-        script=script,
-        config=config
-    )
+    from direct import render
+    final_video, shot_count = render(script, segments, speed_factor, narration, total_duration, scene_backgrounds)
+    print(f"Completed {shot_count} shots")
 
     # STEP 8: Create YouTube metadata.
 
@@ -1286,10 +1184,11 @@ def main():
     final_duration = duration(final_video)
 
     production_report = {
-        "version": "5.3",
+        "version": "6.0",
         "title": script["title"],
         "topic": script["topic"],
-        "scenes": len(scene_paths),
+        "scenes": len(scenes),
+        "shots": shot_count,
         "locations": len(locations),
         "background_reuses": len(scenes) - len(unique_backgrounds),
         "location_scenes": {key: loc["scene_ids"] for key, loc in locations.items()},
@@ -1317,10 +1216,10 @@ def main():
     )
 
     print("=" * 60)
-    print("V5.3 VIDEO PRODUCTION COMPLETED")
+    print("V6 VIDEO PRODUCTION COMPLETED")
     print(f"Title: {script['title']}")
     print(f"Topic: {script['topic']}")
-    print(f"Scenes: {len(scene_paths)}")
+    print(f"Scenes: {len(scenes)}")
     print(f"Unique locations: {len(locations)}")
     print(
         f"Unique backgrounds: "

@@ -251,7 +251,7 @@ Natural American English.
 
 Target 85 to 105 spoken words.
 
-This is a flexible target, not a strict limit. Prefer concise sentences.
+Keep the whole narration below 120 words. Give most shots a single thought, three to eight words.
 
 Create 15 to 18 scenes.
 
@@ -335,7 +335,7 @@ long_hair
 
 Hair styles distinguish characters visually.
 
-V5.3 CHARACTER DESIGN:
+V6 CHARACTER DESIGN:
 For a husband, father, boyfriend or male lead use short_hair.
 For a wife, mother, girlfriend or female lead use long_hair.
 These are the channel's visual conventions, not claims about real people.
@@ -540,7 +540,7 @@ BACKGROUND GENERATION:
 
 Plan one illustrated background per physical place for the whole story.
 Keep all 15 to 18 story beats. Move to a different place only when
-the action or story calls for it. There is no fixed location quota.
+the action or story calls for it. Stage the whole story in two or three real places.
 Keep the same place for a continuous conversation, reaction or gesture.
 Make each beat visually legible through acting, focus, props and framing.
 Respect screen direction and character positions across consecutive shots.
@@ -641,7 +641,7 @@ light particles
 
 Use rain only for appropriate outdoor scenes.
 
-Use environmental movement sparingly.
+Tie movement to a real light source or weather visible behind the characters.
 
 MUSIC:
 
@@ -740,7 +740,10 @@ Use this exact structure:
 
 Generate all 15 to 18 scenes.
 
-Aim for 85 to 105 narration words without sacrificing the story.
+Aim for 85 to 105 narration words total. Use 15 or 16 scenes and at most three locations.
+Start with a concrete contradiction in the first five words. Open on an action we can see now. Anchor it to a door, a phone, a notebook or a pair of hands. Show the anchor in a new context later. Name the people naturally if it helps. By halfway, let a small gesture change what the viewer thinks. Include a line of real dialogue with a visible reaction. Use each person's actual actions. End on a changed action that calls back to the opening. Cut the moral and the summary.
+Change the situation from the last five films, even if the wording would be different. In particular, avoid the inattentive spouse at home plot if recently used.
+Use two or three locations, a different room or outside by shot six, and no more than five consecutive shots in one place. Use at least four distinct supported actions. Include at least two close shots, an expressive moment without dialogue and a return to the opening setting. Keep the same side for each person across conversation cuts. Couple scenes should alternate focus. Avoid a static monologue. Give two unique details to each location.
 
 Maintain character identity.
 
@@ -1600,7 +1603,7 @@ def validate_script(data):
 
     data["scene_count"] = len(scenes)
 
-    data["animation_version"] = "5.3"
+    data["animation_version"] = "6.0"
 
     data["location_count"] = len(locations)
 
@@ -1636,7 +1639,7 @@ def generate_script():
     for attempt in range(1, 4):
 
         print(
-            f"Generating V5.3 script: {attempt}/3"
+            f"Generating V6 script: {attempt}/3"
         )
 
         try:
@@ -1666,6 +1669,14 @@ def generate_script():
             data["category"] = category["name"]
 
             data = validate_script(data)
+            from itertools import groupby
+            places = [x["location_id"] for x in data["scenes"]]
+            if not 2 <= len(set(places)) <= 3 or max(len(list(g)) for _,g in groupby(places)) > 6:
+                raise ValueError("Use exactly two or three places, at most six consecutive scenes in each.")
+            if not 72 <= data["word_count"] <= 124:
+                raise ValueError(f"Your script ran to {data['word_count']} words. Write 95 total, about six per shot.")
+            if len({c["action"] for x in data["scenes"] for c in x["characters"]}) < 4:
+                raise ValueError("Use at least four different actions including physical movement.")
 
             recent = {
                 normalize_topic(
@@ -1719,7 +1730,7 @@ def generate_script():
 
             print("=" * 60)
 
-            print("V5.3 SCRIPT GENERATED")
+            print("V6 SCRIPT GENERATED")
 
             print(f"Title: {data['title']}")
             print(f"Topic: {data['topic']}")
