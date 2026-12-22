@@ -104,10 +104,6 @@ jobs:
       PYTHONUNBUFFERED: "1"
       ANIMATION_TEST: "false"
 
-      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-
-      FISH_API_KEY: ${{ secrets.FISH_API_KEY }}
       FISH_VOICE_ID: ${{ vars.FISH_VOICE_ID }}
       FISH_MODEL: s3-pro-free
 
@@ -115,11 +111,6 @@ jobs:
 
       IMAGE_MODEL: gpt-image-2.6-flare
       IMAGE_QUALITY: low
-
-      YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
-      YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
-      YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
-      YOUTUBE_CHANNEL_ID: ${{ secrets.YOUTUBE_CHANNEL_ID }}
 
       AUTO_PUBLISH: ${{ vars.AUTO_PUBLISH }}
 
@@ -239,6 +230,13 @@ jobs:
       - name: Validate production settings
         if: steps.gate.outputs.generate == 'true'
         env:
+          ANTHROPIC_API_KEY_SET: ${{ secrets.ANTHROPIC_API_KEY != '' }}
+          OPENAI_API_KEY_SET: ${{ secrets.OPENAI_API_KEY != '' }}
+          FISH_API_KEY_SET: ${{ secrets.FISH_API_KEY != '' }}
+          YOUTUBE_CLIENT_ID_SET: ${{ secrets.YOUTUBE_CLIENT_ID != '' }}
+          YOUTUBE_CLIENT_SECRET_SET: ${{ secrets.YOUTUBE_CLIENT_SECRET != '' }}
+          YOUTUBE_REFRESH_TOKEN_SET: ${{ secrets.YOUTUBE_REFRESH_TOKEN != '' }}
+          YOUTUBE_CHANNEL_ID_SET: ${{ secrets.YOUTUBE_CHANNEL_ID != '' }}
           SHOULD_UPLOAD: ${{ steps.gate.outputs.upload }}
         run: |
           python - <<'PY'
@@ -263,7 +261,7 @@ jobs:
 
           missing = [
               key for key in required
-              if not os.getenv(key)
+              if not os.getenv(key) and os.getenv(key + "_SET") != "true"
           ]
 
           if missing:
@@ -294,7 +292,7 @@ jobs:
       - name: Test staging, artwork and shot timing
         if: steps.gate.outputs.generate == 'true'
         run: |
-          python -m unittest test_location_backgrounds test_direct
+          python -m unittest test_location_backgrounds test_direct test_workflow
           node --check portrait.js
           node --check lens.js
           node --check drama.js
@@ -302,6 +300,8 @@ jobs:
 
       - name: Check OpenAI image model
         if: steps.gate.outputs.generate == 'true' && steps.gate.outputs.key != '2026-12-21-08'
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
         run: |
           python - <<'PY'
           import os
@@ -323,7 +323,7 @@ jobs:
 
           except Exception as error:
               raise SystemExit(
-                  f"OpenAI image model check failed: {error}"
+                  f"OpenAI image model check failed: {type(error).__name__}"
               )
           PY
 
@@ -373,6 +373,10 @@ jobs:
 
       - name: Generate DarkPsychologyyy V7 Short
         if: steps.gate.outputs.generate == 'true' && steps.gate.outputs.key != '2026-12-21-08'
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          FISH_API_KEY: ${{ secrets.FISH_API_KEY }}
         run: |
           python -u generate_short.py
 
@@ -495,6 +499,10 @@ jobs:
         id: youtube
         if: steps.gate.outputs.upload == 'true'
         env:
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+          YOUTUBE_CHANNEL_ID: ${{ secrets.YOUTUBE_CHANNEL_ID }}
           YOUTUBE_PRIVACY_STATUS: ${{ steps.gate.outputs.privacy }}
         run: |
           set -euo pipefail
