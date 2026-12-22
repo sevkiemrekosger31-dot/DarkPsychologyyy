@@ -117,7 +117,7 @@ jobs:
     steps:
 
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # Read the current ledger even when a queued run has an older SHA.
           ref: ${{ github.ref }}
@@ -205,7 +205,7 @@ jobs:
 
       - name: Set up Python
         if: steps.gate.outputs.generate == 'true'
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.11'
           cache: pip
@@ -224,7 +224,6 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           python -m pip install -r requirements.txt
-          python -m pip install numpy==1.26.4
           python -m pip check
 
       - name: Validate production settings
@@ -285,10 +284,11 @@ jobs:
             stickman_renderer.py \
             download_motions.py
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         if: steps.gate.outputs.generate == 'true'
         with:
           node-version: '22'
+          package-manager-cache: false
       - name: Test staging, artwork and shot timing
         if: steps.gate.outputs.generate == 'true'
         run: |
@@ -408,7 +408,7 @@ jobs:
 
       - name: Save video artifact
         if: steps.gate.outputs.generate == 'true'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: DarkPsychologyyy-V7-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
@@ -501,7 +501,7 @@ jobs:
 
       - name: Save upload result
         if: always() && steps.youtube.outcome == 'success'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: YouTube-Upload-${{ github.run_id }}-${{ github.run_attempt }}
           path: output/upload_result.json
@@ -509,7 +509,7 @@ jobs:
 
       - name: Save debugging files
         if: failure() && steps.gate.outputs.generate == 'true'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: Debug-V7-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
