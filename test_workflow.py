@@ -32,3 +32,9 @@ class WorkflowTests(unittest.TestCase):
         self.assertLess(reserve, upload)
         self.assertLess(upload, confirm)
         self.assertIn('test_location_backgrounds test_direct', WORKFLOW)
+
+    def test_only_current_v7_generation(self):
+        self.assertNotIn('2026-12-21-08', WORKFLOW)
+        self.assertNotIn('actions/download-artifact', WORKFLOW)
+        self.assertEqual(WORKFLOW.count('- name: Generate DarkPsychologyyy V7 Short'), 1)
+        self.assertIn('python -u generate_short.py', WORKFLOW)

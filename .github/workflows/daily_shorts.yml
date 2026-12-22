@@ -261,7 +261,7 @@ jobs:
 
           missing = [
               key for key in required
-              if not os.getenv(key) and os.getenv(key + "_SET") != "true"
+              if not os.getenv(key) and os.getenv(key + "_SET", "").lower() != "true"
           ]
 
           if missing:
@@ -299,7 +299,7 @@ jobs:
           bash -n draw.sh
 
       - name: Check OpenAI image model
-        if: steps.gate.outputs.generate == 'true' && steps.gate.outputs.key != '2026-12-21-08'
+        if: steps.gate.outputs.generate == 'true'
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
         run: |
@@ -327,52 +327,8 @@ jobs:
               )
           PY
 
-      - name: Recover the approved narration, script and painted sets
-        if: steps.gate.outputs.generate == 'true' && steps.gate.outputs.key == '2026-12-21-08'
-        uses: actions/download-artifact@v5
-        with:
-          name: episode-material
-          run-id: 50772266411
-          github-token: ${{ github.token }}
-          path: output
-
-      - name: Direct the verified episode locally using V7 without paid generation
-        if: steps.gate.outputs.generate == 'true' && steps.gate.outputs.key == '2026-12-21-08'
-        env:
-          OPENAI_API_KEY: ''
-          ANTHROPIC_API_KEY: ''
-          FISH_API_KEY: ''
-        run: |
-          cd output
-          echo '07c204108d68b1336bc0d1eba18248bb3c4864d632078ce17cfc16aadee70fb0  script.json' | sha256sum -c -
-          echo '803640fb883f5d84e77daaf31cd2f66ddf60f0a155fb8d1e948a7c60e1f8054e  narration.wav' | sha256sum -c -
-          cd ..
-          python - <<'PY'
-          import json
-          from pathlib import Path
-          import generate_short as g
-          from direct import render
-          script = g.load_json(g.OUTPUT / 'script.json')
-          speech = g.load_json(g.OUTPUT / 'voice_metadata.json')
-          assert not any(x['title'] == script['title'] for x in g.load_json('topic_history.json'))
-          assert [s['narration'] for s in script['scenes']] == [s['narration'] for s in speech['segments']]
-          segments = g.validate_audio_segments(script, speech)
-          voice = g.OUTPUT / 'narration.wav'
-          narration, speed = g.prepare_narration(voice, g.duration(voice))
-          sets = {'office_hallway': 'c2dc792829872c30f37d', 'office_desk': '1a2a865c25319f208855',
-                  'home_kitchen': '4b6ec1e62ad9336d638f'}
-          backgrounds = {s['id']: g.BACKGROUNDS / ('location_'+sets[s['location_id']]+'.png') for s in script['scenes']}
-          assert all(p.is_file() for p in backgrounds.values())
-          movie, shots = render(script, segments, speed, narration, g.duration(narration), backgrounds)
-          g.create_metadata(script)
-          report = dict(version='7.0', title=script['title'], shots=shots, scenes=len(segments),
-                        unique_backgrounds=len(sets), reused_run=50772266411, duration_seconds=g.duration(movie))
-          (g.OUTPUT/'production_report.json').write_text(json.dumps(report, indent=2))
-          print(report)
-          PY
-
       - name: Generate DarkPsychologyyy V7 Short
-        if: steps.gate.outputs.generate == 'true' && steps.gate.outputs.key != '2026-12-21-08'
+        if: steps.gate.outputs.generate == 'true'
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
