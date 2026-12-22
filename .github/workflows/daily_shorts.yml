@@ -104,10 +104,6 @@ jobs:
       PYTHONUNBUFFERED: "1"
       ANIMATION_TEST: "false"
 
-      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-
-      FISH_API_KEY: ${{ secrets.FISH_API_KEY }}
       FISH_VOICE_ID: ${{ vars.FISH_VOICE_ID }}
       FISH_MODEL: s3-pro-free
 
@@ -116,17 +112,12 @@ jobs:
       IMAGE_MODEL: gpt-image-2.6-flare
       IMAGE_QUALITY: low
 
-      YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
-      YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
-      YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
-      YOUTUBE_CHANNEL_ID: ${{ secrets.YOUTUBE_CHANNEL_ID }}
-
       AUTO_PUBLISH: ${{ vars.AUTO_PUBLISH }}
 
     steps:
 
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # Read the current ledger even when a queued run has an older SHA.
           ref: ${{ github.ref }}
@@ -214,7 +205,7 @@ jobs:
 
       - name: Set up Python
         if: steps.gate.outputs.generate == 'true'
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.11'
           cache: pip
@@ -233,12 +224,18 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           python -m pip install -r requirements.txt
-          python -m pip install numpy==1.26.4
           python -m pip check
 
       - name: Validate production settings
         if: steps.gate.outputs.generate == 'true'
         env:
+          ANTHROPIC_API_KEY_SET: ${{ secrets.ANTHROPIC_API_KEY != '' }}
+          OPENAI_API_KEY_SET: ${{ secrets.OPENAI_API_KEY != '' }}
+          FISH_API_KEY_SET: ${{ secrets.FISH_API_KEY != '' }}
+          YOUTUBE_CLIENT_ID_SET: ${{ secrets.YOUTUBE_CLIENT_ID != '' }}
+          YOUTUBE_CLIENT_SECRET_SET: ${{ secrets.YOUTUBE_CLIENT_SECRET != '' }}
+          YOUTUBE_REFRESH_TOKEN_SET: ${{ secrets.YOUTUBE_REFRESH_TOKEN != '' }}
+          YOUTUBE_CHANNEL_ID_SET: ${{ secrets.YOUTUBE_CHANNEL_ID != '' }}
           SHOULD_UPLOAD: ${{ steps.gate.outputs.upload }}
         run: |
           python - <<'PY'
@@ -263,7 +260,7 @@ jobs:
 
           missing = [
               key for key in required
-              if not os.getenv(key)
+              if not os.getenv(key) and os.getenv(key + "_SET", "").lower() != "true"
           ]
 
           if missing:
@@ -287,21 +284,24 @@ jobs:
             stickman_renderer.py \
             download_motions.py
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         if: steps.gate.outputs.generate == 'true'
         with:
           node-version: '22'
+          package-manager-cache: false
       - name: Test staging, artwork and shot timing
         if: steps.gate.outputs.generate == 'true'
         run: |
-          python -m unittest test_location_backgrounds test_direct
+          python -m unittest test_location_backgrounds test_direct test_workflow
           node --check portrait.js
           node --check lens.js
           node --check drama.js
           bash -n draw.sh
 
       - name: Check OpenAI image model
-        if: steps.gate.outputs.generate == 'true' && steps.gate.outputs.key != '2026-12-21-08'
+        if: steps.gate.outputs.generate == 'true'
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
         run: |
           python - <<'PY'
           import os
@@ -323,56 +323,16 @@ jobs:
 
           except Exception as error:
               raise SystemExit(
-                  f"OpenAI image model check failed: {error}"
+                  f"OpenAI image model check failed: {type(error).__name__}"
               )
           PY
 
-      - name: Recover the approved narration, script and painted sets
-        if: steps.gate.outputs.generate == 'true' && steps.gate.outputs.key == '2026-12-21-08'
-        uses: actions/download-artifact@v5
-        with:
-          name: episode-material
-          run-id: 50772266411
-          github-token: ${{ github.token }}
-          path: output
-
-      - name: Direct the verified episode locally using V7 without paid generation
-        if: steps.gate.outputs.generate == 'true' && steps.gate.outputs.key == '2026-12-21-08'
-        env:
-          OPENAI_API_KEY: ''
-          ANTHROPIC_API_KEY: ''
-          FISH_API_KEY: ''
-        run: |
-          cd output
-          echo '07c204108d68b1336bc0d1eba18248bb3c4864d632078ce17cfc16aadee70fb0  script.json' | sha256sum -c -
-          echo '803640fb883f5d84e77daaf31cd2f66ddf60f0a155fb8d1e948a7c60e1f8054e  narration.wav' | sha256sum -c -
-          cd ..
-          python - <<'PY'
-          import json
-          from pathlib import Path
-          import generate_short as g
-          from direct import render
-          script = g.load_json(g.OUTPUT / 'script.json')
-          speech = g.load_json(g.OUTPUT / 'voice_metadata.json')
-          assert not any(x['title'] == script['title'] for x in g.load_json('topic_history.json'))
-          assert [s['narration'] for s in script['scenes']] == [s['narration'] for s in speech['segments']]
-          segments = g.validate_audio_segments(script, speech)
-          voice = g.OUTPUT / 'narration.wav'
-          narration, speed = g.prepare_narration(voice, g.duration(voice))
-          sets = {'office_hallway': 'c2dc792829872c30f37d', 'office_desk': '1a2a865c25319f208855',
-                  'home_kitchen': '4b6ec1e62ad9336d638f'}
-          backgrounds = {s['id']: g.BACKGROUNDS / ('location_'+sets[s['location_id']]+'.png') for s in script['scenes']}
-          assert all(p.is_file() for p in backgrounds.values())
-          movie, shots = render(script, segments, speed, narration, g.duration(narration), backgrounds)
-          g.create_metadata(script)
-          report = dict(version='7.0', title=script['title'], shots=shots, scenes=len(segments),
-                        unique_backgrounds=len(sets), reused_run=50772266411, duration_seconds=g.duration(movie))
-          (g.OUTPUT/'production_report.json').write_text(json.dumps(report, indent=2))
-          print(report)
-          PY
-
       - name: Generate DarkPsychologyyy V7 Short
-        if: steps.gate.outputs.generate == 'true' && steps.gate.outputs.key != '2026-12-21-08'
+        if: steps.gate.outputs.generate == 'true'
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          FISH_API_KEY: ${{ secrets.FISH_API_KEY }}
         run: |
           python -u generate_short.py
 
@@ -448,7 +408,7 @@ jobs:
 
       - name: Save video artifact
         if: steps.gate.outputs.generate == 'true'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: DarkPsychologyyy-V7-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
@@ -495,6 +455,10 @@ jobs:
         id: youtube
         if: steps.gate.outputs.upload == 'true'
         env:
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+          YOUTUBE_CHANNEL_ID: ${{ secrets.YOUTUBE_CHANNEL_ID }}
           YOUTUBE_PRIVACY_STATUS: ${{ steps.gate.outputs.privacy }}
         run: |
           set -euo pipefail
@@ -537,7 +501,7 @@ jobs:
 
       - name: Save upload result
         if: always() && steps.youtube.outcome == 'success'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: YouTube-Upload-${{ github.run_id }}-${{ github.run_attempt }}
           path: output/upload_result.json
@@ -545,7 +509,7 @@ jobs:
 
       - name: Save debugging files
         if: failure() && steps.gate.outputs.generate == 'true'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: Debug-V7-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
