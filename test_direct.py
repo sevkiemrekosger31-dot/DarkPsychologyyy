@@ -71,3 +71,42 @@ class Shots(unittest.TestCase):
             self.assertLess(pose('slow zoom in',1)[0],pose('slow zoom in',58)[0])
             self.assertGreater(pose('slow zoom out',1)[0],pose('slow zoom out',58)[0])
             self.assertNotEqual(pose('vertical pan',1)[2],pose('vertical pan',58)[2])
+
+
+class Wardrobe(unittest.TestCase):
+    def test_costume_stays_with_actor_and_not_shot_order(self):
+        # Check both hair styles and all six coat colors using the real SVG renderer.
+        cast = [dict(character_id=name) for name in 'AB']
+        people = [dict(actor, scale=1.55, style=hair, action='standing', facing=1,
+                       expression='neutral', end_expression='sad')
+                  for actor, hair in zip(cast, ('long_hair', 'short_hair'))]
+        order = [0, 1, 0]
+        scenes = [dict(id=i, location_id='room', characters=[people[j]], focus_character=0,
+                       camera='face close up', narration='She paused.')
+                  for i, j in enumerate(order)]
+        story = build(dict(title='Wardrobe', cast=cast, scenes=scenes),
+                      {i: {'start': i*2} for i in range(3)}, 1, 6)
+        story['levels'] = [0]*story['frames']
+        colors = {'#30394f', '#56374a', '#314b51', '#594354', '#3f4e65', '#45405a'}
+        seen = set()
+        with tempfile.TemporaryDirectory() as directory:
+            dest = Path(directory)
+            code = chr(10).join(Path(name+'.js').read_text() for name in ('portrait','lens','drama'))
+            (dest/'play.cjs').write_text(code.replace('num++){', 'num+=60){'))
+            for seed in range(6):
+                story['seed'] = seed
+                (dest/'story.json').write_text(json.dumps(story))
+                raw = subprocess.check_output(['node','play.cjs','12','180'],cwd=dest,text=True)
+                outfits = []
+                for frame in raw.splitlines():
+                    svg = ElementTree.fromstring(frame.split(' ',7)[7])
+                    fills = [el.get('fill') for el in svg.iter()]
+                    self.assertEqual(fills.count('#e4364b'), 1)
+                    coat = set(fills) & colors
+                    self.assertEqual(len(coat), 1)
+                    seen.update(coat)
+                    outfits.append(coat)
+                self.assertEqual(len(outfits), 3)
+                self.assertEqual(outfits[0], outfits[2])
+                self.assertNotEqual(outfits[0], outfits[1])
+        self.assertEqual(seen, colors)

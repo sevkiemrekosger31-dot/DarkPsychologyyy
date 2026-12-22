@@ -1,5 +1,29 @@
 // World units are 540 x 960. All motion and cuts use the narration clock.
-const palette=['#197583','#b53d53','#dc8737','#44548b','#21816d','#80548b'];
+// Use the same coat for a character in front and reverse shots.
+const palette=['#30394f','#56374a','#314b51','#594354','#3f4e65','#45405a'];
+function neckline(role){
+ const accent='#e4364b';
+ // One character keeps the same neckline across the whole episode.
+ if(n%4>=2){
+  p('M-32 62Q0 77 32 62L24 74L0 87L-24 74Z',accent,ink,2.3);
+  p('M-24 59Q0 65 24 59L0 78Z','#e6e4df',ink,1.7);
+  p('M-33 137Q0 145 33 137','','#ffffff36',1.7);
+  return
+ }
+ p('M-26 59L26 59L0 105Z','#eee8dc',ink,2);
+ p('M-37 59L-20 59L0 105L-27 84L-22 78L-33 76Z','#ffffff24',ink,2);
+ p('M37 59L20 59L0 105L27 84L22 78L33 76Z','#00001536',ink,2);
+ line(0,106,0,149,ink,1.7);
+ for(let y of [117,133])o(-5,y,1.8,1.8,iv);
+ if(role==='woman'){
+  p('M-18 64Q-1 70 18 64L9 78L-2 85L-12 78Z',accent,ink,1.8);
+  p('M-1 83L10 74L3 95Z','#a01f3c',ink,1.4);
+  line(-10,70,0,74,'#ff9c9a',1.5);
+ }else{
+  p('M-10 65H10L5 76L8 89L0 103L-8 89L-5 76Z',accent,ink,1.9);
+  line(-5,76,5,76,'#8a1a32',2);
+ }
+}
 function chair(x,y,z){
  G(x,y,z);
  for(let a of [-1,1])line(36*a,177,42*a,249,'#552d32',10);
@@ -70,9 +94,7 @@ function actor(body,shot,frame){
  // Tailored clothing and cuffs identify a character across all sets.
  p('M-36 71Q-30 47 0 48Q36 49 37 73L33 149Q0 158 -34 149Z',top,ink,3.4);
  coatLight();
- p('M-37 57Q2 80 37 57L36 70L0 85L-36 70Z',role==='woman'?'#ffd577':'#f4f1d8',ink,2.8);
- if(role==='woman'){p('M0 78L-12 99L1 96L7 86L15 107L20 98L9 78Z','#f4b648',ink,2)}
- else{line(0,82,0,149,ink,1.7);for(let j=0;j<3;j++)o(-5,94+j*16,1.8,1.8,iv);r(8,90,16,11,2,'#ffffff35',ink,1.4)}
+ neckline(role);
  let far=[-side*(47+3*breath),146+breath],near=[side*(47+5*breath),144-2*breath];
  if(a==='walking'){
    near=[side*(49-31*stride),150-19*abs(stride)];
