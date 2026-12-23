@@ -8,7 +8,8 @@ import unicodedata
 
 from pathlib import Path
 from datetime import datetime, timezone
-from anthropic import Anthropic
+from itertools import groupby
+from reserve_stories import candidates
 
 
 BASE = Path(__file__).resolve().parent
@@ -107,6 +108,9 @@ def load_history():
         if isinstance(data, list):
             return data
 
+        raise ValueError("Invalid topic history")
+    if os.environ.get("GITHUB_ACTIONS") == "true":
+        raise ValueError("Missing topic history")
     return []
 
 
@@ -253,7 +257,7 @@ Target 85 to 105 spoken words.
 
 Keep the whole narration below 120 words. Give most shots a single thought, three to eight words.
 
-Create 15 to 18 scenes.
+Create exactly 16 scenes.
 
 Each scene must contain a meaningful
 piece of narration.
@@ -539,7 +543,7 @@ of every single scene.
 BACKGROUND GENERATION:
 
 Plan one illustrated background per physical place for the whole story.
-Keep all 15 to 18 story beats. Move to a different place only when
+Keep all 16 story beats. Move to a different place only when
 the action or story calls for it. Stage the whole story in two or three real places.
 Keep the same place for a continuous conversation, reaction or gesture.
 Make each beat visually legible through acting, focus, props and framing.
@@ -744,9 +748,15 @@ Use this exact structure:
   ]
 }}
 
-Generate all 15 to 18 scenes.
+Generate all 16 scenes.
 
-Aim for 85 to 105 narration words total. Use 15 or 16 scenes and at most three locations.
+Use precisely 16 scenes. Give each shot 5 to 7 spoken words. Aim for 96 words.
+Use a four-part sequence. Shots 1-4 take place in A, 5-8 in B, 9-12 in A, 13-15 in B or C, 16 back in A.
+A, B and C stand for different real places. Name each and reuse its exact location_id.
+For working or door actions show ONE person alone. Cut to the listener on the next shot.
+Use a title that names the specific conflict. Avoid vague titles about finding a note or a notebook.
+Let the viewer hear one sentence they could use in that situation. Show what happens in response.
+Avoid anonymous advice, labels and unsupported claims about someone's motives.
 Start with a concrete contradiction in the first five words. Open on an action we can see now. Anchor it to a door, a phone, a notebook or a pair of hands. Show the anchor in a new context later. Name the people naturally if it helps. By halfway, let a small gesture change what the viewer thinks. Include a line of real dialogue with a visible reaction. Use each person's actual actions. End on a changed action that calls back to the opening. Cut the moral and the summary.
 Change the situation from the last five films, even if the wording would be different. In particular, avoid the inattentive spouse at home plot if recently used.
 Use two or three locations, a different room or outside by shot six, and no more than five consecutive shots in one place. Use at least four distinct supported actions. Include at least two close shots, an expressive moment without dialogue and a return to the opening setting. Keep the same side for each person across conversation cuts. Couple scenes should alternate focus. Avoid a static monologue. Give two unique details to each location.
@@ -1151,6 +1161,17 @@ def validate_characters(scene, cast):
             "action": "standing",
             "facing": 1
         })
+
+    # A desk or door occupies the second mark on stage. If there is
+    # just one actor using it and all others are bystanders, cut to that
+    # actor. Do not guess when another simultaneous action matters.
+    solo = [c for c in characters if c["action"] in ("door", "working")]
+    if len(characters) > 1 and len(solo) == 1 and all(
+        c is solo[0] or c["action"] in ("standing", "lowering the head", "smiling")
+        for c in characters
+    ):
+        characters = solo
+        scene["focus_character"] = 0
 
     focus_index = int(
         number(
@@ -1618,184 +1639,71 @@ def validate_script(data):
     return data
 
 
+def checked_story(data, history):
+    data = validate_script(data)
+    places = [x["location_id"] for x in data["scenes"]]
+    if not 2 <= len(set(places)) <= 3 or max(len(list(g)) for _, g in groupby(places)) > 6:
+        raise ValueError("Need two or three places, with at most six consecutive shots per place")
+    if not 72 <= data["word_count"] <= 124:
+        raise ValueError("Narration length outside 72-124 words")
+    if len({c["action"] for x in data["scenes"] for c in x["characters"]}) < 4:
+        raise ValueError("Need at least four actions")
+    if already_used(data, history):
+        raise ValueError("Duplicate topic or title")
+    return data
+
+
+def already_used(story, history):
+    return any(normalize_topic(story[k]) == normalize_topic(entry.get(k, ""))
+               for entry in history for k in ("topic", "title"))
+
+
+def draft(prompt):
+    from anthropic import Anthropic
+    client = Anthropic(api_key=os.environ["ANTHROPIC_API_KEY"], max_retries=0)
+    response = client.messages.create(model=MODEL, max_tokens=16000,
+                                      messages=[{"role":"user", "content":prompt}])
+    return parse_response(response)
+
+
 def generate_script():
-
-    client = Anthropic(
-        api_key=os.environ["ANTHROPIC_API_KEY"]
-    )
-
-    config = load_config()
-
     history = load_history()
-
+    if any(not isinstance(row, dict) or not row.get("topic") for row in history):
+        raise ValueError("Cannot check topic history")
+    config = load_config()
     category = select_category(config)
-
-    print(
-        f"Category: {category['name']}"
-    )
-
-    prompt = build_prompt(
-        config,
-        category,
-        history
-    )
-
-    last_error = None
-
-    for attempt in range(1, 4):
-
-        print(
-            f"Generating V6 script: {attempt}/3"
-        )
-
+    data = None
+    # A recovery for a missed window never spends money on another draft.
+    recovery = os.getenv("DARK_RESERVE_ONLY") == "true" or int(os.getenv("GITHUB_RUN_ATTEMPT", "1")) > 1
+    if not recovery:
         try:
+            raw = draft(build_prompt(config, category, history))
+            raw["category"] = category["name"]
+            data = checked_story(raw, history)
+        except (ValueError, TypeError, KeyError, AttributeError, IndexError) as exc:
+            print("Invalid script, checking local reserves:", type(exc).__name__)
+        except Exception as exc:
+            # Transport errors must not retry the provider or leak API details.
+            if type(exc).__module__.split(".")[0] != "anthropic":
+                raise
+            print("Script provider unavailable:", type(exc).__name__)
 
-            response = client.messages.create(
-                model=MODEL,
-                max_tokens=16000,
-                messages=[
-                    {
-                        "role": "user",
-                        "content": prompt
-                    }
-                ]
-            )
-
-        except Exception as error:
-
-            raise RuntimeError(
-                "Claude API request failed: "
-                f"{type(error).__name__}: {error}"
-            ) from error
-
-        try:
-
-            data = parse_response(response)
-
-            data["category"] = category["name"]
-
-            data = validate_script(data)
-            from itertools import groupby
-            places = [x["location_id"] for x in data["scenes"]]
-            if not 2 <= len(set(places)) <= 3 or max(len(list(g)) for _,g in groupby(places)) > 6:
-                raise ValueError("Use exactly two or three places, at most six consecutive scenes in each.")
-            if not 72 <= data["word_count"] <= 124:
-                raise ValueError(f"Your script ran to {data['word_count']} words. Write 95 total, about six per shot.")
-            if len({c["action"] for x in data["scenes"] for c in x["characters"]}) < 4:
-                raise ValueError("Use at least four different actions including physical movement.")
-
-            recent = {
-                normalize_topic(
-                    item.get("topic", "")
-                )
-                for item in history[-100:]
-                if isinstance(item, dict)
-            }
-
-            if normalize_topic(
-                data["topic"]
-            ) in recent:
-
-                raise ValueError("Duplicate topic")
-
-            data["created_at"] = datetime.now(
-                timezone.utc
-            ).isoformat()
-
-            temp_file = SCRIPT_FILE.with_suffix(
-                ".tmp"
-            )
-
-            temp_file.write_text(
-                json.dumps(
-                    data,
-                    ensure_ascii=False,
-                    indent=2
-                ),
-                encoding="utf-8"
-            )
-
-            temp_file.replace(SCRIPT_FILE)
-
-            multi_character_scenes = sum(
-                len(scene["characters"]) > 1
-                for scene in data["scenes"]
-            )
-
-            prop_scenes = sum(
-                bool(scene["procedural_props"])
-                for scene in data["scenes"]
-            )
-
-            emotional_transitions = sum(
-                character["expression"]
-                != character["end_expression"]
-                for scene in data["scenes"]
-                for character in scene["characters"]
-            )
-
-            print("=" * 60)
-
-            print("V6 SCRIPT GENERATED")
-
-            print(f"Title: {data['title']}")
-            print(f"Topic: {data['topic']}")
-            print(f"Scenes: {data['scene_count']}")
-            print(f"Words: {data['word_count']}")
-            print(f"Cast: {len(data['cast'])}")
-            print(f"Locations: {data['location_count']}")
-            print(f"Visual plans: {data['visual_count']}")
-
-            print(
-                "Planned duration: "
-                f"{data['estimated_duration']}s"
-            )
-
-            print(
-                "Multi-character scenes: "
-                f"{multi_character_scenes}"
-            )
-
-            print(
-                f"Prop scenes: {prop_scenes}"
-            )
-
-            print(
-                "Emotional transitions: "
-                f"{emotional_transitions}"
-            )
-
-            print(f"Saved to: {SCRIPT_FILE}")
-
-            print("=" * 60)
-
-            return data
-
-        except (
-            ValueError,
-            TypeError,
-            KeyError,
-            AttributeError
-        ) as error:
-
-            last_error = error
-
-            print(
-                f"Attempt {attempt} failed: {error}"
-            )
-
-            prompt += (
-                "\nPrevious output failed validation: "
-                f"{error}\n"
-                "Correct the problem and return "
-                "complete valid JSON only."
-            )
-
-    raise RuntimeError(
-        f"Script generation failed: {last_error}"
-    )
+    if data is None:
+        for story in candidates():
+            if not already_used(story, history):
+                data = checked_story(story, history)
+                data["origin"] = "local-reserve"
+                break
+        if data is None:
+            raise RuntimeError("No unused validated story. Stop before voice and images.")
+    data["created_at"] = datetime.now(timezone.utc).isoformat()
+    tmp = SCRIPT_FILE.with_suffix(".tmp")
+    tmp.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+    tmp.replace(SCRIPT_FILE)
+    print("Validated", data.get("origin", "original draft"), data["title"],
+          data["word_count"], "words", data["location_count"], "locations")
+    return data
 
 
 if __name__ == "__main__":
-
     generate_script()

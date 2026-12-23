@@ -15,7 +15,7 @@ Günde iki yayın penceresi var. New York yaz saatine geçtiğinde Türkiye kar�
 | 08:00 yaz | 12:00 | 15:00 |
 | 19:00 yaz | 23:00 | 02:00 +1 |
 
-GitHub, New York saatiyle 05:17, 08:17, 10:17, 16:17, 19:17, 21:17 zamanlarında kontrol başlatır. Erken kontrol, zamanlayıcı gecikmesini karşılar. Her kontrol yeni video üretme veya yayımlama izni vermez.
+GitHub, New York saatiyle 02:37, 05:17, 08:17, 13:17, 16:17, 19:17 zamanlarında kontrol başlatır. Erken tamamlanan video gizli yüklenir ve YouTube üzerinde hedef saate planlanır. Geç kalan iş yalnızca aynı yayın aralığı içinde paylaşabilir. Telafide ve ilk taslak uygun olmadığında, konu geçmişinde bulunmayan ve aynı denetimlerden geçen yerel bir hikâye seçilir. Yedek kalmadıysa ses ve görsel harcaması yapılmaz. Her kontrol yeni video üretme veya yayımlama izni vermez.
 
 ## Kurulum
 
@@ -32,7 +32,7 @@ Ayrı bir Python ortamında proje kökünden çalıştırın. Testler yayın yap
 
 ```sh
 python -m pip install -r requirements.txt
-python -m unittest -v test_location_backgrounds test_direct test_workflow
+python -m unittest -v test_location_backgrounds test_direct test_workflow test_script_reserve test_clock
 ```
 
 ## Hata durumunda

@@ -26,6 +26,6 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y -qq librsvg2-2 libcairo2 g++
           python -m pip install -q -r requirements.txt
-          python -m unittest test_location_backgrounds test_direct test_workflow
+          python -m unittest test_location_backgrounds test_direct test_workflow test_script_reserve test_clock
           bash -n draw.sh
           g++ -O3 -std=c++17 paint.cc -o /tmp/paint -l:librsvg-2.so.2 -l:libcairo.so.2 -l:libgobject-2.0.so.0

@@ -1,5 +1,6 @@
 
 import os
+from release_clock import delivery, verified
 import sys
 import json
 from pathlib import Path
@@ -159,11 +160,12 @@ def clean_tags(tags):
     return result
 
 
-def save_upload_result(video_id, privacy):
+def save_upload_result(video_id, privacy, publish_at=None):
 
     result = {
         "video_id": video_id,
         "privacy_status": privacy,
+        "publish_at": publish_at,
         "url": (
             f"https://www.youtube.com/"
             f"shorts/{video_id}"
@@ -257,6 +259,7 @@ def upload_video(
         metadata.get("tags", [])
     )
 
+    plan = delivery(privacy)
     body = {
         "snippet": {
             "title": title,
@@ -272,7 +275,7 @@ def upload_video(
             "defaultAudioLanguage": "en"
         },
         "status": {
-            "privacyStatus": privacy,
+            **plan,
             "selfDeclaredMadeForKids": False,
             "embeddable": True,
             "publicStatsViewable": True
@@ -328,21 +331,14 @@ def upload_video(
         "unknown"
     )
 
-    result = save_upload_result(
-        video_id,
-        actual_privacy
-    )
-
-    if actual_privacy == "public":
+    result = save_upload_result(video_id, actual_privacy,
+                                response.get("status", {}).get("publishAt"))
+    if not verified(plan, response.get("status", {})):
+        raise RuntimeError("YouTube returned an unexpected status. Check the saved video ID before retrying.")
+    if privacy == "public":
         update_topic_history(video_id)
-
-    if actual_privacy != privacy:
-
-        print(
-            "WARNING: Requested privacy "
-            f"was {privacy}, but YouTube "
-            f"returned {actual_privacy}."
-        )
+    if plan.get("publishAt"):
+        print("Verified YouTube publish time UTC:", plan["publishAt"])
 
     return result
 

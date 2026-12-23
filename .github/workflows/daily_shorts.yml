@@ -21,10 +21,18 @@ name: DarkPsychologyyy - 2 Daily Shorts
         default: false
 
   schedule:
-    # Offset probes absorb scheduler lag. Only the matching local window may publish.
-    - cron: '17 5,8,10 * * *'
+    # Independent lead checks stage the video, the on-time check covers late starts.
+    - cron: '37 2 * * *'
       timezone: America/New_York
-    - cron: '17 16,19,21 * * *'
+    - cron: '17 5 * * *'
+      timezone: America/New_York
+    - cron: '17 8 * * *'
+      timezone: America/New_York
+    - cron: '17 13 * * *'
+      timezone: America/New_York
+    - cron: '17 16 * * *'
+      timezone: America/New_York
+    - cron: '17 19 * * *'
       timezone: America/New_York
 
 permissions:
@@ -40,59 +48,27 @@ jobs:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
     outputs:
       proceed: ${{ steps.when.outputs.proceed }}
       slot: ${{ steps.when.outputs.slot }}
     steps:
-      - name: Check the original release window before any production calls
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: release_clock.py
+          sparse-checkout-cone-mode: false
+      - name: Select the release before any production calls
         id: when
         env:
           GH_TOKEN: ${{ github.token }}
           SCHEDULE: ${{ github.event.schedule }}
           RECOVER: ${{ inputs.recover_slot }}
           CONFIRMED: ${{ inputs.upload == true && inputs.publish == true }}
-        run: |
-          python3 - <<'PY'
-          import os, subprocess
-          from datetime import datetime, timedelta
-          from zoneinfo import ZoneInfo
-          env = os.environ
-          tz = ZoneInfo('America/New_York')
-          triggers = {'17 5,8,10 * * *': 8, '17 16,19,21 * * *': 19, '0 8 * * *': 8, '0 19 * * *': 19, '17 10,14 * * *': 8, '17 21,23 * * *': 19}
-          def current(t):
-              local = t.astimezone(tz)
-              hours = sorted(set(triggers.values()))
-              if local.hour < hours[0]:
-                  local -= timedelta(days=1)
-                  hour = hours[-1]
-              else:
-                  hour = max(h for h in hours if h <= local.hour)
-              return f"{local:%Y-%m-%d}-{hour:02d}"
+        run: python3 release_clock.py
 
-          def report(run, key='', reason=''):
-              with open(env['GITHUB_OUTPUT'], 'a') as f:
-                  print('proceed=' + str(run).lower(), 'slot=' + key, sep='\n', file=f)
-              msg = ('Continue' if run else 'Skip') + ' ' + key + ' ' + reason
-              print(msg)
-              with open(env['GITHUB_STEP_SUMMARY'], 'a') as f:
-                  print(msg, file=f)
-              raise SystemExit(0)
-
-          event, requested = env['GITHUB_EVENT_NAME'], env.get('RECOVER', '')
-          if event != 'schedule' and not requested:
-              report(True, reason='Existing non-scheduled mode')
-          raw = subprocess.check_output(['gh', 'api', 'repos/' + env['GITHUB_REPOSITORY']
-                  + '/actions/runs/' + env['GITHUB_RUN_ID'], '--jq', '.created_at'], text=True)
-          key = current(datetime.fromisoformat(raw.strip().replace('Z', '+00:00')))
-          if key != current(datetime.now(tz)):
-              report(False, key, 'Expired run')
-          if event == 'schedule':
-              if triggers.get(env['SCHEDULE']) != int(key[-2:]):
-                  report(False, key, 'Outside the intended window')
-          elif event != 'workflow_dispatch' or requested != key or env['CONFIRMED'] != 'true':
-              report(False, key, 'Recovery needs the current date, hour and publication confirmation')
-          report(True, key)
-          PY
   generate-short:
     needs: window
     if: needs.window.outputs.proceed == 'true'
@@ -181,7 +157,8 @@ jobs:
               key = env["RELEASE_SLOT"]
               due = datetime.strptime(key, "%Y-%m-%d-%H").replace(tzinfo=ny)
               end = due.replace(hour=19) if due.hour == 8 else (due+timedelta(days=1)).replace(hour=8)
-              if due.hour not in (8, 19) or not due <= now < end:
+              early = event == "schedule" and now < due and due.timestamp() - now.timestamp() <= 7 * 3600
+              if due.hour not in (8, 19) or not (early or due <= now < end):
                   report("Skipped — outside the selected publishing window")
               # On migration the previous workflow may have published before this file was installed.
               if not any(not k.startswith("manual-") for k in history):
@@ -196,7 +173,7 @@ jobs:
 
           if key and key in history:
               entry = history[key]
-              if entry.get("status") == "uploaded":
+              if entry.get("status") in ("scheduled", "uploaded"):
                   report("Skipped — upload already completed")
               print(f"::warning::Check YouTube Studio and run {entry.get('run')} before retrying {key}.")
               report("Skipped — earlier upload unconfirmed, check YouTube Studio")
@@ -292,7 +269,7 @@ jobs:
       - name: Test staging, artwork and shot timing
         if: steps.gate.outputs.generate == 'true'
         run: |
-          python -m unittest test_location_backgrounds test_direct test_workflow
+          python -m unittest test_location_backgrounds test_direct test_workflow test_script_reserve test_clock
           node --check portrait.js
           node --check lens.js
           node --check drama.js
@@ -330,6 +307,7 @@ jobs:
       - name: Generate DarkPsychologyyy V7 Short
         if: steps.gate.outputs.generate == 'true'
         env:
+          DARK_RESERVE_ONLY: ${{ github.event_name == 'workflow_dispatch' && inputs.recover_slot != '' }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           FISH_API_KEY: ${{ secrets.FISH_API_KEY }}
@@ -459,6 +437,7 @@ jobs:
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
           YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
           YOUTUBE_CHANNEL_ID: ${{ secrets.YOUTUBE_CHANNEL_ID }}
+          PLANNED_RELEASE: ${{ needs.window.outputs.slot }}
           YOUTUBE_PRIVACY_STATUS: ${{ steps.gate.outputs.privacy }}
         run: |
           set -euo pipefail
@@ -481,7 +460,12 @@ jobs:
           entry = history[os.environ["UPLOAD_KEY"]]
           if entry != {"status": "pending", "run": os.environ["GITHUB_RUN_ID"]}:
               raise SystemExit("Upload reservation changed")
+          result = json.loads(Path("output/upload_result.json").read_text())
+          entry["video_id"] = result["video_id"]
           entry["status"] = "uploaded"
+          if result.get("publish_at"):
+              entry["status"] = "scheduled"
+              entry["publish_at"] = result["publish_at"]
           path.write_text(json.dumps(history, indent=2, sort_keys=True) + "\n")
           PY
           files=(.github/darkpsychologyyy_uploads.json)
