@@ -37,7 +37,12 @@ def build(script, segments, speed, length):
         message=[]
         if action=='phone':
             quote=re.search(r'["“]([^"”]{2,55})["”]',s['narration'])
-            if quote:
+            if script['title']=='My Husband Set a Timer for Every Dinner':
+                # A conversation is audible, not a text message. Match the
+                # prop to the kitchen timer and the two calls on the porch.
+                message={0:['Dinner','20:00'],2:['Dinner','00:00'],5:['Dad','Calling'],8:['Dad','On call'],
+                         14:['Dad','Calling'],15:['Timer','Off']}.get(i,[])
+            elif quote:
                 import textwrap
                 message=textwrap.wrap(quote[1],width=10)
                 if len(message)>5:message=[]
@@ -99,6 +104,30 @@ def stamp(t):
     n=max(0,round(t*100))
     return f'0:{n//6000:02}:{n//100%60:02}.{n%100:02}'
 
+def groups(words):
+    # Break on spoken punctuation. Keep names, articles and the final
+    # object together when a three-word cut would leave a dangling word.
+    n=len(words)
+    costs=[float('inf')]*n+[0.]
+    ends=[n]*n
+    for a in range(n-1,-1,-1):
+        for b in range(a+1,min(a+4,n)+1):
+            length=len(' '.join(words[a:b]))
+            if b>a+1 and length>21:break
+            final=words[b-1].rstrip('”"')
+            hard=final.endswith(('!','?','.'))
+            score=costs[b]+1+(b-a-3)**2*.33+max(0,length-17)*.18
+            if b==a+1:score+=6
+            if b<n and final.lower() in {'the','my','our','to','his','her','a','an','for','and','with','on'}:score+=4
+            if b<n and final.endswith(','):score-=.75
+            if score<costs[a]:costs[a],ends[a]=score,b
+            if hard:break
+    i=0
+    while i<n:
+        yield i,ends[i]
+        i=ends[i]
+
+
 def captions(script,story,power):
     # Follow pauses in the actual take. Use syllable-length estimates within phrases.
     header='''[Script Info]
@@ -121,15 +150,11 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         density=np.cumsum(np.r_[0,.14+np.sqrt(signal)])
         weights=np.cumsum([0]+[2+min(8,len(x))**.85 for x in w])
         ts=np.interp(weights/weights[-1],density/density[-1],np.linspace(a,b,len(density)))
-        first=0
-        while first<len(w):
-            last=first+1
-            while last<len(w) and last-first<3 and len(' '.join(w[first:last+1]))<20 and w[last-1][-1] not in '!?.,':last+=1
+        for first,last in groups(w):
             phrase=re.sub(r'[{}\\]','',' '.join(w[first:last]))
             size=min(80,int(1160/max(1,len(phrase))))
             lines.append(f'Dialogue: 0,{stamp(ts[first])},{stamp(ts[last])},Drama,,0,0,0,,'
-                         +r'{\fs'+str(size)+r'\fscx94\fscy94\t(0,105,\fscx100\fscy100)}'+phrase)
-            first=last
+                         +r'{\fs'+str(size)+r'}'+phrase)
     (OUT/'captions.ass').write_text(header+'\n'.join(lines)+'\n')
 
 def music(story,length,mood):

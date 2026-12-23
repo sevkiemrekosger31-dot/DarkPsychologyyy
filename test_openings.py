@@ -63,3 +63,27 @@ class OpeningTests(TestCase):
             self.assertEqual(result['origin'],'local-reserve')
             self.assertNotEqual(g.opening_line(result),previous['opening'])
             draft.assert_called_once()
+
+    def test_dinner_timer_and_caption_layout(self):
+        import direct
+        first=next(g.candidates())
+        with TemporaryDirectory() as folder, patch.dict(
+                os.environ,DARK_RESERVE_ONLY='false',GITHUB_RUN_ATTEMPT='1',GITHUB_EVENT_NAME='schedule'), patch.object(
+                g,'SCRIPT_FILE',Path(folder)/'story.json'), patch.object(
+                g,'load_history',return_value=[first]), patch.object(g,'draft') as draft:
+            story=g.generate_script()
+            draft.assert_not_called()
+            self.assertEqual(story['origin'],'directed')
+            film=direct.build(story,{s['id']:dict(start=i*3) for i,s in enumerate(story['scenes'])},1,48)
+            self.assertEqual(film['shots'][0]['message'],['Dinner','20:00'])
+            self.assertEqual(film['shots'][-1]['message'],['Timer','Off'])
+            self.assertEqual(film['shots'][8]['speaker'],'B')
+            self.assertTrue(g.already_used(story,[story]))
+        config=g.load_config()
+        self.assertEqual(g.select_category(config,[first,first])['name'],'Marriage and Relationships')
+        for script in g.candidates():
+            for s in script['scenes']:
+                words=s['narration'].split()
+                self.assertEqual([w for a,b in direct.groups(words) for w in words[a:b]],words)
+        words='I caught the early train.'.split()
+        self.assertEqual([' '.join(words[a:b]) for a,b in direct.groups(words)],['I caught','the early train.'])

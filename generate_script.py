@@ -114,10 +114,20 @@ def load_history():
     return []
 
 
-def select_category(config):
+def select_category(config, history=()):
 
     categories = config["content"]["categories"]
 
+    # Keep the existing mix. After two other subjects, return to a human
+    # relationship in a visible scene. Avoid consecutive category repeats.
+    label = "Marriage and Relationships"
+    recent = [row.get("category") for row in history[-2:]]
+    if len(recent)==2 and label not in recent:
+        match=next((row for row in categories if row["name"]==label), None)
+        if match:
+            return match
+    if recent:
+        categories=[c for c in categories if c["name"]!=recent[-1]] or categories
     return random.choices(
         categories,
         weights=[
@@ -284,6 +294,10 @@ within the first two seconds.
 Do not introduce the channel.
 
 Use specific recognizable human experiences.
+Build the title around one person changing what they do with another person.
+Put both the gesture and its cost in the first two shots. A silent listener
+can react with posture, eyes or a hand before speaking. Enact the changed
+gesture at the end. Do not reuse the gestures from recent titles.
 
 NARRATION:
 
@@ -793,7 +807,7 @@ For working or door actions show ONE person alone. Cut to the listener on the ne
 Use a title that names the specific conflict. Avoid vague titles about finding a note or a notebook.
 Let the viewer hear one sentence they could use in that situation. Show what happens in response.
 Avoid anonymous advice, labels and unsupported claims about someone's motives.
-Start with a concrete contradiction in the first five words. Open on an action we can see now. Anchor it to a door, a phone, a notebook or a pair of hands. Show the anchor in a new context later. Name the people naturally if it helps. By halfway, let a small gesture change what the viewer thinks. Include a line of real dialogue with a visible reaction. Use each person's actual actions. End on a changed action that calls back to the opening. Cut the moral and the summary.
+Start with a concrete contradiction in the first five words. Open on an action we can see now. Choose a human gesture the renderer can show. A short walk, a hand being offered, or a door left open can carry a scene. Avoid another found message or hidden handwriting story. Show the anchor in a new context later. Name the people naturally if it helps. By halfway, let a small gesture change what the viewer thinks. Include a line of real dialogue with a visible reaction. Use each person's actual actions. End on a changed action that calls back to the opening. Cut the moral and the summary.
 Change the situation from the last five films, even if the wording would be different. In particular, avoid the inattentive spouse at home plot if recently used.
 Use two or three locations, a different room or outside by shot six, and no more than five consecutive shots in one place. Use at least four distinct supported actions. Include at least two close shots, an expressive moment without dialogue and a return to the opening setting. Keep the same side for each person across conversation cuts. Couple scenes should alternate focus. Avoid a static monologue. Give two unique details to each location.
 
@@ -1713,11 +1727,19 @@ def generate_script():
     if any(not isinstance(row, dict) or not row.get("topic") for row in history):
         raise ValueError("Cannot check topic history")
     config = load_config()
-    category = select_category(config)
+    category = select_category(config, history)
     data = None
     # A recovery for a missed window never spends money on another draft.
     recovery = os.getenv("DARK_RESERVE_ONLY") == "true" or int(os.getenv("GITHUB_RUN_ATTEMPT", "1")) > 1
-    if not recovery:
+    if not recovery and os.getenv("GITHUB_EVENT_NAME") == "schedule":
+        # One authored episode introduces the new cut. It follows the Friday
+        # story, and can never displace a later filmed or published episode.
+        if history and history[-1].get("title") == "My Manager Approved Friday Off. Then He Asked Me to Work.":
+            story = next((item for item in candidates() if item["title"] == "My Husband Set a Timer for Every Dinner"), None)
+            if story and not already_used(story, history):
+                data = checked_story(story, history)
+                data["origin"] = "directed"
+    if data is None and not recovery:
         try:
             raw = draft(build_prompt(config, category, history))
             raw["category"] = category["name"]

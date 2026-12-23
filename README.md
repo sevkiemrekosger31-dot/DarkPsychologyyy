@@ -32,7 +32,7 @@ Ayrı bir Python ortamında proje kökünden çalıştırın. Testler yayın yap
 
 ```sh
 python -m pip install -r requirements.txt
-python -m unittest -v test_location_backgrounds test_direct test_workflow test_script_reserve test_clock
+python -m unittest -v test_location_backgrounds test_direct test_workflow test_script_reserve test_clock test_openings
 ```
 
 ## Hata durumunda
