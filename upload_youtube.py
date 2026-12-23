@@ -217,8 +217,10 @@ def update_topic_history(video_id):
     ):
         return
 
+    from generate_script import opening_line
     history.append({
         "video_id": video_id,
+        "opening": opening_line(script),
         "title": script["title"],
         "topic": script["topic"],
         "category": script["category"],

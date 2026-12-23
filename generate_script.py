@@ -140,6 +140,39 @@ def normalize_topic(value):
     )
 
 
+# Before the opening was recorded in topic_history.json these two episodes
+# used the very same line. Seed the guard without rewriting the upload ledger.
+ARCHIVE_OPENINGS = (
+    "She almost threw it away.",  # 7aJwuOj2edQ and m3Sr1sIfoH4
+    "He brought it up once.",     # XDIWnfJEmoM
+)
+
+
+def opening_line(story):
+    # Use the first five spoken words across cuts. Short first beats can
+    # otherwise hide a recycled opener by moving a word to the next shot.
+    value = safe_text(story.get("opening"))
+    if not value:
+        value = " ".join(safe_text(scene.get("narration"))
+                         for scene in story.get("scenes", [])[:5])
+    return " ".join(value.split()[:5])
+
+
+def opening_key(value):
+    words = normalize_topic(value).split()[:5]
+    if len(words) == 5 and words[0] in ("she", "he", "they", "we", "i"):
+        words[0] = "person"
+    return tuple(words)
+
+
+def prompt_history(history):
+    # Exclude internal identifiers and timestamps. The first line and the
+    # premise are useful to the writer, delivery metadata is not.
+    return [dict(title=row.get("title", ""), topic=row["topic"],
+                 category=row.get("category", ""), opening=opening_line(row))
+            for row in history[-100:]]
+
+
 def build_prompt(config, category, history):
 
     return f"""
@@ -161,7 +194,10 @@ SELECTED CATEGORY:
 
 RECENT CONTENT TO AVOID:
 
-{json.dumps(history[-100:], ensure_ascii=False)}
+{json.dumps(prompt_history(history), ensure_ascii=False)}
+
+Never recycle an opening, even with a different pronoun or punctuation.
+Also avoid these previously used openings: {json.dumps(ARCHIVE_OPENINGS)}
 
 The production rules below take priority over
 older visual and duration settings.
@@ -1649,11 +1685,17 @@ def checked_story(data, history):
     if len({c["action"] for x in data["scenes"] for c in x["characters"]}) < 4:
         raise ValueError("Need at least four actions")
     if already_used(data, history):
-        raise ValueError("Duplicate topic or title")
+        raise ValueError("Duplicate opening, topic or title")
     return data
 
 
 def already_used(story, history):
+    key = opening_key(opening_line(story))
+    if key:
+        prior = {opening_key(line) for line in ARCHIVE_OPENINGS}
+        prior.update(opening_key(opening_line(row)) for row in history)
+        if key in prior:
+            return True
     return any(normalize_topic(story[k]) == normalize_topic(entry.get(k, ""))
                for entry in history for k in ("topic", "title"))
 
