@@ -10,9 +10,9 @@
         "name": "Marriage and Relationships",
         "weight": 20,
         "topics": [
-          "Understanding your husband",
-          "Understanding your wife",
-          "Unspoken needs in marriage",
+          "Interrupting a partner mid-story",
+          "Taking turns making plans",
+          "Who gets the last free evening",
           "Emotional connection between partners",
           "Why couples slowly grow apart",
           "Communication and appreciation",
@@ -39,10 +39,10 @@
         "name": "Invisible Daily Struggles",
         "weight": 15,
         "topics": [
-          "A husband working all day and smiling when he returns home",
-          "The invisible pressure of providing for a family",
-          "Men struggling silently with financial stress",
-          "Women carrying invisible emotional responsibilities",
+          "Picking up a second shift",
+          "Splitting a bill you cannot afford",
+          "Declining an expensive invitation",
+          "The person who tracks every appointment",
           "Parents hiding their exhaustion from their children",
           "Feeling unappreciated despite your efforts",
           "The pressure of always appearing strong",
@@ -81,9 +81,9 @@
         "name": "Family and Parenthood",
         "weight": 10,
         "topics": [
-          "The invisible sacrifices of fathers",
-          "The emotional struggles of mothers",
-          "Understanding your parents",
+          "A father learning to accept help",
+          "An adult child taking over errands",
+          "A parent asking to visit first",
           "Parenthood and responsibility",
           "Family misunderstandings",
           "The comfort of coming home",
@@ -116,10 +116,10 @@
       }
     ],
     "rules": [
-      "Never repeat recent video topics.",
-      "Create emotionally engaging original stories.",
-      "Make viewers feel understood.",
-      "Use relatable everyday situations.",
+      "Vary the conflict and the first words of recent titles.",
+      "Name a specific choice or loss in the title.",
+      "Show what the choice costs.",
+      "Avoid another lost note or silent spouse.",
       "Explore both male and female perspectives.",
       "Avoid gender stereotypes.",
       "Never present unsupported psychological claims as facts.",
@@ -129,8 +129,8 @@
       "Avoid generic motivational speeches.",
       "Use natural American English.",
       "Show emotions through storytelling rather than simply listing facts.",
-      "Create a meaningful emotional journey.",
-      "End with a memorable and thoughtful message."
+      "Give each person a believable motive.",
+      "End with a changed action."
     ]
   },
   "storytelling": {
@@ -139,18 +139,18 @@
       "max": 60
     },
     "target_word_count": {
-      "min": 95,
-      "max": 130
+      "min": 88,
+      "max": 105
     },
     "hook_duration_seconds": 3,
-    "narrative_style": "Emotional cinematic storytelling",
+    "narrative_style": "One continuous first-person account in spoken English",
     "structure": [
-      "Powerful emotional hook",
-      "Relatable everyday situation",
+      "A concrete action with a cost",
+      "A reason to care now",
       "Hidden emotional conflict",
-      "Psychological insight",
+      "A reply that changes the situation",
       "Emotional turning point",
-      "Memorable ending"
+      "Show what changed"
     ],
     "avoid": [
       "Robotic narration",
@@ -280,12 +280,12 @@
       "neutral": "Natural and conversational"
     },
     "rules": [
-      "Never sound robotic.",
-      "Avoid exaggerated acting.",
-      "Change emotion according to the story.",
-      "Use meaningful pauses.",
-      "Emphasize important emotional words.",
-      "Maintain a consistent narrator identity."
+      "Keep one voice across cuts.",
+      "Use short, restrained cues.",
+      "Carry a thought across shots.",
+      "Pause only at real turns.",
+      "Let emphasis follow meaning.",
+      "Use contractions for speech."
     ]
   },
   "subtitles": {

@@ -262,6 +262,11 @@ No 3D rendering.
 
 
 def generate_background(location_id, location, script):
+    if (script.get('origin') == 'local-reserve' and
+            script.get('title') == 'My Manager Approved Friday Off. Then He Asked Me to Work.'
+            and location_id in ('studio','terrace')):
+        from studio_sets import draw
+        return draw(location_id, BACKGROUNDS)
     prompt = background_prompt(location_id, location, script)
     cache_key = hashlib.sha256(
         (prompt + IMAGE_MODEL + IMAGE_QUALITY + "1024x1536").encode("utf-8")

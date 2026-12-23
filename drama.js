@@ -133,7 +133,7 @@ function actor(body,shot,frame){
   o(near[0]-side*4,near[1]+2,4.6,4.6,ink)
  }
  if(a==='arguing')beatMark(near[0]+side*3,near[1],side,(u-.44)*3,.83);
- if(a==='phone'){
+ if(a==='phone'&&shot.message.length){
   const ring=E(.01,.18,u)*(1-E(.18,.46,u));
   glow(near[0],near[1]-13,75,.33*ring);
   beatMark(near[0]+side*20,near[1]-33,side,(u-.04)*3.5,.56);
@@ -167,6 +167,24 @@ function layer(shot,front,pan){
 }
 // Stage everything in world space before selecting the lens. Hands and props
 // move with their owners, even through a continuous cut-in or reverse angle.
+// Keep both people on their established side of the conversation. The writer
+// may list the speaker first in each angle. Preserve that actor as the lead.
+function keepEyelines(sequence){
+ const leftByPair=new Map();
+ for(const shot of sequence){
+   if(shot.cast.length!==2||shot.cast.some(c=>c.action==='walking'))continue;
+   const key=JSON.stringify([shot.board,shot.cast.map(c=>c.character_id).sort()]);
+   const left=shot.cast[0].character_id;
+   if(!leftByPair.has(key))leftByPair.set(key,left);
+   else if(left!==leftByPair.get(key)){
+     shot.cast.reverse();
+     shot.lead=1-shot.lead
+   }
+   shot.cast[0].facing=1;
+   shot.cast[1].facing=-1
+ }
+}
+keepEyelines(shots);
 function blocking(s){
  const count=s.cast.length, walking=s.cast.every(c=>c.action==='walking');
  const v=E(0,1,u);
@@ -178,9 +196,11 @@ function blocking(s){
      ['door','working'].includes(c.action)?264-side*81:261-side*14;
   let dx=0,doorOffset=0;
   if(s.contact){
-    const hug=s.contact==='hugging',gap=hug?84:109;
+    // Each head has radius 61 in local units. Move each character once,
+    // leaving room for the face and hair at the actor's actual scale.
+    const gap=(s.contact==='hugging'?68:88)*z;
     dx=side*(143-gap)*E(0,.6,u);
-    x=262-side*143+dx
+    x=262-side*143
   }else if(c.action==='door'){
     dx=side*54*z*E(.06,.83,u);
     doorOffset=58-side*dx/z
@@ -315,11 +335,11 @@ function pose(s,frame){
  }
  if(s.contact){
     const [l,r]=actors,A=E(.03,.62,u),hug=s.contact==='hugging';
-    const center=(l.x+r.x)/2;
+    const center=(l.x*r.z+r.x*l.z)/(l.z+r.z);
     const cy=(l.y+r.y)/2+(hug?92:108)*(l.z+r.z)/2;
     for(const b of actors){
       const {x,y,z,side}=b;
-      const X=ler(x+side*z*48,center+side*(hug?79*z:0),A);
+      const X=ler(x+side*z*48,center+side*(hug?42*z:0),A);
       const Y=ler(y+z*142,cy+(hug?side*12*z:0),A);
       G(x,y,z);reachArm(side*31,77,(X-x)/z,(Y-y)/z,side,6.5);end()
     }

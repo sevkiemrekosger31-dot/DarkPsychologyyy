@@ -110,3 +110,30 @@ class Wardrobe(unittest.TestCase):
                 self.assertEqual(outfits[0], outfits[2])
                 self.assertNotEqual(outfits[0], outfits[1])
         self.assertEqual(seen, colors)
+
+
+class AudioClock(unittest.TestCase):
+    def test_all_speech_samples_retained_in_last_frame(self):
+        import wave
+        import math
+        import numpy as np
+        import direct
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as temp, patch.object(direct,'OUT',Path(temp)):
+            for n in (48000,48001,47999,1757108):
+                frames=math.ceil(n/1600)
+                voice=Path(temp)/'source.wav'
+                samples=np.zeros(n,dtype='<i2')
+                samples[-1]=12000
+                with wave.open(str(voice),'wb') as f:
+                    f.setparams((1,2,48000,0,'NONE',''))
+                    f.writeframes(samples.tobytes())
+                direct.music({'shots':[]},n/48000,'warm_hopeful')
+                mix=direct.soundtrack(voice,frames)
+                with wave.open(str(mix),'rb') as f:
+                    self.assertEqual(f.getnframes(),frames*1600)
+                    self.assertEqual(f.getframerate(),48000)
+                    out=np.frombuffer(f.readframes(f.getnframes()),'<i2')
+                    self.assertGreater(out[n-1],11000)
+                with self.assertRaises(ValueError):
+                    direct.soundtrack(voice,frames+2)

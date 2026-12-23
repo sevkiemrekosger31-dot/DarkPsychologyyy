@@ -86,3 +86,39 @@ class LocationTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class StageTests(unittest.TestCase):
+    def test_eyelines_and_contact_geometry(self):
+        """Run the actual stage code without rendering media or using APIs."""
+        import json
+        import subprocess
+        root = Path(__file__).resolve().parent
+        people = [dict(character_id=who, facing=side, scale=scale, action='standing')
+                  for who, side, scale in [('A', 1, 1.55), ('B', -1, 1.7)]]
+        shots = [dict(board=0, cast=pair, lead=0) for pair in (people,people[::-1])]
+        for action in ('hugging','holding hands'):
+            shots.append(dict(board=0,cast=[dict(c,action=action) for c in people],
+                              lead=0,contact=action))
+        js = chr(10).join((root / name).read_text() for name in
+                          ('portrait.js','lens.js','drama.js'))
+        js += """
+const reaction=shots[1];
+if(reaction.cast[reaction.lead].character_id!=='B'||reaction.cast[0].character_id!=='A'
+   ||reaction.cast[1].facing!==-1)throw Error('Lost the speaker or eyeline');
+for(const shot of shots.slice(2)){
+ let previous=Infinity;
+ for(let frame=0;frame<=30;frame++){
+   u=frame/30;
+   const [left,right]=blocking(shot);
+   const distance=right.x-left.x;
+   if(distance<66*(left.z+right.z)||distance>previous+.00001)throw Error('Faces overlap or reverse');
+   previous=distance
+ }
+ if(previous>235)throw Error('People never came together')
+}
+"""
+        with tempfile.TemporaryDirectory() as folder:
+            Path(folder,'story.json').write_text(json.dumps(dict(seed=0,shots=shots,levels=[])))
+            Path(folder,'stage.cjs').write_text(js)
+            subprocess.run(['node','stage.cjs','0','0'],cwd=folder,check=True)

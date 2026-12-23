@@ -93,7 +93,7 @@ def build(script, segments, speed, length):
                           weather=s.get('environment_motion','none'),time=s.get('time_of_day','day'),
                           board=rooms.index(s['location_id']),lead=lead,contact=contact,speaker=speaker,
                           light=(-1)**(seed+rooms.index(s['location_id']))))
-    return dict(seed=seed,version=7,shots=shots,rooms=len(rooms),frames=round(length*FPS))
+    return dict(seed=seed,version=7,shots=shots,rooms=len(rooms),frames=math.ceil(round(length*48000)/1600))
 
 def stamp(t):
     n=max(0,round(t*100))
@@ -155,6 +155,44 @@ def music(story,length,mood):
         f.setparams((1,2,rate,0,'NONE',''))
         f.writeframes((bed*32767).astype('<i2').tobytes())
 
+def soundtrack(narration,frames):
+    """Mix on one PCM sample clock. Retain every syllable and pad only the last frame."""
+    rate=48000
+    count=frames*(rate//FPS)
+    def decode(path):
+        raw=subprocess.check_output(['ffmpeg','-v','error','-i',str(path),'-ac','1',
+                                     '-ar',str(rate),'-f','f32le','-'])
+        return np.frombuffer(raw,'<f4')
+    speech=decode(narration)
+    bed=decode(OUT/'score.wav')
+    if not 0 <= count-len(speech) <= rate//FPS+1 or abs(len(bed)-len(speech))>2:
+        raise ValueError(f"Unexpected audio lengths: speech={len(speech)}, score={len(bed)}, frames={frames}")
+    # A 10 ms detector with lookahead and slow release ducks the score under speech.
+    block=rate//100
+    rms=np.sqrt(np.mean(np.pad(speech,(0,(-len(speech))%block)).reshape(-1,block)**2,axis=1))
+    gain=1.
+    curve=[]
+    for level in rms:
+        desired=1.-.61*min(1.,max(0.,(float(level)-.009)/.055))
+        gain+=(desired-gain)*(.76 if desired<gain else .038)
+        curve.append(gain)
+    gain=np.interp(np.arange(len(bed)),np.arange(len(curve))*block-block,curve)
+    track=np.zeros(count,dtype='<f4')
+    track[:len(speech)]=speech
+    used=min(len(bed),count)
+    track[:used]+=bed[:used]*gain[:used]
+    if not np.isfinite(track).all():raise ValueError('Invalid audio')
+    # Gain only. No resampling, time stretching or trailing speech cut.
+    peak=float(np.max(np.abs(track)))
+    if peak>.85:track*=.85/peak
+    result=OUT/'mix.wav'
+    with wave.open(str(result),'wb') as f:
+        f.setparams((1,2,rate,0,'NONE',''))
+        f.writeframes(np.rint(track*32767).astype('<i2').tobytes())
+    print(f"Sample clock: {len(speech)} speech samples, {count} mix samples, {frames} frames")
+    return result
+
+
 def render(script,segments,speed,narration,length,backgrounds):
     story=build(script,segments,speed,length)
     rooms=list(dict.fromkeys(s['location_id'] for s in script['scenes']))
@@ -182,12 +220,16 @@ def render(script,segments,speed,narration,length,backgrounds):
     (OUT/'story.json').write_text(json.dumps(story,indent=1))
     captions(script,story,power)
     music(story,length,script['music_mood'])
-    subprocess.run(['bash','draw.sh',str(story['frames']),str(narration.resolve())],check=True)
+    mix=soundtrack(narration,story['frames'])
+    subprocess.run(['bash','draw.sh',str(story['frames']),str(mix.resolve())],check=True)
     movie=OUT/'short.mp4'
     streams=json.loads(subprocess.check_output(['ffprobe','-v','error','-show_streams','-of','json',str(movie)]))['streams']
-    v,a=streams
+    v,=[x for x in streams if x['codec_type']=='video']
+    a,=[x for x in streams if x['codec_type']=='audio']
+    print('Encoded durations:',v['duration'],a['duration'])
     assert (v['width'],v['height'])==(1080,1920) and int(v['nb_frames'])==story['frames']
-    assert a['codec_type']=='audio' and abs(float(a['duration'])-float(v['duration']))<.10
+    if abs(float(a['duration'])-float(v['duration'])) >= .10:
+        raise RuntimeError('Audio and video durations differ by at least 100ms')
     quality=subprocess.run(['ffmpeg','-hide_banner','-nostats','-xerror','-i',str(movie),
         '-vf','scale=256:-2,blackdetect=d=0.4:pix_th=0.06,freezedetect=n=-65dB:d=1.5',
         '-af','silencedetect=noise=-52dB:d=1.6','-f','null','-'],capture_output=True,text=True)
