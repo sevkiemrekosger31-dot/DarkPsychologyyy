@@ -49,18 +49,45 @@ class ReserveTests(TestCase):
             self.assertEqual([c['facing'] for c in scene['characters']], [1, -1])
 
     def test_recovery_and_invalid_draft(self):
-        for mode in ('explicit', 'retry', 'invalid'):
-            with self.subTest(mode=mode), TemporaryDirectory() as folder, patch.dict(
-                 os.environ, DARK_RESERVE_ONLY=str(mode=='explicit').lower(),
-                 GITHUB_RUN_ATTEMPT='2' if mode=='retry' else '1'), patch.object(
-                 g,'SCRIPT_FILE',Path(folder)/'script.json'), patch.object(
-                 g,'load_history',return_value=[next(g.candidates())]), patch.object(
-                 g,'draft',return_value={'scenes':[]}) as draft:
-                story=g.generate_script()
-                self.assertEqual(draft.call_count, int(mode=='invalid'))
-                self.assertEqual(story['origin'],'local-reserve')
-                self.assertEqual(story['title'],list(g.candidates())[1]['title'])
+        first, backup, *_ = g.candidates()
+        # The first story alone deliberately selects the dinner episode on schedule.
+        # Use an ordinary last publication to exercise the invalid draft path.
+        history = [first, {'title': 'Another episode', 'topic': 'Another topic'}]
+        for event, attempt, reserve_only, calls in (
+            ('workflow_dispatch', '1', 'true', 0),
+            ('schedule', '2', 'false', 0),
+            ('schedule', '1', 'false', 1),
+            ('workflow_dispatch', '1', 'false', 1),
+        ):
+            with self.subTest(event=event, attempt=attempt, reserve=reserve_only), \
+                    TemporaryDirectory() as folder, patch.dict(
+                        os.environ, GITHUB_EVENT_NAME=event, GITHUB_RUN_ATTEMPT=attempt,
+                        DARK_RESERVE_ONLY=reserve_only), \
+                    patch.object(g, 'SCRIPT_FILE', Path(folder) / 'script.json'), \
+                    patch.object(g, 'load_history', return_value=history), \
+                    patch.object(g, 'draft', return_value={'scenes': []}) as draft:
+                story = g.generate_script()
+                self.assertEqual(draft.call_count, calls)
+                self.assertEqual(story['origin'], 'local-reserve')
+                self.assertEqual(story['title'], backup['title'])
                 self.assertEqual(story, json.loads(g.SCRIPT_FILE.read_text()))
+
+    def test_scheduled_retry_keeps_unpublished_followup_only(self):
+        first, backup, dinner, *_ = g.candidates()
+        for history, expected, origin in (
+            ([first], dinner, 'directed'),
+            ([dinner, first], backup, 'local-reserve'),
+        ):
+            with self.subTest(expected=expected['title']), TemporaryDirectory() as folder, \
+                    patch.dict(os.environ, GITHUB_EVENT_NAME='schedule',
+                               GITHUB_RUN_ATTEMPT='2', DARK_RESERVE_ONLY='false'), \
+                    patch.object(g, 'SCRIPT_FILE', Path(folder) / 'script.json'), \
+                    patch.object(g, 'load_history', return_value=history), \
+                    patch.object(g, 'draft') as draft:
+                story = g.generate_script()
+                draft.assert_not_called()
+                self.assertEqual(story['origin'], origin)
+                self.assertEqual(story['title'], expected['title'])
 
     def test_do_not_repeat(self):
         with patch.dict(os.environ,DARK_RESERVE_ONLY='true'), patch.object(

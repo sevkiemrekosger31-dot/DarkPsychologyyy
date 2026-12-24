@@ -1730,8 +1730,10 @@ def generate_script():
     category = select_category(config, history)
     data = None
     # A recovery for a missed window never spends money on another draft.
-    recovery = os.getenv("DARK_RESERVE_ONLY") == "true" or int(os.getenv("GITHUB_RUN_ATTEMPT", "1")) > 1
-    if not recovery and os.getenv("GITHUB_EVENT_NAME") == "schedule":
+    reserve_only = os.getenv("DARK_RESERVE_ONLY") == "true"
+    recovery = reserve_only or int(os.getenv("GITHUB_RUN_ATTEMPT", "1")) > 1
+    # A scheduled retry can still use the intended local script without a paid draft.
+    if not reserve_only and os.getenv("GITHUB_EVENT_NAME") == "schedule":
         # One authored episode introduces the new cut. It follows the Friday
         # story, and can never displace a later filmed or published episode.
         if history and history[-1].get("title") == "My Manager Approved Friday Off. Then He Asked Me to Work.":
