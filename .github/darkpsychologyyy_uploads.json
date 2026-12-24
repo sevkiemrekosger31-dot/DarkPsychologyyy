@@ -52,6 +52,10 @@
     "status": "uploaded",
     "video_id": "bW8TtHbLJio"
   },
+  "2026-12-24-08": {
+    "run": "51610604870",
+    "status": "pending"
+  },
   "manual-50147393534": {
     "run": "50147393534",
     "status": "uploaded"
