@@ -63,6 +63,10 @@
     "status": "scheduled",
     "video_id": "CK1ylscvvBA"
   },
+  "2026-12-25-08": {
+    "run": "51804330637",
+    "status": "pending"
+  },
   "manual-50147393534": {
     "run": "50147393534",
     "status": "uploaded"
