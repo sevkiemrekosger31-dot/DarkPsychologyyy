@@ -1722,7 +1722,17 @@ def draft(prompt):
     return parse_response(response)
 
 
-def generate_script():
+def saved_draft(env, folder=BASE / ".github" / "recovery"):
+    """An approved script belongs to its original scheduled run only."""
+    run_id = env.get("GITHUB_RUN_ID", "")
+    if (env.get("GITHUB_EVENT_NAME") != "schedule" or not run_id.isdecimal()
+            or int(env.get("GITHUB_RUN_ATTEMPT", "1")) < 2):
+        return None
+    path = folder / f"{run_id}.json"
+    return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else None
+
+
+def generate_script(*, resume=None):
     history = load_history()
     if any(not isinstance(row, dict) or not row.get("topic") for row in history):
         raise ValueError("Cannot check topic history")
@@ -1732,8 +1742,11 @@ def generate_script():
     # A recovery for a missed window never spends money on another draft.
     reserve_only = os.getenv("DARK_RESERVE_ONLY") == "true"
     recovery = reserve_only or int(os.getenv("GITHUB_RUN_ATTEMPT", "1")) > 1
+    if resume is not None:
+        data = checked_story(resume, history)
+        data["origin"] = "recovered-draft"
     # A scheduled retry can still use the intended local script without a paid draft.
-    if not reserve_only and os.getenv("GITHUB_EVENT_NAME") == "schedule":
+    if data is None and not reserve_only and os.getenv("GITHUB_EVENT_NAME") == "schedule":
         # One authored episode introduces the new cut. It follows the Friday
         # story, and can never displace a later filmed or published episode.
         if history and history[-1].get("title") == "My Manager Approved Friday Off. Then He Asked Me to Work.":

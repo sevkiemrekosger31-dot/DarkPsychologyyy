@@ -32,8 +32,16 @@ Ayrı bir Python ortamında proje kökünden çalıştırın. Testler yayın yap
 
 ```sh
 python -m pip install -r requirements.txt
-python -m unittest -v test_location_backgrounds test_direct test_workflow test_script_reserve test_clock test_openings
+python -m unittest -v test_location_backgrounds test_direct test_workflow test_script_reserve test_clock test_openings test_voice
 ```
+
+## Seslendirme ve yeniden deneme
+
+Kanal yalnızca `s3-pro-free` ile ses isteği gönderir. Fish Audio bir parametreyi reddederse aynı anlatıcı ve aynı sözlerle sade bir istek dener. Geçici hatalarda sahne başına en fazla üç istek gönderir. Günlüklere hata sınıfı ve durum kodu yazılır. Servisin yanıt metni ve anahtarlar yazılmaz.
+
+Ses hizmeti kullanılamazsa [Kokoro](https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.1) bütün bölümü yerel olarak tek sesle okur. Bu durumda anlatıcı değişebilir. Yerel işlem için Linux, Python 3.11, venv, curl ve ilk indirmeler için ağ erişimi gerekir. Geçici ortamda çalışan seslendiriciye üretim anahtarları verilmez. İçerik veya izin engelinde işlem durur. Ses doğrulanmadan arka plan üretimi başlamaz.
+
+Başarısız zamanlanmış bir çalışmanın doğrulanmış senaryosu aynı çalışmanın yeniden denemesi için `.github/recovery/<run_id>.json` yolunda bulunuyorsa tekrar kullanılır. Bu dosyada yalnızca paylaşılabilir senaryo yer almalıdır. Kaydın çalışma numarası, senaryo ve konu geçmişi kontrol edilir. Yükleme kaydı veya bekleyen rezervasyonu olan yayınlar yeniden işlenmez.
 
 ## Hata durumunda
 

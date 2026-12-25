@@ -11,7 +11,7 @@ from pathlib import Path
 from openai import OpenAI
 from PIL import Image, ImageOps, ImageDraw
 
-from generate_script import generate_script
+from generate_script import generate_script, saved_draft
 from animation_engine import render_scene
 
 
@@ -1094,7 +1094,7 @@ def main():
         "STEP 1: V6 script generation"
     )
 
-    script = generate_script()
+    script = generate_script(resume=saved_draft(os.environ))
 
     scenes = script["scenes"]
 
@@ -1121,7 +1121,7 @@ def main():
     # STEP 2: Generate emotional narration.
 
     print(
-        "STEP 2: Fish Audio narration"
+        "STEP 2: Narration"
     )
 
     voice_metadata = generate_voice()
@@ -1204,6 +1204,8 @@ def main():
             final_duration,
             2
         ),
+        "voice_provider": voice_metadata["provider"],
+        "voice_model": voice_metadata["model"],
         "voice_speed_factor": round(
             speed_factor,
             4
