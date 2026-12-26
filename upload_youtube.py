@@ -460,5 +460,10 @@ def main():
     print("=" * 60)
 
 
+    if privacy == "public":
+        from short_cover import attach
+        attach(youtube, 'd', result['video_id'], video_path, metadata['title'])
+
+
 if __name__ == "__main__":
     main()
