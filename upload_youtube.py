@@ -217,10 +217,11 @@ def update_topic_history(video_id):
     ):
         return
 
-    from generate_script import opening_line
+    from generate_script import opening_line, closing_line
     history.append({
         "video_id": video_id,
         "opening": opening_line(script),
+        "closing": closing_line(script),
         "title": script["title"],
         "topic": script["topic"],
         "category": script["category"],
@@ -283,6 +284,9 @@ def upload_video(
             "publicStatsViewable": True
         }
     }
+
+    if metadata.get("containsSyntheticMedia") is True:
+        body["status"]["containsSyntheticMedia"] = True
 
     media = MediaFileUpload(
         str(video_path),

@@ -175,6 +175,34 @@ def opening_key(value):
     return tuple(words)
 
 
+def closing_line(story):
+    # A final sentence often straddles two or three shots. Read old ledgers
+    # without a closing excerpt as unknown, never as a match.
+    value = safe_text(story.get("closing")) or " ".join(
+        safe_text(s.get("narration")) for s in story.get("scenes", [])[-4:])
+    return " ".join(value.split()[-10:])
+
+
+def same_premise(a, b):
+    # High overlap in specific words catches light rewrites with new titles.
+    ignore = set("the and but that this from with when then they her his she their for into".split())
+    def words(text):
+        return {w for w in normalize_topic(text).split() if len(w) > 2} - ignore
+    left, right = words(a), words(b)
+    common = len(left & right)
+    return common >= 7 and common >= .80 * len(left | right)
+
+
+DIRECTIONS = (
+    "A rushed assumption. Let the other person correct it with a visible action.",
+    "One person sets a boundary. Show the cost of respecting it the next time.",
+    "Track a task nobody notices. Show who takes responsibility without being asked.",
+    "Show a failed repair, then a small workable compromise. Leave one cost visible.",
+    "Two people remember one promise differently. Let a choice resolve it.",
+    "Show someone asking for help early. Let the response change the plan.",
+)
+
+
 def prompt_history(history):
     # Exclude internal identifiers and timestamps. The first line and the
     # premise are useful to the writer, delivery metadata is not.
@@ -196,7 +224,7 @@ English-speaking adults in the United States.
 
 CHANNEL CONFIGURATION:
 
-{json.dumps(config, ensure_ascii=False, indent=2)}
+{json.dumps(config, ensure_ascii=False, separators=(",", ":"))}
 
 SELECTED CATEGORY:
 
@@ -204,7 +232,7 @@ SELECTED CATEGORY:
 
 RECENT CONTENT TO AVOID:
 
-{json.dumps(prompt_history(history), ensure_ascii=False)}
+{json.dumps(prompt_history(history), ensure_ascii=False, separators=(",", ":"))}
 
 Never recycle an opening, even with a different pronoun or punctuation.
 Also avoid these previously used openings: {json.dumps(ARCHIVE_OPENINGS)}
@@ -223,55 +251,14 @@ relationships and their emotional experiences.
 Tell specific human stories instead of
 generic motivational lectures.
 
-CONTENT SUBJECTS:
-
-Marriage.
-Love.
-Relationships.
-Communication.
-Invisible emotional burdens.
-Financial pressure.
-Loneliness.
-Family.
-Parenthood.
-Emotional exhaustion.
-Depression awareness.
-Childhood experiences.
-Manipulation awareness.
-Human behavior.
-Trust.
-Betrayal.
-Gratitude.
-Self-respect.
-Emotional intelligence.
-Personal growth.
-
-STORY EXAMPLES:
-
-A husband spends the entire day carrying
-responsibilities but smiles when he sees his family.
-
-A wife feels emotionally exhausted but cannot
-find the words to explain her feelings.
-
-Two people love each other but slowly stop
-communicating.
-
-Someone feels lonely even when surrounded
-by people.
-
-Someone cannot understand why they feel sad
-even though their life appears normal.
-
-A person recognizes a manipulative
-relationship pattern.
-
-A parent hides their exhaustion to make
-their child feel safe.
-
-Choose ONE central subject.
-
-Do not repeat recent topics.
+Use the selected category. Direction for this episode:
+{DIRECTIONS[len(history) % len(DIRECTIONS)]}
+Choose your own concrete setting, physical action and consequence.
+Include the conflict AND outcome in topic. Changing names or props alone is a repeat.
+Give the audience one useful observation through behavior. No expert persona,
+medical claims or promises, fictional events presented as news, or shock bait.
+Do not copy these recent final lines:
+{json.dumps([closing_line(r) for r in history[-5:] if closing_line(r)], ensure_ascii=False)}
 
 Do not diagnose viewers.
 Do not invent psychological research.
@@ -1699,7 +1686,7 @@ def checked_story(data, history):
     if len({c["action"] for x in data["scenes"] for c in x["characters"]}) < 4:
         raise ValueError("Need at least four actions")
     if already_used(data, history):
-        raise ValueError("Duplicate opening, topic or title")
+        raise ValueError("Duplicate opening, topic, closing or title")
     return data
 
 
@@ -1709,6 +1696,12 @@ def already_used(story, history):
         prior = {opening_key(line) for line in ARCHIVE_OPENINGS}
         prior.update(opening_key(opening_line(row)) for row in history)
         if key in prior:
+            return True
+    ending = normalize_topic(closing_line(story))
+    for row in history:
+        if len(ending.split()) >= 8 and ending == normalize_topic(closing_line(row)):
+            return True
+        if same_premise(story.get("topic", ""), row.get("topic", "")):
             return True
     return any(normalize_topic(story[k]) == normalize_topic(entry.get(k, ""))
                for entry in history for k in ("topic", "title"))

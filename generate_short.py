@@ -770,7 +770,8 @@ def create_metadata(script):
         hashtags.append("#Shorts")
 
     description = (
-        script["description"].strip()
+        script["description"].strip()[:4600]
+        + "\n\nOriginal animated fiction with AI narration. No clinical advice."
         + "\n\n"
         + " ".join(hashtags)
     )
@@ -783,6 +784,7 @@ def create_metadata(script):
         "defaultLanguage": "en",
         "defaultAudioLanguage": "en",
         "privacyStatus": "private",
+        "containsSyntheticMedia": True,
         "selfDeclaredMadeForKids": False
     }
 

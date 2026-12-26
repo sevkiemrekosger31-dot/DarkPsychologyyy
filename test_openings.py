@@ -10,6 +10,26 @@ import generate_script as g
 
 
 class OpeningTests(TestCase):
+    def test_new_title_cannot_hide_an_old_payoff(self):
+        a = "Two friends quietly cancel their holiday when rent doubles overnight"
+        row = dict(title="Old title", topic=a, closing="We moved two chairs and finally sat down together again.")
+        story = dict(title="New title", topic="The bakery opens", scenes=[
+            dict(narration="I came home from work."), dict(narration="We moved two chairs"),
+            dict(narration="and finally sat down together again!")])
+        self.assertTrue(g.already_used(story, [row]))
+        story["scenes"][-1]["narration"] = "to let the delivery driver through."
+        self.assertFalse(g.already_used(story, [row]))
+        story["topic"] = a.replace("quietly ", "")
+        self.assertTrue(g.already_used(story, [row]))
+
+    def test_animation_disclosure(self):
+        import generate_short as video
+        with TemporaryDirectory() as tmp, patch.object(video, "OUTPUT", Path(tmp)):
+            meta = json.loads(video.create_metadata(next(g.candidates())).read_text())
+            self.assertTrue(meta["containsSyntheticMedia"])
+            self.assertIn("AI narration", meta["description"])
+            self.assertEqual(meta["privacyStatus"], "private")
+
     def test_archived_opening_across_cuts(self):
         for first, second in (
             ('She almost threw it away.', 'Another room.'),
@@ -45,6 +65,7 @@ class OpeningTests(TestCase):
                 uploader.update_topic_history('demo')
             records=json.loads((root/'topic_history.json').read_text())
             self.assertEqual(len(records),1)
+            self.assertEqual(records[0]['closing'],g.closing_line(story))
             self.assertEqual(records[0]['opening'],g.opening_line(story))
             self.assertNotIn('video_id',g.prompt_history(records)[0])
             story.update(title='A different title',topic='A different topic')
