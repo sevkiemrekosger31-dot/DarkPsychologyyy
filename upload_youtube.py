@@ -131,8 +131,13 @@ def load_metadata(metadata_path):
     if not metadata.get("title"):
         raise ValueError("Missing video title")
 
-    if not metadata.get("description"):
-        raise ValueError("Missing description")
+    from generate_script import episode_description
+    script = json.loads((metadata_path.parent / "script.json").read_text(encoding="utf-8"))
+    description = metadata.get("description")
+    if (not isinstance(description, str) or not description.strip() or len(description.encode()) > 5000
+            or metadata["title"] != script["title"][:100]
+            or description != episode_description(script)):
+        raise ValueError("Title or description does not match the animated story")
 
     return metadata
 
@@ -160,11 +165,12 @@ def clean_tags(tags):
     return result
 
 
-def save_upload_result(video_id, privacy, publish_at=None):
+def save_upload_result(video_id, privacy, publish_at=None, description_confirmed=None):
 
     result = {
         "video_id": video_id,
         "privacy_status": privacy,
+        "description_confirmed": description_confirmed,
         "publish_at": publish_at,
         "url": (
             f"https://www.youtube.com/"
@@ -337,8 +343,11 @@ def upload_video(
         "unknown"
     )
 
+    description_ok = ' '.join(str((response.get('snippet') or {}).get('description') or '').split()) == ' '.join(description.split())
     result = save_upload_result(video_id, actual_privacy,
-                                response.get("status", {}).get("publishAt"))
+                                response.get("status", {}).get("publishAt"), description_ok)
+    if not description_ok:
+        print('::warning::YouTube did not confirm this description. Check the existing upload in Studio. Do not upload again.')
     if not verified(plan, response.get("status", {})):
         raise RuntimeError("YouTube returned an unexpected status. Check the saved video ID before retrying.")
     if privacy == "public":

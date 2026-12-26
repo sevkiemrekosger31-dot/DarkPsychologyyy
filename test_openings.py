@@ -30,6 +30,22 @@ class OpeningTests(TestCase):
             self.assertIn("AI narration", meta["description"])
             self.assertEqual(meta["privacyStatus"], "private")
 
+    def test_description_follows_the_narration_and_survives_empty_copy(self):
+        import generate_short as video
+        from upload_youtube import load_metadata
+        with TemporaryDirectory() as tmp, patch.object(video, "OUTPUT", Path(tmp)):
+            story = next(g.candidates())
+            for bad in (None, ' ', '#Shorts', 'A train crossed the mountains at dawn with a shipment of mail.'):
+                story['description'] = bad
+                (Path(tmp)/'script.json').write_text(json.dumps(story))
+                path = video.create_metadata(story)
+                meta = load_metadata(path)
+                self.assertTrue(meta['description'].startswith(story['scenes'][0]['narration']))
+                self.assertIn('#Shorts', meta['description'])
+                meta['description'] = 'Wrong story.'
+                path.write_text(json.dumps(meta))
+                self.assertRaises(ValueError, load_metadata, path)
+
     def test_archived_opening_across_cuts(self):
         for first, second in (
             ('She almost threw it away.', 'Another room.'),

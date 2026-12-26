@@ -762,19 +762,8 @@ def render_final_video(
 
 def create_metadata(script):
 
-    hashtags = list(
-        script.get("hashtags", [])
-    )
-
-    if "#Shorts" not in hashtags:
-        hashtags.append("#Shorts")
-
-    description = (
-        script["description"].strip()[:4600]
-        + "\n\nOriginal animated fiction with AI narration. No clinical advice."
-        + "\n\n"
-        + " ".join(hashtags)
-    )
+    from generate_script import episode_description
+    description = episode_description(script)
 
     metadata = {
         "title": script["title"][:100],

@@ -1414,6 +1414,42 @@ def physical_location(value):
     return key, time
 
 
+def episode_summary(script):
+    """Use the story's synopsis when grounded, otherwise quote the opening exchange."""
+    lines = [' '.join(scene['narration'].split()) for scene in script['scenes']]
+    def terms(text):
+        return set(re.findall(r"[a-z0-9]{4,}", text.casefold())) - {
+            'that','this','your','they','will','their','have','with','said','never',
+            'about','then','from','what','when','watch','just','video','story','shorts'}
+    summary = script.get('description')
+    if isinstance(summary, str):
+        summary = ' '.join(summary.split())
+        if (9 <= len(summary.split()) <= 55 and not re.search(r'https?://|[<>#]', summary)
+                and summary.casefold() != script['title'].strip().casefold()
+                and len(terms(summary) & terms(' '.join(lines))) >= 2):
+            return summary
+    opening = []
+    for line in lines[:6]:
+        opening.append(line)
+        text = ' '.join(opening)
+        if len(text.split()) >= 15 and text.rstrip('”"’').endswith(('.', '!', '?')):
+            break
+    text = re.sub(r'[<>]', '', ' '.join(opening)).strip()
+    if not text:
+        raise ValueError("Missing spoken story for description")
+    return text
+
+
+def episode_description(script):
+    hashtags = [tag for tag in script.get("hashtags", []) if isinstance(tag, str)
+                and re.fullmatch(r"#[A-Za-z0-9_]{1,50}", tag)][:8]
+    if "#Shorts" not in hashtags:
+        hashtags.append("#Shorts")
+    return (episode_summary(script) +
+            "\n\nOriginal animated fiction with AI narration. No clinical advice.\n\n" +
+            " ".join(hashtags))
+
+
 def validate_script(data):
 
     if not isinstance(data, dict):
@@ -1423,7 +1459,6 @@ def validate_script(data):
         "title",
         "topic",
         "category",
-        "description",
         "cast",
         "scenes"
     ]
@@ -1436,8 +1471,7 @@ def validate_script(data):
     for key in (
         "title",
         "topic",
-        "category",
-        "description"
+        "category"
     ):
 
         value = safe_text(data.get(key))
@@ -1672,6 +1706,7 @@ def validate_script(data):
     data["location_count"] = len(locations)
 
     data["visual_count"] = len(locations)
+    data["description"] = episode_summary(data)
 
     return data
 
