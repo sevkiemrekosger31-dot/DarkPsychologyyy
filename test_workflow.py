@@ -13,7 +13,7 @@ class WorkflowTests(unittest.TestCase):
         header, *steps = DAILY.split('  generate-short:\n')[1].split('      - name: ')
         self.assertNotIn('secrets.', header)
         seen = {s.splitlines()[0]: set(re.findall(r'secrets\.(\w+) }}', s)) for s in steps if 'secrets.' in s}
-        self.assertEqual(seen, {'Verify the channel and choose the next episode': UPLOAD, 'Upload to YouTube': UPLOAD})
+        self.assertEqual(seen, {'Verify the channel and choose the next episode': UPLOAD, 'Upload to YouTube': UPLOAD, 'Set covers that YouTube refused earlier': UPLOAD})
         self.assertNotIn('secrets.', CHECK)
         for text in (DAILY, FILM, CHECK):
             for paid in ('OPENAI', 'ANTHROPIC', 'FISH_API'):
