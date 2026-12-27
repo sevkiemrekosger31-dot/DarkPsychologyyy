@@ -267,7 +267,7 @@ def make(path):
     if problems:
         raise RuntimeError('Quality check failed: ' + ', '.join(problems) + ' ' + errors[:300])
     write('subtitles.srt', '\n'.join(f"{i}\n{stamp(a)} --> {stamp(b)}\n{text.replace('*', '')}\n" for i, (a, b, text) in enumerate(scene.caps, 1)))
-    write('youtube.json', dict(id=module.ID, title=module.TITLE, description=description(module, scene), tags=module.TAGS + ['History', 'History Reborn'],
+    write('youtube.json', dict(id=module.ID, title=module.TITLE, description=description(module, scene), tags=module.TAGS + ['Dark Psychology', 'DarkPsychologyyy'],
                                seconds=round(seconds, 2)))
     write('script.txt', '\n'.join(plain(s or c) for c, s, _ in module.LINES))
     return folder

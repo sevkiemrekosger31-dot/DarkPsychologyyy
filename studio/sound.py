@@ -17,6 +17,26 @@ MOODS = {   # one bass note and three upper notes per bar
     'fire': [(33, 57, 60, 64), (33, 57, 60, 64), (32, 56, 59, 64), (29, 57, 60, 65)],
     'night': [(35, 54, 59, 62), (35, 54, 59, 62), (31, 55, 59, 62), (33, 57, 61, 64)],
     'machine': [(40, 55, 59, 64), (40, 55, 59, 64), (36, 55, 60, 64), (35, 54, 59, 63)],
+    'noir': [(38, 53, 57, 60, 64), (37, 53, 56, 61, 63), (36, 52, 58, 60, 62), (41, 53, 57, 60, 63)],
+    'carnival': [(45, 57, 60, 64), (40, 56, 59, 62), (45, 57, 60, 64), (38, 57, 62, 65), (41, 57, 60, 65), (40, 56, 59, 64)],
+    'clock': [(33, 57, 60, 64), (33, 56, 59, 64), (31, 55, 59, 62), (29, 57, 60, 65)],
+    'lounge': [(41, 57, 60, 64, 67), (43, 58, 62, 65, 69), (36, 55, 59, 64, 67), (38, 57, 60, 65, 67)],
+    'tension': [(28, 52, 55, 59), (28, 52, 56, 59), (29, 53, 56, 60), (28, 52, 55, 58)],
+    'dream': [(43, 59, 62, 66, 69), (40, 59, 62, 67, 71), (36, 60, 64, 67, 71), (38, 57, 62, 66, 69)],
+    'office': [(45, 57, 61, 64), (42, 57, 61, 66), (38, 57, 62, 66), (40, 56, 59, 64)],
+    'tide': [(31, 55, 58, 62), (34, 53, 58, 62), (27, 55, 58, 63), (29, 53, 57, 60)],
+}
+# Moods with their own rhythm and instrument, so that two videos never sound like the same track.
+# bar: seconds; bass and pluck: (place in the bar, note of the chord, loudness); kick, hat: places in the bar; tone: instrument
+GROOVES = {
+    'noir': dict(bar=2.6, bass=[(0, 0, .34), (.25, 2, .2), (.5, 1, .24), (.75, 3, .2)], pluck=[(.17, 4, .07), (.42, 3, .06), (.92, 4, .05)], kick=[], hat=[.25, .42, .75, .92], tone='vibes'),
+    'carnival': dict(bar=1.8, bass=[(0, 0, .38)], pluck=[(1 / 3, 2, .07), (1 / 3, 3, .06), (2 / 3, 2, .07), (2 / 3, 3, .06), (0, 3, .08), (1 / 6, 1, .04), (.5, 3, .05), (5 / 6, 2, .05)], kick=[], hat=[], tone='box'),
+    'clock': dict(bar=2.4, bass=[(0, 0, .36), (.625, 0, .2)], pluck=[(.5, 2, .05), (.875, 3, .04)], kick=[0], hat=[k / 8 for k in range(8)], tone='vibes'),
+    'lounge': dict(bar=2.4, bass=[(0, 0, .3), (.375, 2, .18), (.5, 0, .22), (.875, 1, .16)], pluck=[(.125, 1, .05), (.125, 3, .05), (.125, 4, .05), (.625, 1, .05), (.625, 3, .05), (.625, 4, .05)], kick=[0, .5], hat=[.25, .75], tone='keys'),
+    'tension': dict(bar=2.0, bass=[(k / 16, 0, .20 if k % 4 else .32) for k in range(16)], pluck=[(.9375, 3, .05)], kick=[0], hat=[], tone='wire'),
+    'dream': dict(bar=3.0, bass=[(0, 0, .26)], pluck=[(k / 8, 1 + [0, 1, 2, 3, 2, 3, 1, 2][k], .07) for k in range(8)], kick=[], hat=[], tone='harp'),
+    'office': dict(bar=1.9, bass=[(0, 0, .3), (.375, 0, .22), (.75, 0, .2)], pluck=[(k / 16, 1 + (k * 2) % 3, .06) for k in (0, 3, 6, 8, 11, 14)], kick=[0, .25, .5, .75], hat=[.125, .375, .625, .875], tone='marimba'),
+    'tide': dict(bar=3.4, bass=[(0, 0, .34), (.5, 0, .2)], pluck=[(.25, 3, .05), (.75, 2, .05)], kick=[0, .06], hat=[], tone='harp'),
 }
 secs = lambda d: np.arange(int(d * R)) / R
 hz = lambda m: 440 * 2 ** ((m - 69) / 12)
@@ -163,8 +183,8 @@ class Mix:
     def score(self, mood='deep', a=0., b=None, energy=1., quiet=()):
         """Music from a to b seconds. energy 0 is only the pad, 1 is the full pulse. quiet: (from, to) stretches with none."""
         b = self.seconds if b is None else b
-        chords = MOODS[mood]
-        bars = max(2, round((b - a) / 2))
+        chords, groove = MOODS[mood], GROOVES.get(mood)
+        bars = max(2, round((b - a) / (groove['bar'] if groove else 2)))
         bar = (b - a) / bars
         for n in range(bars):
             t0 = a + n * bar
@@ -180,6 +200,9 @@ class Mix:
             self.put(self.music, lp(w, 900 + 500 * (n % 4)) * env, t0, .11)
             if energy <= 0:
                 continue
+            if groove:
+                self._groove(groove, ch, t0, bar, energy, n)
+                continue
             for k in range(8):
                 q = secs(.24)
                 self.put(self.music, np.sin(2 * np.pi * hz(ch[0]) * q) * np.exp(-q * 11) * np.minimum(1, q / .004), t0 + k * bar / 8, (.30 if k % 2 == 0 else .17) * energy)
@@ -191,6 +214,33 @@ class Mix:
             if n and energy > .4:
                 for k in range(4):
                     self.put(self.music, self.kick(), t0 + k * bar / 4, .42 * energy)
+
+
+    def note(self, tone, m, d=1.2):
+        q = secs(d)
+        s = lambda k, fall, g=1.: g * np.sin(2 * np.pi * hz(m) * k * q) * np.exp(-q * fall)
+        x = {'vibes': lambda: (s(1, 2.4) + s(4, 5, .25)) * (1 + .25 * np.sin(2 * np.pi * 5.2 * q)),
+             'box': lambda: s(2, 5) + s(5.4, 9, .35) + s(1, 6, .3),
+             'keys': lambda: np.tanh(1.4 * (s(1, 3) + s(2, 5, .3) + s(3, 7, .12))) * .8,
+             'wire': lambda: lp(sum(s(k, 5, 1 / k) for k in range(1, 9)), 1500) * .8,
+             'harp': lambda: s(1, 3.2) + s(2, 5, .4) + s(3, 7, .18),
+             'marimba': lambda: s(1, 9) + s(3.93, 16, .45) + s(9.2, 26, .15)}[tone]()
+        return ramp(x, .003, .05)
+
+    def _groove(self, g, ch, t0, bar, energy, n):
+        for at, k, v in g['bass']:
+            q = secs(.55)
+            m = ch[k] - (12 if k else 0)
+            self.put(self.music, np.sin(2 * np.pi * hz(m) * q) * np.exp(-q * 6) * np.minimum(1, q / .004), t0 + at * bar, v * energy)
+        for at, k, v in g['pluck']:
+            if self.rng.random() < .88:
+                self.put(self.music, self.note(g['tone'], ch[min(k, len(ch) - 1)] + 12), t0 + at * bar, v * (.6 + .4 * energy), (k % 3 - 1) * .4)
+        for at in g['kick']:
+            if n:
+                self.put(self.music, self.kick(), t0 + at * bar, .38 * energy)
+        for at in g['hat']:
+            q = secs(.07)
+            self.put(self.music, hp(self.noise(.07), 5000) * np.exp(-q * 70), t0 + at * bar, .05 * energy, .25)
 
 
 def peak_of(path):
