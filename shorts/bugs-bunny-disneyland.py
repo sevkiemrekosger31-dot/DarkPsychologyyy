@@ -1531,7 +1531,7 @@ def draw(f):
 
 
 def cover(f):
-    f.view(0, -20.2, 16.2, 1010)
+    f.view(0, -20.2, 16.2, 1080)
     dig(f, lit=0)
     flow(f)
     shift(f)
@@ -1549,8 +1549,8 @@ def cover(f):
                 p.box(-37 + q, -15 + q, 37 - q, 15 - q, None, edge='#0b7fa0', ew=w, r=3)
             word(p, 'REAL', 0, -9.4, 25, '#0b7fa0')
     f.bloom(.45, 188)
-    sign(f, 'IT NEVER', 330, 250, -1, 9, fit=930)
-    sign(f, 'HAPPENED', 560, 270, -1, 9, '#ffd84a', fit=980)
+    sign(f, 'IT NEVER', 425, 250, -1, 9, fit=930)
+    sign(f, 'HAPPENED', 655, 270, -1, 9, '#ffd84a', fit=980)
 
 
 def sound(m):

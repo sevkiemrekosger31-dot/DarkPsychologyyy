@@ -1123,7 +1123,7 @@ def piles(f, i, s, n, t):
 
 def cover(f):
     t = .62
-    f.view(8.7, 20.6, 47.5, 1090)
+    f.view(8.7, 20.6, 47.5, 1170)
     copy_room(f)
     machine(f, t, [], 0, 0, 0., roof=False)
     f.veil('#2a1206', .34)
@@ -1136,8 +1136,8 @@ def cover(f):
         moth(p, 7.9, 22.6, .16, .7)
     f.bloom(.4, 225)
     f.img = cv2.multiply(f.img, corners(), scale=1 / 255)
-    f.s.text('READ IT', 540, 250, 220, WHITE, outline=.07, fit=980)
-    f.s.text('AGAIN', 540, 470, 235, GOLD, outline=.07, fit=980)
+    f.s.text('READ IT', 540, 365, 220, WHITE, outline=.07, fit=980)
+    f.s.text('AGAIN', 540, 585, 235, GOLD, outline=.07, fit=980)
 
 
 def sound(m):

@@ -387,12 +387,12 @@ def draw(f):
 
 
 def cover(f):
-    f.view(-15, 47, 7.0, 1130)
+    f.view(-15, 47, 7.0, 1205)
     room(f, '#3a1238', k=.75)
     slots(f, [(0, 0), (0, 0), (0, 1)], .12, .35, 0, 1)
     f.bloom(.8, 165)
-    f.s.text('WHY YOU', 540, 290, 235, WHITE, outline=.07, fit=1000)
-    f.s.text("CAN'T LEAVE", 540, 520, 250, RED, outline=.07, fit=1010)
+    f.s.text('WHY YOU', 540, 385, 235, WHITE, outline=.07, fit=1000)
+    f.s.text("CAN'T LEAVE", 540, 615, 250, RED, outline=.07, fit=1010)
 
 
 def sound(m):

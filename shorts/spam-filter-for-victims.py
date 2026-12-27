@@ -1164,11 +1164,11 @@ def chair(p, x, y):
 
 def cover(f):
     f.t = 1.3
-    f.view(0, 47.2, 14.4, 1130)
+    f.view(0, 47.2, 14.4, 1200)
     whole(f, density=0, hero=lambda p: human(p, 2, STAY[0], spot_of(STAY, 0)[1], 11.5, face=1, letter=True, top='#b9d4de', legs='#22323a', hair='#2a1a14', coat=True), lamp=1.4, rain=0)
     f.bloom(.8, 165)
-    f.s.text('MADE TO', 540, 270, 215, WHITE, outline=.07, fit=1000)
-    f.s.text('LOSE YOU', 540, 500, 235, (1, .70, .36), outline=.07, fit=1000)
+    f.s.text('MADE TO', 540, 365, 215, WHITE, outline=.07, fit=1000)
+    f.s.text('LOSE YOU', 540, 595, 235, (1, .70, .36), outline=.07, fit=1000)
 
 
 def sound(m):

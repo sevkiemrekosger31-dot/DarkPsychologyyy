@@ -1242,7 +1242,7 @@ def draw(f):
 
 
 def cover(f):
-    f.view(0, 48.5, 9.3, 1180)
+    f.view(0, 48.5, 9.3, 1270)
     coat(f, 1, 5.80, man=True)
     with f.world() as p:                                                         # what falls out of the trusted coat
         pts = [((25 if j % 2 else 17.5) * math.cos(j * math.pi / 13 + .12), 37 + (25 if j % 2 else 17.5) * math.sin(j * math.pi / 13 + .12)) for j in range(26)]
@@ -1252,8 +1252,8 @@ def cover(f):
         pack(p, 0, 35.5, 26, -8, 3, 18)
     press(f)
     saved, f.t = f.t, 1.
-    ribbon(f, 0, 'GIFT FIRST.', 300, 225, BRICK, PAPER, delay=-3, until=13)
-    ribbon(f, 0, 'THEN ASK.', 520, 205, INK, PAPER, delay=-3, until=13)
+    ribbon(f, 0, 'GIFT FIRST.', 398, 225, BRICK, PAPER, delay=-3, until=13)
+    ribbon(f, 0, 'THEN ASK.', 618, 205, INK, PAPER, delay=-3, until=13)
     f.t = saved
 
 

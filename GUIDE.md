@@ -57,6 +57,7 @@ Films: inside a casino without its roof (far away from the slot machine Short), 
 - Keep the caption strip free (y 1330 to 1460 in a Short, 930 to 1010 in a film) and the lowest quarter of a Short free of anything important. Words never overlap words.
 - People are plain, faceless figures. No realistic faces, no blood, no wounds, no weapons pointed at people. No logos, brand colours, known characters, film scenes or famous paintings.
 - The cover is composed on purpose: one huge cut-open object, one glowing part that is wrong, two to four words that add to the title instead of repeating it. It must be readable at the size of a thumbnail.
+- The channel page cuts 150 px off the top and the bottom of a Short cover. Keep every word of the cover between y 170 and 1750.
 - `sound(m)` places effects on the lines. Give every cut, impact and number a sound, and choose a mood that differs from the last videos. `m.score(...)` knows deep, space, earth, time, desert, fire, night, machine, noir, carnival, clock, lounge, tension, dream, office, tide.
 
 ## 6. Check it

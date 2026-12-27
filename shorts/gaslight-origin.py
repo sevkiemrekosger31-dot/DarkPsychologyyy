@@ -1256,7 +1256,7 @@ def draw(f):
 
 def cover(f):
     lv = dict(kit=.35, par=.30, bed=.25, att=1.35)
-    f.view(-1.4, 17.4, 40, 1130)
+    f.view(-1.4, 17.4, 40, 1225)
     outside(f)
     smoke(f)
     ground(f)
@@ -1273,8 +1273,8 @@ def cover(f):
         searcher(p, .2, 1.6, 1.)
     f.art(shell())
     finish(f, .95, 160)
-    f.s.text('THE LAMP', 540, 250, 215, WHITE, outline=.07, fit=980)
-    f.s.text('KNEW', 540, 470, 235, GOLD, outline=.07, fit=980)
+    f.s.text('THE LAMP', 540, 365, 215, WHITE, outline=.07, fit=980)
+    f.s.text('KNEW', 540, 585, 235, GOLD, outline=.07, fit=980)
 
 
 def sound(m):

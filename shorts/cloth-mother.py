@@ -1005,15 +1005,15 @@ def draw(f):
 
 
 def cover(f):
-    f.view(0, 47, 9.0, 1210)
+    f.view(0, 47, 9.0, 1262)
     stage(f, 1.25, .8, dict(x=19.5, y=42.5, h=25, pose='hold', phase=0, warm=.95))
     motes(f, .4)
     f.bloom(.7, 170)
     with f.world() as p:                                                         # quiet sky behind the words
         p.poly([(-70, 260), (70, 260), (70, 104), (-70, 104)], p.shade(0, 150, 0, 106, [(0, '#0a111d', .88), (.6, '#0a111d', .7), (1, '#0a111d', 0)]))
     s = f.s
-    s.text('THEY CHOSE', 540, 300, 225, WHITE, outline=.07, fit=1000)
-    s.text('HER', 775, 560, 290, col('#ff9d45')[:3], outline=.07)
+    s.text('THEY CHOSE', 540, 380, 225, WHITE, outline=.07, fit=1000)
+    s.text('HER', 775, 640, 290, col('#ff9d45')[:3], outline=.07)
 
 
 def sound(m):

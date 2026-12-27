@@ -1235,14 +1235,14 @@ def draw(f):
 
 def cover(f):
     f.t = 1.05
-    f.view(23.4, 28.6, 19.2, 1236)
+    f.view(23.4, 28.6, 19.2, 1316)
     base(f)
     siege(f, crowd=5, before=ENGINES(f), lifts=lambda j: .15)
     with f.world() as p:
         p.lamp(*P(19.5, LONG, 3), 13, '#fff3b0', .8)
     f.bloom(.25, 222)
-    tape(f, 'EASY IN.', 178, 225, 1, 'white', -2.5, 540, 960)
-    tape(f, 'WAR OUT.', 456, 245, 1, 'yellow', 1.5, 540, 1000)
+    tape(f, 'EASY IN.', 296, 225, 1, 'white', -2.5, 540, 960)
+    tape(f, 'WAR OUT.', 574, 245, 1, 'yellow', 1.5, 540, 1000)
 
 
 def sound(m):

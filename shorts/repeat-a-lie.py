@@ -1234,7 +1234,7 @@ def draw(f):
 
 
 def cover(f):
-    f.view(0, -9, 11.6, 930)
+    f.view(0, -9, 11.6, 1010)
     ground(f, 'red', 540, 900)
     press(f, lambda n: INK, 26.4, turn=-5)
     with f.world() as p:
@@ -1244,8 +1244,8 @@ def cover(f):
                 p.box(-27 + d, -9.6 + d, 27 - d, 9.6 - d, None, edge=RED, ew=w, r=1.4)
             word(p, 'TRUE', 0, -5.9, 15.6, RED)
     newsprint(f)
-    poster(f, 'SAY IT', 60, 262, 250, INK, -1, 9, 4, 'l', band=PAP)
-    poster(f, 'AGAIN', 1020, 520, 280, PAP, -1, 9, 4, 'r', band=INK)
+    poster(f, 'SAY IT', 60, 372, 250, INK, -1, 9, 4, 'l', band=PAP)
+    poster(f, 'AGAIN', 1020, 630, 280, PAP, -1, 9, 4, 'r', band=INK)
 
 
 def sound(m):
