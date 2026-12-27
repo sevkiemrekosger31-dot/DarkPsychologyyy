@@ -1,0 +1,36 @@
+{
+  "kind": "shorts",
+  "episode": "slot-machine",
+  "title": "Why You Can't Leave Someone Who Hurts You",
+  "run_id": "52180494977",
+  "attempt": "1",
+  "code": "f903074fe3097fced6fd235e4fafe479539ac149",
+  "duration_s": 28.57,
+  "quality": {
+    "id": "slot-machine",
+    "duration": 28.57,
+    "size": [
+      1080,
+      1920
+    ],
+    "frames": 1714,
+    "loudness": -14.5,
+    "peak": -1.2,
+    "moving": 1.0,
+    "darkest_contrast": 29.0,
+    "cover_bytes": 248958,
+    "voice_db": -19.2,
+    "bed_db": -28.5,
+    "passed": true,
+    "problems": []
+  },
+  "estimated_usd": 0,
+  "publication": {
+    "id": "d8pQ3LKDPhE",
+    "title": "Why You Can't Leave Someone Who Hurts You",
+    "privacy": "private",
+    "publish_at": "2026-12-28T00:00:00Z",
+    "uploaded_at": "2026-12-27T22:26:25Z",
+    "cover": "accepted"
+  }
+}
