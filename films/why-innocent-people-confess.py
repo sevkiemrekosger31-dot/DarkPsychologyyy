@@ -28,6 +28,7 @@ SOURCES = [
     ('One night without sleep: 50 percent signed, 18 percent of the rested (Frenda and others, 2016)', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC4776459'),
     ('Invented crimes from the teenage years: 70 percent by the first count (Shaw and Porter, 2015), 26 to 30 percent by a stricter one (Wade, Garry and Pezdek, 2018)', 'https://wrap.warwick.ac.uk/id/eprint/87062'),
     ('Iceland, 1974: six confessions, no bodies, 655 days alone, five of six acquitted in 2018', 'https://en.wikipedia.org/wiki/Gu%C3%B0mundur_and_Geirfinnur_case'),
+    ('Iceland: weeks of searching the lava fields with the suspects', 'https://huffingtonpost.co.uk/entry/story-biggest-criminal-investigation-iceland_b_17766122'),
     ('61 percent of witnesses changed their choice after a confession (Hasel and Kassin, 2009)', 'https://web.williams.edu/wp-etc/psychology/Kassin/files/Hasel%20&%20Kassin%20(2009).pdf'),
     ('Confessions and mistakes in other evidence (Kassin, Bogart and Kerner, 2012)', 'https://www.sciencedaily.com/releases/2011/11/111116151333.htm'),
     ('England and Wales train officers to gather information, not confessions', 'https://www.ojp.gov/ncjrs/virtual-library/abstracts/investigative-interviewing-uk-international-developments'),
