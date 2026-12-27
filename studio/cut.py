@@ -114,7 +114,8 @@ class Pen:
         self.c.save()
         self.c.translate(x, y)
         self.c.rotate(math.radians(turn))
-        self.c.scale(scale if sx is None else sx, scale)
+        tiny = lambda v: v if abs(v) > 1e-4 else 1e-4       # cairo refuses a scale of exactly zero
+        self.c.scale(tiny(scale if sx is None else sx), tiny(scale))
         yield self
         self.c.restore()
 

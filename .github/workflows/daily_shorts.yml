@@ -78,18 +78,9 @@ jobs:
     env:
       TZ: America/New_York
       PYTHONUNBUFFERED: "1"
-      ANIMATION_TEST: "false"
-
-      FISH_VOICE_ID: ${{ vars.FISH_VOICE_ID }}
-      FISH_MODEL: s3-pro-free
-
-      CLAUDE_MODEL: claude-sonnet-4-6
-
-      IMAGE_MODEL: gpt-image-2.6-flare
-      IMAGE_QUALITY: low
-
       AUTO_PUBLISH: ${{ vars.AUTO_PUBLISH }}
 
+    # Drawn, voiced and checked on this machine: no paid service is called.
     steps:
 
       - name: Checkout repository
@@ -185,223 +176,39 @@ jobs:
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.11'
-          cache: pip
 
-      - name: Install FFmpeg and fonts
+      - name: Install the drawing tools
         if: steps.gate.outputs.generate == 'true'
         run: |
           sudo apt-get update
-          sudo apt-get install -y ffmpeg fonts-dejavu-core librsvg2-2 libcairo2 g++
+          sudo apt-get install -y ffmpeg libcairo2 fontconfig gcc
+          python -m pip install -r studio/requirements.txt
 
-          ffmpeg -version
-          ffprobe -version
-
-      - name: Install Python dependencies
+      - name: Keep the voice models between runs
         if: steps.gate.outputs.generate == 'true'
-        run: |
-          python -m pip install --upgrade pip
-          python -m pip install -r requirements.txt
-          python -m pip check
-
-      - name: Validate production settings
-        if: steps.gate.outputs.generate == 'true'
-        env:
-          ANTHROPIC_API_KEY_SET: ${{ secrets.ANTHROPIC_API_KEY != '' }}
-          OPENAI_API_KEY_SET: ${{ secrets.OPENAI_API_KEY != '' }}
-          FISH_API_KEY_SET: ${{ secrets.FISH_API_KEY != '' }}
-          YOUTUBE_CLIENT_ID_SET: ${{ secrets.YOUTUBE_CLIENT_ID != '' }}
-          YOUTUBE_CLIENT_SECRET_SET: ${{ secrets.YOUTUBE_CLIENT_SECRET != '' }}
-          YOUTUBE_REFRESH_TOKEN_SET: ${{ secrets.YOUTUBE_REFRESH_TOKEN != '' }}
-          YOUTUBE_CHANNEL_ID_SET: ${{ secrets.YOUTUBE_CHANNEL_ID != '' }}
-          SHOULD_UPLOAD: ${{ steps.gate.outputs.upload }}
-        run: |
-          python - <<'PY'
-          import os
-
-          required = [
-              "ANTHROPIC_API_KEY",
-              "OPENAI_API_KEY",
-              "FISH_API_KEY",
-              "FISH_VOICE_ID",
-              "IMAGE_MODEL",
-              "CLAUDE_MODEL"
-          ]
-
-          if os.getenv("SHOULD_UPLOAD") == "true":
-              required.extend([
-                  "YOUTUBE_CLIENT_ID",
-                  "YOUTUBE_CLIENT_SECRET",
-                  "YOUTUBE_REFRESH_TOKEN",
-                  "YOUTUBE_CHANNEL_ID"
-              ])
-
-          missing = [
-              key for key in required
-              if not os.getenv(key) and os.getenv(key + "_SET", "").lower() != "true"
-          ]
-
-          if missing:
-              raise SystemExit(
-                  "Missing settings: " + ", ".join(missing)
-              )
-
-          print("Production settings validated.")
-          PY
-
-      - name: Check Python syntax
-        if: steps.gate.outputs.generate == 'true'
-        run: |
-          python -m py_compile \
-            generate_script.py \
-            voice_engine.py \
-            animation_engine.py \
-            generate_short.py \
-            upload_youtube.py \
-            motion_library.py \
-            stickman_renderer.py \
-            download_motions.py
-
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        if: steps.gate.outputs.generate == 'true'
+        uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
         with:
-          node-version: '22'
-          package-manager-cache: false
-      - name: Test staging, artwork and shot timing
-        if: steps.gate.outputs.generate == 'true'
-        run: |
-          python -m unittest test_location_backgrounds test_direct test_workflow test_script_reserve test_clock test_openings
-          node --check portrait.js
-          node --check lens.js
-          node --check drama.js
-          bash -n draw.sh
+          path: ~/.cache/dark-psychology-models
+          key: dark-psychology-models-${{ hashFiles('studio/voice.py') }}
 
-      - name: Check OpenAI image model
+      - name: Verify the channel and choose the next episode
+        id: pick
         if: steps.gate.outputs.generate == 'true'
         env:
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-        run: |
-          python - <<'PY'
-          import os
-          from openai import OpenAI
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+          YOUTUBE_CHANNEL_ID: ${{ secrets.YOUTUBE_CHANNEL_ID }}
+        run: python publish.py pick shorts
 
-          model = os.environ["IMAGE_MODEL"]
-
-          client = OpenAI(
-              api_key=os.environ["OPENAI_API_KEY"],
-              timeout=60.0,
-              max_retries=2
-          )
-
-          print("Checking OpenAI image model:", model)
-
-          try:
-              result = client.models.retrieve(model)
-              print("Image model available:", result.id)
-
-          except Exception as error:
-              raise SystemExit(
-                  f"OpenAI image model check failed: {type(error).__name__}"
-              )
-          PY
-
-      - name: Generate DarkPsychologyyy V7 Short
-        if: steps.gate.outputs.generate == 'true'
+      - name: Make the video and check it
+        if: steps.pick.outputs.episode != ''
         env:
-          DARK_RESERVE_ONLY: ${{ github.event_name == 'workflow_dispatch' && inputs.recover_slot != '' }}
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-          FISH_API_KEY: ${{ secrets.FISH_API_KEY }}
-        run: |
-          python -u generate_short.py
-
-      - name: Validate generated video
-        if: steps.gate.outputs.generate == 'true'
-        run: |
-          test -s output/short.mp4
-          test -s output/metadata.json
-          test -s output/script.json
-          test -s output/voice_metadata.json
-          test -s output/captions.ass
-
-          python - <<'PY'
-          import json
-          import math
-          import subprocess
-
-          result = subprocess.check_output([
-              "ffprobe",
-              "-v", "error",
-              "-show_format",
-              "-show_streams",
-              "-of", "json",
-              "output/short.mp4"
-          ])
-
-          info = json.loads(result)
-
-          video = next(
-              (
-                  s for s in info["streams"]
-                  if s["codec_type"] == "video"
-              ),
-              None
-          )
-
-          audio = next(
-              (
-                  s for s in info["streams"]
-                  if s["codec_type"] == "audio"
-              ),
-              None
-          )
-
-          if video is None:
-              raise RuntimeError("Video stream missing")
-
-          if audio is None:
-              raise RuntimeError("Audio stream missing")
-
-          if (
-              video["width"] != 1080
-              or video["height"] != 1920
-          ):
-              raise RuntimeError(
-                  "Invalid video resolution"
-              )
-
-          duration = float(
-              info["format"]["duration"]
-          )
-
-          if not math.isfinite(duration) or not 25 <= duration <= 90:
-              raise RuntimeError(
-                  f"Invalid video duration: {duration}"
-              )
-
-          print("Resolution: 1080x1920")
-          print("Audio stream: OK")
-          print(f"Duration: {duration:.2f} seconds")
-          print("Final video validated.")
-          PY
-
-      - name: Save video artifact
-        if: steps.gate.outputs.generate == 'true'
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: DarkPsychologyyy-V7-${{ github.run_id }}-${{ github.run_attempt }}
-          path: |
-            output/short.mp4
-            output/script.json
-            output/metadata.json
-            output/voice_metadata.json
-            output/captions.ass
-            output/production_report.json
-            output/story.json
-          retention-days: 7
-          if-no-files-found: error
+          EPISODE: ${{ steps.pick.outputs.episode }}
+        run: python -m studio.film "shorts/$EPISODE.py" make
 
       - name: Reserve upload before contacting YouTube
-        if: steps.gate.outputs.upload == 'true'
+        if: steps.gate.outputs.upload == 'true' && steps.pick.outputs.episode != ''
         env:
           UPLOAD_KEY: ${{ steps.gate.outputs.key }}
         run: |
@@ -431,21 +238,18 @@ jobs:
 
       - name: Upload to YouTube
         id: youtube
-        if: steps.gate.outputs.upload == 'true'
+        if: steps.gate.outputs.upload == 'true' && steps.pick.outputs.episode != ''
         env:
+          EPISODE: ${{ steps.pick.outputs.episode }}
           YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
           YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
           YOUTUBE_CHANNEL_ID: ${{ secrets.YOUTUBE_CHANNEL_ID }}
           PLANNED_RELEASE: ${{ needs.window.outputs.slot }}
-          YOUTUBE_PRIVACY_STATUS: ${{ steps.gate.outputs.privacy }}
-        run: |
-          set -euo pipefail
-          python -u upload_youtube.py \
-            output/short.mp4 \
-            output/metadata.json
+          YOUTUBE_PRIVACY: ${{ steps.gate.outputs.privacy }}
+        run: python -u publish.py upload shorts
 
-      - name: Confirm upload and save topic history
+      - name: Confirm upload in the ledger
         id: confirm
         if: steps.youtube.outcome == 'success'
         env:
@@ -460,22 +264,23 @@ jobs:
           entry = history[os.environ["UPLOAD_KEY"]]
           if entry != {"status": "pending", "run": os.environ["GITHUB_RUN_ID"]}:
               raise SystemExit("Upload reservation changed")
-          result = json.loads(Path("output/upload_result.json").read_text())
-          entry["video_id"] = result["video_id"]
+          result = json.loads(Path("output/publication.json").read_text())
+          entry["video_id"] = result["id"]
           entry["status"] = "uploaded"
           if result.get("publish_at"):
               entry["status"] = "scheduled"
               entry["publish_at"] = result["publish_at"]
           path.write_text(json.dumps(history, indent=2, sort_keys=True) + "\n")
           PY
-          files=(.github/darkpsychologyyy_uploads.json)
-          if [ -f topic_history.json ]; then
-            files+=(topic_history.json)
-          fi
-          git add -- "${files[@]}"
-          git commit --only -m "Record DarkPsychologyyy upload $UPLOAD_KEY" -- "${files[@]}"
+          git add -- .github/darkpsychologyyy_uploads.json
+          git commit --only -m "Record DarkPsychologyyy upload $UPLOAD_KEY" -- .github/darkpsychologyyy_uploads.json
           git push origin "HEAD:$GITHUB_REF"
-          echo "Upload command completed for $UPLOAD_KEY" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Save the delivery receipt
+        if: always() && hashFiles('output/publication.json') != ''
+        env:
+          EPISODE: ${{ steps.pick.outputs.episode }}
+        run: python publish.py record shorts
 
       - name: Flag unconfirmed upload
         if: failure() && (steps.youtube.outcome == 'failure' || steps.confirm.outcome == 'failure')
@@ -483,25 +288,18 @@ jobs:
           echo "::warning::Upload status uncertain. Check YouTube Studio before attempting another upload."
           echo "Upload status uncertain. Check YouTube Studio before retrying." >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Save upload result
-        if: always() && steps.youtube.outcome == 'success'
+      - name: Keep the receipt and the cover for a week
+        if: always() && steps.pick.outputs.episode != ''
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: YouTube-Upload-${{ github.run_id }}-${{ github.run_attempt }}
-          path: output/upload_result.json
-          retention-days: 7
-
-      - name: Save debugging files
-        if: failure() && steps.gate.outputs.generate == 'true'
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: Debug-V7-${{ github.run_id }}-${{ github.run_attempt }}
+          name: DarkPsychologyyy-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
-            output/*.json
-            output/*.ass
-            output/story.json
-          retention-days: 3
+            output/*/*.json
+            output/*/*.srt
+            output/*/cover.jpg
+            output/publication.json
           if-no-files-found: ignore
+          retention-days: 7
 
       - name: Preserve a cover that YouTube did not confirm
         if: always() && hashFiles('cover-output/*.jpg') != '' && hashFiles('cover-output/accepted') == ''

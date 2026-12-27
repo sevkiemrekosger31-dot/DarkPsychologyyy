@@ -150,13 +150,18 @@ class Shelf(unittest.TestCase):
         words = lambda e: {w for t in e['lines'] for w in re.findall(r'[a-z]{5,}', t.lower())}
         bags = [words(e) for _, e in rows]
         own = [{w for w in bag if sum(w in other for other in bags) < 3} for bag in bags]     # leave out everyday words
+        spoken = [re.findall(r"[a-z']+", ' '.join(e['lines']).lower()) for _, e in rows]
+        phrases = [set(zip(w, w[1:], w[2:])) for w in spoken]
         for i, ((_, a), x) in enumerate(rows):
             self.assertIn(x['kind'], EPISODES)
             self.assertNotRegex(' '.join([x['title'], *x['lines']]).lower(), r'\bpart (one|two|three|\d)\b|to be continued|full video|next episode|subscribe', a)
             self.assertNotRegex(x['title'].lower(), r'\b(control|manipulate|seduce|dominate) (people|anyone|them|her|him|others)\b|\d+ signs', a)
             for j in range(i + 1, len(rows)):
+                b, mixed = rows[j][0][1], rows[i][0][0] != rows[j][0][0]     # a film has five times the words of a Short, so more of them meet by chance
                 u, v = own[i], own[j]
-                self.assertLess(len(u & v) / max(1, min(len(u), len(v))), .30, f'{a} and {rows[j][0][1]} tell nearly the same story')
+                self.assertLess(len(u & v) / max(1, min(len(u), len(v))), .45 if mixed else .30, f'{a} and {b} tell nearly the same story')
+                u, v = phrases[i], phrases[j]
+                self.assertLess(len(u & v) / max(1, min(len(u), len(v))), .08, f'{a} and {b} share whole phrases')
 
     def test_neighbours_differ(self):
         for kind in KINDS:
@@ -199,8 +204,8 @@ class Choice(unittest.TestCase):
         self.assertEqual(stock.film_due(rows, at(2027, 1, 7, 15))[0], '2027-01-07')
         self.assertEqual(stock.film_due(rows, at(2027, 1, 8, 4))[0], '')      # 11 pm in New York
         plan = stock.film_plan('2027-01-07', at(2027, 1, 7, 12))
-        self.assertEqual(plan, dict(privacyStatus='private', publishAt='2027-01-07T20:00:00Z'))
-        self.assertEqual(stock.film_plan('2027-07-07', at(2027, 7, 7, 12))['publishAt'], '2027-07-07T19:00:00Z')
+        self.assertEqual(plan, dict(privacyStatus='private', publishAt='2027-01-07T19:00:00Z'))
+        self.assertEqual(stock.film_plan('2027-07-07', at(2027, 7, 7, 12))['publishAt'], '2027-07-07T18:00:00Z')
         self.assertEqual(stock.film_plan('2027-01-07', at(2027, 1, 7, 21)), dict(privacyStatus='public'))
         with self.assertRaises(RuntimeError):
             stock.film_plan('2027-01-07', at(2027, 1, 9, 12))

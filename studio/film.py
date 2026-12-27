@@ -169,7 +169,12 @@ def _part(job):
                '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-threads', '1', partial]
     p = subprocess.Popen(command, stdin=subprocess.PIPE)
     for i in range(start, stop):
-        p.stdin.write(cv2.cvtColor(picture(_job, i / FPS), cv2.COLOR_BGR2RGB).tobytes())
+        try:
+            img = picture(_job, i / FPS)
+        except Exception as problem:                     # some library errors cannot travel between processes
+            p.kill()
+            raise RuntimeError(f'Drawing failed at {i / FPS:.2f}s: {type(problem).__name__}: {problem}') from None
+        p.stdin.write(cv2.cvtColor(img, cv2.COLOR_BGR2RGB).tobytes())
     p.stdin.close()
     if p.wait():
         raise RuntimeError('Encoding failed')

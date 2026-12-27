@@ -25,7 +25,7 @@ def curve(pts, n=14, close=True):
 
 
 def mix_hex(a, b, k):
-    u, v = ([int(c[i:i + 2], 16) / 255 for i in (1, 3, 5)] for c in (a, b))
+    u, v = rgb(a), rgb(b)
     return tuple(mix(m, n, k) for m, n in zip(u, v))
 
 

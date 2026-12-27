@@ -1,50 +1,43 @@
 # DarkPsychologyyy
 
-Psikoloji videoları için V7 sahnelerini hazırlar. Kamera, hareket ve ses kontrollerinden sonra yayın kaydı oluşturur. YouTube yüklemesi onaylanınca konu geçmişini günceller.
+Her videoda bir zihin oyununu kesip içini gösteren, tamamen otomatik bir YouTube stüdyosu: manipülasyon, dolandırıcılık, ünlü deneyler, gerçek vakalar. Bütün çizimler, ses ve müzik bu depodaki kodla GitHub'ın kendi makinesinde üretilir. Video başına ücretli hiçbir servis çağrılmaz.
 
-## Otomatik yayın
+| Yayın | Ne zaman (Türkiye, kış) | Nereden | İş akışı |
+| --- | --- | --- | --- |
+| Shorts | Her gün 16:00 ve 03:00 | `shorts/queue.json` | [daily_shorts.yml](.github/workflows/daily_shorts.yml) |
+| Uzun video | 3 günde bir 22:00 | `films/queue.json` | [long-film.yml](.github/workflows/long-film.yml) |
 
-Aktif iş akışı [`daily_shorts.yml`](.github/workflows/daily_shorts.yml). Zamanlar kontrol ve başlangıç hedefleridir. GitHub gecikmesi ve işleme süresi yayını geciktirebilir.
+New York yaz saatine geçince Türkiye saatleri bir saat erkene gelir. GitHub saatinde başlamayabilir. Bu yüzden her yayın için gün içinde birkaç kontrol vardır. Erken biten video YouTube'a gizli yüklenir ve saatinde YouTube tarafından açılır.
 
-Günde iki yayın penceresi var. New York yaz saatine geçtiğinde Türkiye karşılıkları bir saat erkene gelir. +1 ertesi günü gösterir.
+## Nasıl çalışır
 
-| New York saati | UTC | Türkiye |
-| --- | --- | --- |
-| 08:00 kış | 13:00 | 16:00 |
-| 19:00 kış | 00:00 +1 | 03:00 +1 |
-| 08:00 yaz | 12:00 | 15:00 |
-| 19:00 yaz | 23:00 | 02:00 +1 |
+1. Sıradaki bölüm seçilir. Daha önce yayınlanan ya da kanalda aynı başlıkla duran hiçbir bölüm seçilmez.
+2. Metin yerel sesle okunur ve her satır geri dinlenip kontrol edilir.
+3. Görüntü, müzik, efekt ve kapak çizilir.
+4. Süre, ses seviyesi, donuk ya da boş görüntü ve kapak kontrol edilir. Biri bile geçmezse yayın olmaz.
+5. Yayın kaydı ayrılır, video bir kez yüklenir, kapak eklenir. Kayıtlar `.github/darkpsychologyyy_uploads.json` ve `records/` içinde durur.
 
-GitHub, New York saatiyle 02:37, 05:17, 08:17, 13:17, 16:17, 19:17 zamanlarında kontrol başlatır. Erken tamamlanan video gizli yüklenir ve YouTube üzerinde hedef saate planlanır. Geç kalan iş yalnızca aynı yayın aralığı içinde paylaşabilir. Telafide ve ilk taslak uygun olmadığında, konu geçmişinde bulunmayan ve aynı denetimlerden geçen yerel bir hikâye seçilir. Yedek kalmadıysa ses ve görsel harcaması yapılmaz. Her kontrol yeni video üretme veya yayımlama izni vermez.
+## Tekrar yok
 
-## Kurulum
+Her konu bir kez anlatılır. Her videonun açtığı nesne, mekânı, müziği, ilk cümlesi ve sonu farklıdır, arka arkaya iki video aynı türden olamaz. Bunu [testler](tests/test_stock.py) denetler, kurallar [GUIDE.md](GUIDE.md) içindedir.
 
-Python 3.11, Node.js 22, FFmpeg, librsvg, Cairo ve g++ gerekir. Ayrıntılı kurulum adımları iş akışında bulunur. GitHub’da **Settings → Secrets and variables → Actions** altında aşağıdaki adları kullanın.
+## Stok
 
-- Secrets — `ANTHROPIC_API_KEY`, `FISH_API_KEY`, `OPENAI_API_KEY`, `YOUTUBE_CHANNEL_ID`, `YOUTUBE_CLIENT_ID`, `YOUTUBE_CLIENT_SECRET`, `YOUTUBE_REFRESH_TOKEN`
-- Variables — `AUTO_PUBLISH`, `FISH_VOICE_ID`
+`python stock.py` rafta kaç günlük bölüm olduğunu gösterir. Raf azaldığında Claude'daki zamanlanmış görevler yeni bölümleri hazırlar, [check-episodes.yml](.github/workflows/check-episodes.yml) onları baştan sona üretip dener. Bu iş akışı yayın yapamaz.
 
-Otomatik yayın için `AUTO_PUBLISH=true` gerekir. Yapılandırma denetimi yalnızca anahtarların tanımlı olup olmadığına bakar. Model kontrolü yalnızca OpenAI anahtarını, üretim adımı içerik servislerinin anahtarlarını, yükleyici yalnızca YouTube bilgilerini alır. Eski Blender ve hareket testleri üretimden ayrı tutulur.
+## Gerekenler
 
-## Yerel kontrol
+GitHub'da **Settings → Secrets and variables → Actions**:
 
-Ayrı bir Python ortamında proje kökünden çalıştırın. Testler yayın yapmaz. Canlı iş akışını deneme amacıyla başlatmayın.
+- Secrets: `YOUTUBE_CHANNEL_ID`, `YOUTUBE_CLIENT_ID`, `YOUTUBE_CLIENT_SECRET`, `YOUTUBE_REFRESH_TOKEN`
+- Variables: `AUTO_PUBLISH=true` (Shorts yayınını açar)
 
-```sh
-python -m pip install -r requirements.txt
-python -m unittest -v test_location_backgrounds test_direct test_workflow test_script_reserve test_clock test_openings test_voice
-```
+`ANTHROPIC_API_KEY`, `OPENAI_API_KEY` ve `FISH_API_KEY` artık kullanılmaz.
 
-## Seslendirme ve yeniden deneme
+## Bir şey ters giderse
 
-Kanal yalnızca `s3-pro-free` ile ses isteği gönderir. Fish Audio bir parametreyi reddederse aynı anlatıcı ve aynı sözlerle sade bir istek dener. Geçici hatalarda sahne başına en fazla üç istek gönderir. Günlüklere hata sınıfı ve durum kodu yazılır. Servisin yanıt metni ve anahtarlar yazılmaz.
+Önce Actions özetine ve YouTube Studio'daki son videolara bakın. Video Studio'da duruyorsa yeniden yüklemeyin. Kayıtta `pending` ya da `reserved` yazan bir video yüklenmiş olabilir, önce Studio'yu kontrol edin. Yayın geçmişini silmeyin.
 
-Ses hizmeti kullanılamazsa [Kokoro](https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.1) bütün bölümü yerel olarak tek sesle okur. Bu durumda anlatıcı değişebilir. Yerel işlem için Linux, Python 3.11, venv, curl ve ilk indirmeler için ağ erişimi gerekir. Geçici ortamda çalışan seslendiriciye üretim anahtarları verilmez. İçerik veya izin engelinde işlem durur. Ses doğrulanmadan arka plan üretimi başlamaz.
+## Eski sistem
 
-Başarısız zamanlanmış bir çalışmanın doğrulanmış senaryosu aynı çalışmanın yeniden denemesi için `.github/recovery/<run_id>.json` yolunda bulunuyorsa tekrar kullanılır. Bu dosyada yalnızca paylaşılabilir senaryo yer almalıdır. Kaydın çalışma numarası, senaryo ve konu geçmişi kontrol edilir. Yükleme kaydı veya bekleyen rezervasyonu olan yayınlar yeniden işlenmez.
-
-## Hata durumunda
-
-Önce Actions özetini ve YouTube Studio’daki son videoları kontrol edin. `.github/darkpsychologyyy_uploads.json` içindeki zaman kaydını `output/upload_result.json` ve Studio ile karşılaştırın. Onaylanmamış kayıt dururken üretimi tekrarlamayın.
-
-Sürüm geri alınacaksa ilgili kod değişikliğini ayrı bir PR ile geri alın. Yayın geçmişini ve sonradan eklenen kayıtları koruyun.
+`generate_script.py`, `generate_short.py`, `voice_engine.py`, `animation_engine.py` ve bunlara ait dosyalar önceki çöp adam hikâyelerinden kaldı. Yayında kullanılmıyorlar, geri dönmek gerekirse diye duruyorlar.

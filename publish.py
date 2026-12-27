@@ -2,7 +2,7 @@
 
     python publish.py pick shorts        # choose the next episode, checked against the channel itself
     python publish.py reserve films      # write the reservation to main before the first byte leaves
-    python publish.py upload shorts      # upload once, then captions and cover
+    python publish.py upload shorts      # upload once, then the cover
     python publish.py record shorts      # save the receipt to main
 """
 from datetime import datetime, timezone
@@ -41,8 +41,8 @@ def uploaded_titles(youtube):
 
 
 def pick(kind):
-    from upload_youtube import get_youtube, verify_channel
-    youtube = get_youtube()
+    from upload_youtube import authenticate, verify_channel
+    youtube = authenticate()
     verify_channel(youtube)
     name = stock.choose(kind, lambda n: title_of(kind, n), uploaded_titles(youtube))
     if not name:
@@ -118,6 +118,29 @@ def set_cover(youtube, video_id, path):
     return note
 
 
+def send(youtube, movie, meta, plan):
+    """One upload. The receipt is written before anything else can fail."""
+    from googleapiclient.http import MediaFileUpload
+    from release_clock import verified
+    from upload_youtube import clean_tags
+    if RECEIPT.exists():
+        raise RuntimeError('This run already uploaded a video. Check YouTube Studio.')
+    body = dict(snippet=dict(title=meta['title'], description=meta['description'], tags=clean_tags(meta['tags']), categoryId='27', defaultLanguage='en', defaultAudioLanguage='en'),
+                status=dict(plan, selfDeclaredMadeForKids=False, embeddable=True, publicStatsViewable=True, containsSyntheticMedia=True))
+    request = youtube.videos().insert(part='snippet,status', body=body, notifySubscribers=True,
+                                      media_body=MediaFileUpload(str(movie), mimetype='video/mp4', chunksize=8 * 1024 * 1024, resumable=True))
+    answer = None
+    while answer is None:
+        _, answer = request.next_chunk(num_retries=5)
+    status = answer.get('status', {})
+    RECEIPT.parent.mkdir(exist_ok=True)
+    RECEIPT.write_text(json.dumps(dict(id=answer['id'], title=meta['title'], privacy=status.get('privacyStatus'), publish_at=status.get('publishAt'),
+                                       uploaded_at=datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')), indent=2))
+    if not verified(plan, status):
+        raise RuntimeError('YouTube returned an unexpected status. Check the saved video ID before any retry.')
+    return answer['id']
+
+
 def upload(kind, name):
     if os.getenv('GITHUB_REF') != 'refs/heads/main' or os.getenv('YOUTUBE_PRIVACY') != 'public':
         raise RuntimeError('Upload not authorized for this run')
@@ -131,24 +154,22 @@ def upload(kind, name):
         saved = json.loads(record_path(kind, name).read_text())
         if saved.get('status') != 'reserved' or saved.get('run_id') != os.environ['GITHUB_RUN_ID']:
             raise RuntimeError('This run holds no reservation')
-    import upload_youtube as up
-    youtube = up.get_youtube()
-    up.verify_channel(youtube)
-    plan = stock.film_plan(os.environ['DAY'], datetime.now(timezone.utc)) if kind == 'films' else None
+    from release_clock import delivery
+    from upload_youtube import authenticate, verify_channel
+    youtube = authenticate()
+    verify_channel(youtube)
+    plan = stock.film_plan(os.environ['DAY'], datetime.now(timezone.utc)) if kind == 'films' else delivery('public')
     movie = ready / 'video.mp4'
-    up.upload_video(youtube, movie, meta, plan)
-    video_id = json.loads(RECEIPT.read_text())['id']
-    Path('output/captions.en.srt').write_text((ready / 'subtitles.srt').read_text(encoding='utf-8'), encoding='utf-8')
-    captions = up.attach_captions(video_id)
+    video_id = send(youtube, movie, meta, plan)
     if kind == 'films':
         cover = set_cover(youtube, video_id, ready / 'cover.jpg')
     else:
         from short_cover import attach
-        cover = attach(youtube, 'h', video_id, movie, meta['title'])
+        cover = attach(youtube, 'd', video_id, movie, meta['title'])
     receipt = json.loads(RECEIPT.read_text())
-    receipt.update(captions=captions, cover=cover)
+    receipt.update(cover=cover)
     RECEIPT.write_text(json.dumps(receipt, indent=2))
-    line = f"### {meta['title']}\nhttps://youtu.be/{video_id} · {receipt.get('publish_at') or 'now'} · captions {captions} · cover {cover}"
+    line = f"### {meta['title']}\nhttps://youtu.be/{video_id} · {receipt.get('publish_at') or 'now'} · cover {cover}"
     print(line)
     if os.getenv('GITHUB_STEP_SUMMARY'):
         with open(os.environ['GITHUB_STEP_SUMMARY'], 'a', encoding='utf-8') as f:
