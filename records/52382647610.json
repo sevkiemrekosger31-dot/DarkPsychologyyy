@@ -1,0 +1,36 @@
+{
+  "kind": "shorts",
+  "episode": "project-iliad",
+  "title": "The Cancel Process Amazon Named After a War Epic",
+  "run_id": "52382647610",
+  "attempt": "1",
+  "code": "c0c850dcdc4d197e1704a32d69ee42876959c93a",
+  "duration_s": 35.27,
+  "quality": {
+    "id": "project-iliad",
+    "duration": 35.27,
+    "size": [
+      1080,
+      1920
+    ],
+    "frames": 2116,
+    "loudness": -14.2,
+    "peak": -1.3,
+    "moving": 0.985,
+    "darkest_contrast": 33.4,
+    "cover_bytes": 547352,
+    "voice_db": -19.1,
+    "bed_db": -27.6,
+    "passed": true,
+    "problems": []
+  },
+  "estimated_usd": 0,
+  "publication": {
+    "id": "jc6tosjOzds",
+    "title": "The Cancel Process Amazon Named After a War Epic",
+    "privacy": "private",
+    "publish_at": "2026-12-29T00:00:00Z",
+    "uploaded_at": "2026-12-28T20:59:15Z",
+    "cover": "accepted"
+  }
+}
