@@ -1645,17 +1645,26 @@ def s_win(f, i0):
         f.big(N('win8'), 'BEHIND BARS', 160, 140, RED, delay=.6)
         f.big(N('win9'), 'EMPTY', 170, 150, WHITE, delay=.6)
     else:                                                                  # what they say and what they never say
-        cam = f.track([(N('win10'), (0, 5.3, 150)), (N('win11'), (-.6, 5.6, 112)), (N('win12'), (.4, 5.4, 124))], .7)
+        cam = f.track([(N('win10'), (0, 5.3, 150)), (N('win11'), (-.6, 5.6, 112)), (N('win12'), (-1.6, 5.2, 98))], .7)
         f.view(*cam)
         backdrop(f, [(-2, '#1c0d16'), (5, '#24564a'), (12, '#0e2420')], (0, 6, 6, (1, .85, .5), .45))
         with f.world() as p:
             for x in np.arange(-10, 11, 1.1):
                 p.line([(x, 0), (x, 12)], '#2f7a62', .05, .5)
-            T.gent(p, -.2, -.2, 6.6, suit='#6b3a2a', vest='#f6efe2', tie='#1d3a34', hat='cap', hatc='#2f6d58', face=1,
+            T.gent(p, -.2, -.2, 6.6, suit='#6b3a2a', vest='#f6efe2', tie='#1d3a34', hat='cap', hatc='#2f6d58', face=1 if i < N('win12') else -1,
                    arms=((-34 + 5 * math.sin(t * 2.4), 12 + (18 if i == N('win12') else 0)), (-60, -20)))
+            gate = f.k(N('win12'), .1, .7)                                 # for the last sentence the bars slide open
             for x in np.arange(-9.2, 9.6, 1.3):
+                x = x + (-1 if x < -2 else 1) * 5.5 * gate
                 p.line([(x, 0), (x, 12)], '#7a5520', .15)
                 p.line([(x - .02, 0), (x - .02, 12)], '#f0c468', .06)
+            if gate:
+                p.lamp(-2.4, 5, 7, (1, .85, .5), .35 * gate)
+                T.victim(p, mix(-13, -6.0, gate), -.2, 6.4, arms=((-60, -24), (-94, -88)))
+                x = mix(-11, -4.0, gate)
+                p.line(curve([(x - .4, 1.6), (x - .3, 2.15), (x + .5, 2.15), (x + .6, 1.6)], 6, False), '#24100a', .16)
+                p.box(x - 1.1, -.2, x + 1.3, 1.6, '#8a5634', edge='#24100a', ew=.08, r=.12)
+                p.box(x - .2, .8, x + .4, 1.1, T.BRASS)
         if i == N('win10'):
             T.bubble(f, 3.0, 7.7, '.  .  .', f.k(i, .4, .25), size=92, tail=-1.2)
         elif i == N('win11'):
@@ -1670,7 +1679,7 @@ def s_win(f, i0):
                 c.set_line_width(16)
                 c.stroke()
         else:
-            T.bubble(f, 3.5, 7.9, 'JUST SHOW US', f.k(i, .15, .25), tone='#ffd23c', size=96, tail=-1.4)
+            T.bubble(f, -.6, 8.0, 'JUST SHOW US', f.k(i, .15, .25), tone='#ffd23c', size=96, tail=.2)
         f.bloom(.45, 192)
         f.big(N('win10'), 'LISTEN', 150, 140, WHITE, delay=.1)
         f.big(N('win11'), 'NEVER SAID', 150, 130, RED, delay=1.1)
@@ -3973,6 +3982,11 @@ def s_edge(f, i0):
             for x in np.arange(-3.0, 15, 1.25):
                 if not 1.9 < x < 9.0:
                     p.line([(x, 0), (x, T.RH)], '#174a3d', .09, .8)
+            p.box(-3.2, T.RH - .75, 16, T.RH, '#8a4d2a', edge='#2a130a', ew=.05)
+            for x in np.arange(-3.0, 15, .55):
+                p.box(x, T.RH - .62, x + .32, T.RH - .3, T.BRASS, .9)
+            for x0, x1 in ((-3.2, 1.8), (9.2, 16)):
+                p.box(x0, 0, x1, 3.6, p.shade(0, 3.6, 0, 0, [(0, '#6a3820'), (1, '#3a1c10')]), edge='#8a4d2a', ew=.08)
             p.box(2.0, 2.0, 9.0, 9.2, None, edge='#8a4d2a', ew=.45)
             p.box(-16, -10, 16, 0, '#1a0c0e')
             for s, x in ((1, 2.2), (-1, 8.8)):                             # shutters fold open
