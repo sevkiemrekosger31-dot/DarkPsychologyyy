@@ -1,0 +1,36 @@
+{
+  "kind": "shorts",
+  "episode": "spam-filter-for-victims",
+  "title": "Why Scam Emails Sound So Ridiculous",
+  "run_id": "52354326951",
+  "attempt": "1",
+  "code": "17185c0e00a76521641b77a53bff58231cbd95da",
+  "duration_s": 38.55,
+  "quality": {
+    "id": "spam-filter-for-victims",
+    "duration": 38.55,
+    "size": [
+      1080,
+      1920
+    ],
+    "frames": 2313,
+    "loudness": -14.2,
+    "peak": -1.2,
+    "moving": 1.0,
+    "darkest_contrast": 35.6,
+    "cover_bytes": 518689,
+    "voice_db": -19.0,
+    "bed_db": -27.0,
+    "passed": true,
+    "problems": []
+  },
+  "estimated_usd": 0,
+  "publication": {
+    "id": "IkifR3DhXGI",
+    "title": "Why Scam Emails Sound So Ridiculous",
+    "privacy": "public",
+    "publish_at": null,
+    "uploaded_at": "2026-12-28T18:13:24Z",
+    "cover": "accepted"
+  }
+}
