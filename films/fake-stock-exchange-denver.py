@@ -1814,7 +1814,7 @@ def s_sea(f, i0):
                 for q in (-2.1, 2.1):
                     p.box(x + q - .26, y, x + q + .26, y + 3.9, '#3a1c10')
                     p.box(x + q - .34, y + 2.0, x + q + .34, y + 2.6, T.BRASS)
-            T.words(f, '$25,000', 3.6, -2.0 + .10 * math.sin(t * 1.2), 1.25, '#ffe9b4')
+            T.words(f, '$25,000', 3.6, -1.25 + .10 * math.sin(t * 1.2), 1.25, '#ffe9b4')
             f.bloom(.5, 186)
             f.big(i, 'AND HE SAILED BACK', 150, 130, RED, delay=.9)
     elif i in (N('sea3'), N('sea6'), N('sea7')):                            # the ship is cut open: one man in one cabin
@@ -2236,7 +2236,7 @@ def s_cool(f, i0):
         backdrop(f, [(-6, '#1c100a'), (0, '#5a3420'), (6, '#1c100a')], (0, 1, 8, (1, .86, .55), .5))
         for n in range(4):
             u = eo(f.k(i, .12 * n, .35))
-            telegram(f, mix(12, -3.6 + 2.3 * n, u), -1.0 + .55 * n, 7.4, ['STAY WHERE', 'YOU ARE'] if n == 3 else ['WAIT'], turn=mix(40, -9 + 6 * n, u), k=1 if n < 3 else f.k(i, .55, .7))
+            telegram(f, mix(12, -3.6 + 2.3 * n, u), -1.0 + .55 * n, 7.4, ['STAY WHERE', 'YOU ARE'] if n == 3 else ['WAIT'], turn=mix(40, -9 + 6 * n, u), k=1 if n < 3 else f.k(i, .45, .45))
         f.bloom(.35, 214)
         f.big(i, 'TELEGRAMS', 140, 140, GOLD, delay=.5)
     elif i == N('cool2'):
@@ -3588,11 +3588,11 @@ def s_now(f, i0):
             p.poly([(-5.4, 3.0)] + list(zip(xs, ys)) + [(.1, 3.0)], '#3fd08f', .25)
             p.line(list(zip(xs, ys)), '#5ff0a8', .16)
             p.lamp(xs[-1], ys[-1], 1.4, (.4, 1, .6), .8)
-            p.box(-5.3, 1.2, .1, 2.3, '#3fd08f', r=.3)
+            p.box(-5.3, 1.6, .1, 2.7, '#3fd08f', r=.3)
             T.gent(p, 5.0, .2, 6.6, suit='#6b3a2a', vest='#f6efe2', tie='#1d3a34', hat='cap', hatc='#2f6d58', face=-1, arms=((mix(-20, 24, .5 + .5 * math.sin(t * 2.6)), 30), (-60, -10)))
             ex, ey = 3.1, 5.4 + 1.1 * math.sin(t * 2.6)
             p.line(curve([(ex, ey), (1.6, ey + .5), (xs[-1], ys[-1])], 8, False), '#d8c49a', .09)      # he pulls the line up himself
-        T.words(f, 'BUY', -2.6, 1.48, .74, '#0a1a14')
+        T.words(f, 'BUY', -2.6, 1.88, .74, '#0a1a14')
         T.words(f, f'+{int(214 * f.k(i, 0, 1.8))}%', -3.9, 6.6, 1.05, '#5ff0a8')
         f.bloom(.5, 184)
         f.big(i, 'SAME OLD BOARD', 150, 130, WHITE, delay=.8)
@@ -3605,8 +3605,8 @@ def s_now(f, i0):
             handset(p, 0, -1.9, 13.4, screen='#101834' if not tax else '#2a1024')
             if not tax:
                 p.box(-2.6, 6.8, 2.6, 8.9, '#1d2a5a', r=.3)
-                p.box(-2.6, 1.0, 2.6, 2.3, '#4a7af0', r=.4)
-                T.bill(p, 0, mix(4.6, 4.9, k), mix(3.0, 4.4, k), 4 + 3 * math.sin(t * 2), a=1)
+                p.box(-2.6, 2.0, 2.6, 3.3, '#4a7af0', r=.4)
+                T.bill(p, 0, mix(5.0, 5.1, k), mix(2.8, 4.0, k), 4 + 3 * math.sin(t * 2), a=1)
                 thumb(p, 2.4, -.6, 1.0)
                 arm(p, -12, -.8, mix(-8, -2.9, k), 4.4, '#efe2c0', 1.0)
             else:
@@ -3623,7 +3623,7 @@ def s_now(f, i0):
         if not tax:
             T.words(f, 'BALANCE', 0, 8.15, .46, '#a8b8f0')
             T.words(f, '$48,200', 0, 7.05, .98, '#ffffff')
-            T.words(f, 'WITHDRAW', 0, 1.36, .72, '#ffffff')
+            T.words(f, 'WITHDRAW', 0, 2.36, .72, '#ffffff')
             stamp(f, 'IT WORKS!', 3.9, 6.9, 78, GREEN, f.k(i, 1.4, .16), 8)
         else:
             T.words(f, 'STOP', 0, 7.95, 1.0, '#ffffff')
