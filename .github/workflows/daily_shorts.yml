@@ -57,8 +57,12 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          # The newest ledger, also when this run waited behind another one.
+          ref: main
           persist-credentials: false
-          sparse-checkout: release_clock.py
+          sparse-checkout: |
+            /release_clock.py
+            /.github/darkpsychologyyy_uploads.json
           sparse-checkout-cone-mode: false
       - name: Select the release before any production calls
         id: when
@@ -148,7 +152,7 @@ jobs:
               key = env["RELEASE_SLOT"]
               due = datetime.strptime(key, "%Y-%m-%d-%H").replace(tzinfo=ny)
               end = due.replace(hour=19) if due.hour == 8 else (due+timedelta(days=1)).replace(hour=8)
-              early = event == "schedule" and now < due and due.timestamp() - now.timestamp() <= 7 * 3600
+              early = event == "schedule" and now < due and due.timestamp() - now.timestamp() <= 31 * 3600
               if due.hour not in (8, 19) or not (early or due <= now < end):
                   report("Skipped — outside the selected publishing window")
               # On migration the previous workflow may have published before this file was installed.
