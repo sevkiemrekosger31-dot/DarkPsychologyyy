@@ -13,7 +13,7 @@ TOPIC = 'The fake stock exchange of Denver'
 KIND = 'case file'
 OBJECT = 'a stock exchange built like a theater'
 TITLE = 'Everyone in This Stock Exchange Was an Actor, Except the Victim'
-ABOUT = ('Denver, 1921. A tourist walks into a stock exchange. The prices are invented, the customers are extras, and the wire of the telephone ends in a drawer. He sails home to England for his savings, and brings them back. '
+ABOUT = ('Denver, 1921. A tourist walks into a stock exchange. The prices are invented, the customers are extras, and the wire of the telephone ends in a drawer. He sails home to England for 25,000 dollars, and brings it back. '
          'We walk behind the scenery: the wallet, the first win, the ocean, the staged fight. Then a district attorney stages a better play, and the same theater shows up on your phone. '
          'The ropes and curtains are a picture. The tricks, the people and the numbers are documented. General information, not financial advice.')
 TAGS = ['Con Artists', 'Scams', 'Psychology', 'True Crime History', 'Denver', 'Investment Fraud', 'Manipulation', 'Crypto Scams', 'Documentary']
@@ -47,7 +47,7 @@ N = Script([
     ('open5', 'It looks like a stock exchange.|Denver, *1921.*', 'It looks like a stock exchange. Denver, nineteen twenty-one.', .30),
     ('open6', "It's a *theater.* Built to rob|one person at a time.", None, .35),
     ('open7', 'So how do you fool a man so well|that he crosses an *ocean,*', None, .08),
-    ('open8', 'gets his savings,|and *brings them back* to you?', None, .40),
+    ('open8', 'gets *$25,000,*|and *brings it back* to you?', 'gets twenty-five thousand dollars, and brings it back to you?', .40),
     ('open9', 'To see that,|we have to go *backstage.*', None, .60),
 
     ('gray1', 'His name was *Gray.* He came from England,|and he made *tents.*', None, .30),
@@ -119,7 +119,7 @@ N = Script([
     ('mug3', 'Others had no mug. What would you pay?|*Less than three.*', None, .35),
     ('mug4', 'The same mug.|But it was already *theirs.*', None, .35),
     ('mug5', 'Experts still argue about why.|But the gap keeps *coming back.*', None, .40),
-    ('sea6', "That's why the gang could wait.|Gray wasn't *risking* his savings.", None, .30),
+    ('sea6', "That's why the gang could wait.|It didn't *feel* like a risk.", None, .30),
     ('sea7', 'In his head, he was going to pick up|*his* seventy-five thousand.', None, .35),
     ('sea8', 'So he packed the money.|And he sailed *back.*', None, .60),
 
@@ -147,7 +147,7 @@ N = Script([
     ('cool9', 'He thought he was the *clever* one.|To report it, he has to give that up.', None, .35),
     ('cool10', 'So, many of them|said *nothing.*', None, .40),
     ('lit1', "And no.|They weren't *stupid.*", None, .30),
-    ('lit2', 'In 2006, victims of investment fraud|took a *quiz* about money.', 'In two thousand six, victims of investment fraud took a quiz about money.', .30),
+    ('lit2', 'In a study from 2006, fraud victims|took a *quiz* about money.', 'In a study from two thousand six, fraud victims took a quiz about money.', .30),
     ('lit3', 'They got *fifty-eight percent* right.|Other people got forty-one.', None, .35),
     ('lit4', 'You can know everything about money,|and nothing about *theater.*', None, .60),
 
@@ -2025,7 +2025,7 @@ def s_mistake(f, i0):
                 T.bundle(p, x + 1.1 * (q % 2), .55 + .52 * (q // 2), .95)
             arm(p, -11, -1.6, x - 1.4, .9)
             arm(p, 10, 5.2, mix(7, 2.4, f.k(i, .9, .4)), 1.6, '#6b3a2a')
-        f.hud('HIS SAVINGS', '$25,000', colour=GOLD)
+        f.hud('HIS MONEY', '$25,000', colour=GOLD)
         f.bloom(.45, 194)
         f.big(i, 'IT GOES IN', 170, 140, WHITE, delay=.5)
     elif i == N('mis3'):
@@ -2462,7 +2462,7 @@ def s_quiz(f, i0):
         for x, v, u, tone, name in ((-4.6, 58, a, GOLD, 'VICTIMS'), (4.6, 41, b, SKY, 'EVERYONE ELSE')):
             if u > 0:
                 f.label(f'{int(round(v * u))}%', x, .115 * v * u + .5, 130, tone, cl(u * 3))
-                f.label(name, x, .5, 56, WHITE, cl(u * 3))
+                f.label(name, x, 1.7, 56, WHITE, cl(u * 3))
         f.bloom(.4, 204)
     else:                                                                  # a scholar in front of a curtain he does not see
         k = f.k(i, .2, 1.8)
@@ -2828,7 +2828,7 @@ def s_play(f, i0):
                 p.disc(.58, 1.0, .5 + 1.8 * u, None, .7 * (1 - u), edge='#6fe0a8', ew=.05)
             boss(p, -2.0, -8.2, 5.4, face=1, arms=((-40, 30 + 6 * math.sin(t * 4)), (-60, -10)))
             T.gent(p, 2.6, -8.2, 5.4, suit='#6d2236', hat='fedora', face=-1, arms=((-30, 24 - 6 * math.sin(t * 4)), (-60, -10)))
-        f.arrow((4.4, .3), (1.6, .85), GREEN, 12, f.k(i, 1.4, .3))
+        f.arrow((4.3, -.9), (1.2, .75), GREEN, 12, f.k(i, 1.4, .3))
         f.bloom(.5, 184)
         f.big(i, 'THE LAMP HAS EARS', 160, 120, GREEN, delay=1.2)
     elif i in (N('van7'), N('van8')):
@@ -3719,6 +3719,7 @@ def prison(f, i, t):
             handset(p, 0, -1.9, 13.4, screen='#05070f')
             p.lamp(0, 4.5, 5.5, (.4, .6, 1), .5 * k)
             for q in range(3):
+                p.box(-2.9, 6.98 - 3.5 * q, 2.9, 7.2 - 3.5 * q, '#2a3558', k)
                 bench(p, f, -1.5, 7.2 - 3.5 * q, .64 * (.5 + .5 * k), q)
             w = 5.9 * math.cos(math.radians(100 * k))
             p.poly([(-2.95, -1.55), (-2.95 + w, -1.55 + 1.1 * k), (-2.95 + w, 11.15 - 1.1 * k), (-2.95, 11.15)], '#24306a', .95, edge='#5a6280', ew=.10)
@@ -3893,7 +3894,7 @@ def s_edge(f, i0):
     elif i in (N('out7'), N('out8')):
         if i == N('out7'):                                                 # out of the door, over to the public office
             k = f.k(i, .2, 2.6)
-            street(f, (mix(-7, 5, k), 8.3, 61), .8)
+            street(f, (mix(-7, 5, k), 7.7, 60), .8)
             with f.world() as p:
                 p.box(6.2, -.2, 15.8, 14.5, '#d8d4c4', edge='#8a867a', ew=.1)     # a public register, columns and all
                 p.poly([(5.4, 14.5), (16.6, 14.5), (11, 18.5)], '#c8c4b4', edge='#8a867a', ew=.1)
@@ -4102,28 +4103,26 @@ def draw(f):
 
 
 def cover(f):
-    """He listens to a telephone whose wire ends in the open air, in front of a wall that is only painted."""
-    f.view(0, 4.1, 128)
+    """He holds up the wire of the telephone: it was never connected. The wall behind him is only painted."""
+    f.view(0, 3.2, 118)
     f.art(T.brick(), -40, -14, tone=(.62, .5, .56))
-    f.art(T.flat(-5, 5, 'mid'), 5.4, -2.2, scale=1.05)
+    f.art(T.flat(-5, 5, 'mid'), 5.6, -3.2, scale=1.05)
     with f.world() as p:
-        p.box(-.15, -4, .35, 11, '#e0bc84', edge='#4a3218', ew=.07)
-        p.line([(0, 8.2), (-3.4, -2)], '#8a6234', .34)
-        T.spot(p, 3.6, -1.6, 11, 3.2, .36)
-        p.lamp(3.6, 4.4, 5.6, (1, .9, .62), .45)
-        T.gent(p, 2.9, -3.3, 9.6, suit=T.MARK, tie='#3f7fa8', hat='boater', pants='#cdbb90', hair='#7a4a24', face=1, arms=((-22, 112), (-46, 16)))
-        T.phone(p, 5.75, 1.55, 2.0)
-        p.box(1.3, -4, 9, 1.55, p.shade(0, 1.6, 0, -2, [(0, '#8a5634'), (1, '#3a1c10')]), edge='#24100a', ew=.1)
-        p.box(1.1, 1.25, 9.2, 1.62, '#c07a48', edge='#24100a', ew=.06)
-        p.box(3.1, -.75, 7.3, .95, '#120a08', edge='#e8c080', ew=.16)
-        path = curve([(6.3, 1.75), (7.9, 1.72), (8.2, 1.2), (7.7, .7), (6.4, .55), (5.5, .15)], 10, False)
-        p.line(path, '#0c0707', .30)
-        p.line(path, '#c8783c', .18)
-        for d in (-.42, -.2, .02):
-            p.line([(5.5, .15), (5.1 + d * .6, -.25 + d * .5)], '#ffd08a', .07)
-        p.lamp(5.1, -.05, 2.3, (1, .25, .15), .95)
-        p.lamp(5.1, -.05, .9, (1, .8, .5), .9)
-    f.bloom(.75, 165)
+        p.box(-.1, -5, .4, 11, '#e0bc84', edge='#4a3218', ew=.07)
+        T.spot(p, 2.6, -1.6, 11, 3.0, .30)
+        T.gent(p, 2.35, -3.3, 9.6, suit=T.MARK, tie='#3f7fa8', hat='boater', pants='#cdbb90', hair='#7a4a24', face=1, arms=((2, 52), (-50, -8)))
+        p.box(.9, -6, 9, .55, p.shade(0, .5, 0, -4, [(0, '#8a5634'), (1, '#3a1c10')]), edge='#24100a', ew=.1)
+        p.box(.7, .22, 9.2, .66, '#c07a48', edge='#24100a', ew=.06)
+        T.phone(p, 6.0, .62, 2.5)
+        path = curve([(6.7, .82), (7.95, .95), (8.15, 2.4), (7.5, 3.9), (6.2, 4.3), (4.95, 4.55), (4.62, 5.3), (4.9, 6.2)], 12, False)
+        p.line(path, '#0c0707', .44)
+        p.line(path, '#d8843c', .28)
+        p.disc(4.72, 5.12, .30, T.SKIN, edge=T.tint(T.SKIN, .62), ew=.05)
+        p.lamp(4.95, 6.5, 2.4, (1, .20, .10), .85)
+        for d in (-.75, -.28, .22, .72):
+            p.line([(4.9, 6.15), (4.94 + d * .6, 6.7), (4.95 + d, 7.0 - .25 * abs(d))], '#8a1a10', .22)
+            p.line([(4.9, 6.15), (4.94 + d * .6, 6.7), (4.95 + d, 7.0 - .25 * abs(d))], '#ffdf9a', .13)
+    f.bloom(.6, 178)
     f.s.text('NOTHING', 452, 330, 250, WHITE, outline=.07, fit=800)
     f.s.text('WAS REAL', 452, 575, 250, WHITE, outline=.07, fit=800)
     f.s.pill(66, 690, 772, 230, (.78, .10, .14), 1, 34)
@@ -4132,12 +4131,13 @@ def cover(f):
 
 def sound(m):
     at = lambda k, d=0.: m.at(N(k), d)
-    for mood, a, b, energy in (('lounge', 'open1', 'gray1', .85), ('time', 'gray1', 'hat1', .6), ('machine', 'hat1', 'wal1', .7), ('desert', 'wal1', 'set1', .7), ('lounge', 'set1', 'cr1', .85), ('office', 'cr1', 'win1', .7),
+    m.score('lounge', 0, at('gray1'), .85)
+    for mood, a, b, energy in (('time', 'gray1', 'hat1', .6), ('machine', 'hat1', 'wal1', .7), ('desert', 'wal1', 'set1', .7), ('lounge', 'set1', 'cr1', .85), ('office', 'cr1', 'win1', .7),
                                ('lounge', 'win1', 'win6', .8), ('machine', 'win6', 'sea1', .7), ('time', 'sea1', 'mug1', .6), ('office', 'mug1', 'sea6', .6), ('time', 'sea6', 'mis1', .8), ('carnival', 'mis1', 'mis9', .8),
                                ('deep', 'mis9', 'cool1', .5), ('night', 'cool1', 'lit1', .6), ('office', 'lit1', 'fix1', .6), ('noir', 'fix1', 'van1', .8), ('machine', 'van1', 'van9', .8), ('lounge', 'van9', 'van12', .8),
                                ('desert', 'van12', 'raid1', .8), ('deep', 'raid1', 'raid5', .9), ('earth', 'raid5', 'tri1', .7), ('fire', 'tri1', 'now1', .7), ('space', 'now1', 'now12', .8), ('fire', 'now12', 'out1', .5),
                                ('earth', 'out1', 'end1', .8), ('lounge', 'end1', None, .7)):
-        m.score(mood, at(a) if a != 'open1' else 0, at(b) if b else None, energy)
+        m.score(mood, at(a), at(b) if b else None, energy)
     fx = m.fx
     for k, _ in SHOTS[1:]:
         fx(m.whoosh(.7, 260, 3400), at(k) - .35, .30)
