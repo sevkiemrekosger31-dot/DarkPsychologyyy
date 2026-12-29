@@ -1,0 +1,36 @@
+{
+  "kind": "shorts",
+  "episode": "cloth-mother",
+  "title": "Why Baby Monkeys Chose the Mother With No Milk",
+  "run_id": "52580387299",
+  "attempt": "1",
+  "code": "b4ec118b9fc96e6133ad6ffacb7d44f256b814d0",
+  "duration_s": 40.97,
+  "quality": {
+    "id": "cloth-mother",
+    "duration": 40.97,
+    "size": [
+      1080,
+      1920
+    ],
+    "frames": 2458,
+    "loudness": -14.3,
+    "peak": -1.3,
+    "moving": 1.0,
+    "darkest_contrast": 26.6,
+    "cover_bytes": 401022,
+    "voice_db": -19.1,
+    "bed_db": -32.2,
+    "passed": true,
+    "problems": []
+  },
+  "estimated_usd": 0,
+  "publication": {
+    "id": "7Jq_9FdFV6o",
+    "title": "Why Baby Monkeys Chose the Mother With No Milk",
+    "privacy": "private",
+    "publish_at": "2026-12-31T00:00:00Z",
+    "uploaded_at": "2026-12-29T18:05:44Z",
+    "cover": "accepted"
+  }
+}
