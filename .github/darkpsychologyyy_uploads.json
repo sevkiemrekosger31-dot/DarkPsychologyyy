@@ -126,8 +126,10 @@
     "video_id": "EhzXThHkoTI"
   },
   "2026-12-30-19": {
+    "publish_at": "2026-12-31T00:00:00Z",
     "run": "52580387299",
-    "status": "pending"
+    "status": "scheduled",
+    "video_id": "7Jq_9FdFV6o"
   },
   "manual-50147393534": {
     "run": "50147393534",
