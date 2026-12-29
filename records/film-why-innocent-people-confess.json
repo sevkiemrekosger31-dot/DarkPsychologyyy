@@ -1,0 +1,31 @@
+{
+  "kind": "films",
+  "episode": "why-innocent-people-confess",
+  "title": "Why Innocent People Confess to Crimes They Didn't Commit",
+  "run_id": "52552656127",
+  "attempt": "1",
+  "code": "d511afde63b35d8ce5720cfb6c2beb047ef31575",
+  "duration_s": 514.13,
+  "quality": {
+    "id": "why-innocent-people-confess",
+    "duration": 514.13,
+    "size": [
+      1920,
+      1080
+    ],
+    "frames": 15424,
+    "loudness": -14.9,
+    "peak": -1.7,
+    "moving": 0.909,
+    "darkest_contrast": 12.2,
+    "cover_bytes": 110500,
+    "voice_db": -19.1,
+    "bed_db": -30.5,
+    "passed": true,
+    "problems": []
+  },
+  "estimated_usd": 0,
+  "day": "2026-12-29",
+  "status": "reserved",
+  "publication": null
+}
