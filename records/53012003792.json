@@ -1,0 +1,36 @@
+{
+  "kind": "shorts",
+  "episode": "snubbed-by-a-computer",
+  "title": "Why the Silent Treatment Hurts So Much",
+  "run_id": "53012003792",
+  "attempt": "1",
+  "code": "d65ce000e0617fcfd7d2b3b1f2192e4115cef7e2",
+  "duration_s": 31.95,
+  "quality": {
+    "id": "snubbed-by-a-computer",
+    "duration": 31.95,
+    "size": [
+      1080,
+      1920
+    ],
+    "frames": 1917,
+    "loudness": -14.2,
+    "peak": -1.3,
+    "moving": 0.967,
+    "darkest_contrast": 29.1,
+    "cover_bytes": 591347,
+    "voice_db": -19.1,
+    "bed_db": -30.6,
+    "passed": true,
+    "problems": []
+  },
+  "estimated_usd": 0,
+  "publication": {
+    "id": "6ira8lRY2NM",
+    "title": "Why the Silent Treatment Hurts So Much",
+    "privacy": "private",
+    "publish_at": "2027-01-02T00:00:00Z",
+    "uploaded_at": "2026-12-31T17:56:02Z",
+    "cover": "accepted"
+  }
+}
