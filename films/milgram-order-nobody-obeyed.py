@@ -12,7 +12,7 @@ ID = 'milgram-order-nobody-obeyed'
 TOPIC = 'Milgram and the thirty switches'
 KIND = 'is it you'
 OBJECT = 'a shock generator with a staircase of thirty steps inside'
-TITLE = 'They Obeyed Everything Until Someone Gave an Order'
+TITLE = 'They Kept Going Until Someone Gave an Order'
 ABOUT = ('The Milgram experiment, Yale, 1961: a calm man in a gray coat asks you to press thirty switches, and a stranger behind the wall begs you to stop. You may know how that ended. We take the front off the machine and climb the stairs behind it: '
          'the tiny steps, the good cause, the borrowed responsibility, the door at 150 volts, and the one direct order that failed. With the archive that changed the story, and three sentences for your own life. '
          'The staircase is a picture, and the climb mixes details from several versions. The experiments and the numbers are documented, and scientists still argue about what they mean.')
