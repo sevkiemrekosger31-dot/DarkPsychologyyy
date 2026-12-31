@@ -15,10 +15,10 @@ ID = 'room-that-tilts'
 TOPIC = 'Conformity: the line test of Solomon Asch and the single ally'
 KIND = 'is it you'
 OBJECT = 'a room that tilts toward the crowd'
-TITLE = "Why You'd Say the Wrong Answer Out Loud"
-ABOUT = ('Solomon Asch asked 123 American college students, one at a time, to compare lines in a group of actors who agreed on a wrong answer. The students went along in 36.8 percent of the '
-         'trick rounds, about a quarter never did, and one honest partner cut the pressure to a fourth. A 2023 study in Switzerland with 202 people found 33 percent. '
-         'So most answers stayed right, even under pressure. The tilting room is a picture.')
+TITLE = 'You Know the Right Answer. You Say Theirs.'
+ABOUT = ('Everyone around the table gives the same wrong answer, and yours is stuck in your throat. In the 1950s Solomon Asch put 123 American students, one at a time, in a group of '
+         'actors who agreed on a wrong line. The students went along in 36.8 percent of the trick rounds, about a quarter never did, and one honest partner cut the pressure to a fourth. '
+         'So most answers stayed right, even under pressure. A Swiss team found much the same in 2023. The tilting room is a picture.')
 TAGS = ['Dark Psychology', 'Asch Experiment', 'Conformity', 'Peer Pressure', 'Psychology Facts']
 SOURCES = [
     ('123 students, 12 trick rounds of 18, 36.8 percent wrong, under 1 percent without a group, about a quarter fully independent, one partner cuts the pressure to one fourth (Asch, 1955)', 'https://shortcutstv.com/wp-content/uploads/2016/04/aschtest.pdf'),
@@ -26,21 +26,18 @@ SOURCES = [
     ('Some of those who yielded thought they were wrong, others did not want to spoil the results (Asch, 1955)', 'https://shortcutstv.com/wp-content/uploads/2016/04/aschtest.pdf'),
 ]
 LINES = [
-    ("*Seven* people are wrong,|and you're about to *agree.*", None, .28),
-    ('The test is easy. Which line|is as long as *this* one?', None, .26),
-    ('The *middle* one.|A child could see it.', None, .28),
-    ('Then the first man says: *the short one.*|So does the second. And the third.', None, .30),
-    ("They were *told* to say it.|You're the only one who wasn't.", None, .32),
+    ("Everyone in the meeting is *wrong.*|And you're about to *nod.*", None, .28),
+    ('The question is easy. Which line|is as long as *this* one?', None, .26),
+    ('The *middle* one. Obviously.', None, .28),
+    ('But the first man says: *the short one.*|So does the second. And the third.', None, .30),
+    ("They're all *actors.*|You're the only one who isn't.", None, .32),
     ('And now the floor|starts to *tilt.*', None, .36),
-    ('In the fifties, *123* students|sat in that chair.', 'In the fifties, a hundred and twenty-three students sat in that chair.', .24),
-    ('On the trick rounds, they gave in|*37 percent* of the time.', 'On the trick rounds, they gave in thirty-seven percent of the time.', .28),
-    ('With no group around,|almost nobody gets it *wrong.*', None, .28),
-    ('A Swiss team tried it again.|Published in 2023: *33 percent.*', 'A Swiss team tried it again. Published in twenty twenty-three: thirty-three percent.', .30),
-    ('But about *one in four*|never gave in. Not once.', None, .30),
+    ('On rounds like this, real people|gave in *37 percent* of the time.', 'On rounds like this, real people gave in thirty-seven percent of the time.', .28),
+    ('Without the group,|almost nobody gets it *wrong.*', None, .28),
     ('Now add one person|who sees what *you* see.', None, .34),
     ('The pressure drops|to a *fourth.*', None, .32),
-    ('So when a room looks wrong to you,|say it *early.* Someone else is sliding.', None, .32),
-    ('Somebody has to go first.|Because right now...', None, .08),
+    ('So when it looks wrong, say it *early.*|Someone else is sliding *too.*', None, .32),
+    ('Somebody has to go *first.*|Because right now...', None, .08),
 ]
 BLACK, SOOT, LIME, GLOW, MOSS, FERN, YOU, EMBER = '#11140b', '#232a14', '#d2f53a', '#fbffe0', '#6d9410', '#a9d41f', '#ff4632', '#ff9a3c'
 PIVOT, TOP = (0, -5), 69
@@ -356,14 +353,18 @@ def draw(f):
     i, t, q = f.i, f.t, f.q
     late = cue(q, i) if '|' in LINES[i][0] else q[i][0]
     ang = 0.
-    if i in (0, 14):
+    if i in (0, 11):
         s = f.since(i)
         tt = t if i == 0 else t - f.total
         ang = 9 + 1.6 * math.sin(tt * 1.9) if i == 0 else mix(1, 9, ss(s / 1.6)) + 1.6 * math.sin(tt * 1.9) * ss(s / 1.6)
         k = ss((t - late) / .8) if i == 0 else 0
-        f.view(0, 24, mix(7.5, 7.9, ss(t / 3)) if i == 0 else mix(8.4, 7.5, ss(s / 1.6)))
+        if i == 0:                                                                                  # close to you first, then the whole crowd
+            back = ss((t - .7) / 1.3)
+            f.view(mix(17, 0, back), mix(28.5, 24, back), mix(9.9, 7.6, back))
+        else:
+            f.view(mix(0, 17, ss(s / 2.2)), mix(24, 28.5, ss(s / 2.2)), mix(8.2, 9.9, ss(s / 2.2)))
         screen(f)
-        chamber(f, t, ang, (1,) * 7, slide=mix(1, 6, k) if i == 0 else mix(-6, 1, ss(s / 1.6)), sweat=1, speak=1, text='A?' if i == 0 and k > .3 else 'B?' if i == 0 else 'B', hot=None)
+        chamber(f, t, ang, (1,) * 7, slide=mix(1, 6, k) if i == 0 else mix(-6, 1, ss(s / 1.6)), sweat=1, speak=1, text='A?' if i == 0 and k > .3 else 'B?' if i == 0 else 'B', hot=None, board=False)
         wings(f)
         f.bloom(.25, 232)
         stencil(f, i, '7 AGAINST 1', 300, 190, delay=-1 if i == 0 else .1, turn=ang * .35)
@@ -453,23 +454,8 @@ def draw(f):
         f.bloom(.25, 232)
         stencil(f, 5, 'HOLD ON', 300, 210, delay=late - q[5][0], turn=ang * .5)
     elif i == 6:
-        n = int(round(123 * cl(f.since(6, .05) / max(.6, late + .3 - q[6][0]))))
-        f.view(0, 30, mix(8.8, 8.2, f.k(6, 0, 2.4)))
-        screen(f)
-        with f.world() as p:
-            for m in range(123):
-                row, c = divmod(m, 14)
-                if m >= n:
-                    continue
-                on = eo(cl((123 * cl(f.since(6, .05) / max(.6, late + .3 - q[6][0])) - m) / 4))
-                hot = t > late + .1 and m == 60
-                puppet(p, -51 + c * 7.9 + (row % 2) * 1.2, 66 - row * 10.8, 10.4 * on * (1.0 if not hot else 1.25), m, YOU if hot else BLACK, hole='#ffffff' if hot else GLOW)
-        wings(f)
-        f.bloom(.25, 232)
-        stencil(f, 6, f'{n} STUDENTS', 270, 180, delay=.08)
-    elif i == 7:
-        k = cl((t - q[7][0] - .1) / max(.8, late + .4 - q[7][0]))
-        f.view(0, 30, mix(8.2, 8.8, f.k(7, 0, 2.6)))
+        k = cl((t - q[6][0] + .30) / max(.8, late + .5 - q[6][0]))
+        f.view(0, 30, mix(8.2, 8.8, f.k(6, 0, 2.6)))
         screen(f)
         with f.world() as p:                                                                                              # one hundred answers
             order = np.random.default_rng(5).permutation(100)
@@ -487,75 +473,33 @@ def draw(f):
                     word(p, 'A' if wrong else 'B', 0, -2.5, 6.6 * on, GLOW if wrong else '#ffffff', 1 - .3 * drop)
         wings(f)
         f.bloom(.25, 232)
-        stencil(f, 7, 'THEY SAID...', 255, 170, delay=.1, end=late - .05)
-        stencil(f, 7, '37% WRONG', 255, 190, delay=late - q[7][0])
-    elif i == 8:
+        stencil(f, 6, 'THEY SAID...', 255, 170, delay=.1, end=late - .05)
+        stencil(f, 6, '37% WRONG', 255, 190, delay=late - q[6][0])
+    elif i == 7:
         k = ss((t - late + .1) / .5)
         f.view(mix(30, 14, k), 24, mix(11.6, 8.8, k))
         screen(f)
-        chamber(f, t, 0, crowd=0, rods=False, arm=1, speak=eo(cl(f.since(8, .15) / .2)), text='B', hot=1, brace=0)
+        chamber(f, t, 0, crowd=0, rods=False, arm=1, speak=eo(cl(f.since(7, .15) / .2)), text='B', hot=1, brace=0)
         wings(f)
         f.bloom(.25, 232)
-        stencil(f, 8, 'ALONE', 290, 210, delay=.1, end=late - .05, warm=True)
-        stencil(f, 8, 'UNDER 1%', 290, 200, delay=late - q[8][0], warm=True)
-    elif i == 9:
-        k = ss((t - late + .1) / .5)
-        ang = mix(1, 8.5, k) + math.sin(t * 2)
-        f.view(0, 21, mix(8.4, 7.7, k))
-        screen(f)
-        with f.world() as p:                                                                                                # mountains cut from thinner paper
-            for tone, a, pts in (('#86ad18', .8, ((-90, -30), (-60, 84), (-44, 60), (-22, 93), (4, 62), (30, 90), (52, 60), (74, 86), (95, -30))),
-                                 ('#5d7d12', .8, ((-90, -30), (-72, 62), (-48, 76), (-26, 50), (4, 78), (34, 48), (58, 74), (92, -30)))):
-                p.poly(pts, tone, a)
-            for x, y in ((-22, 93), (30, 90), (-60, 84), (74, 86)):
-                p.poly([(x, y), (x - 6.6, y - 11), (x - 2, y - 8), (x + 1.6, y - 12.6), (x + 6.4, y - 10.6)], GLOW)
-        chamber(f, t, ang, (k,) * 7 if k > 0 else (0,) * 7, slide=8 * k, sweat=k)
-        wings(f)
-        f.bloom(.25, 232)
-        stencil(f, 9, 'ONCE MORE', 290, 200, delay=.1, end=late - .05)
-        stencil(f, 9, '2023: 33%', 290, 200, delay=late - q[9][0] + .2, turn=3)
-    elif i == 10:
-        k = ss((t - q[10][0] - .15) / 1.1)
-        ang = 17
-        f.view(0, 22, mix(8.6, 9.2, f.k(10, 0, 2.4)))
-        screen(f)
-        with f.world() as p:
-            with p.at(0, 14, ang):
-                p.box(-160, -260, 160, 0, BLACK)
-                for m in range(24):
-                    p.poly([(-61 + m * 6, -3), (-59.6 + m * 6, -2), (-58.2 + m * 6, -3), (-59.6 + m * 6, -4)], LIME)
-                for m in range(4):
-                    stay = m == 3
-                    x = 19 if stay else mix(-14 + m * 14, -48 + m * 10, k)
-                    if stay:
-                        for s, u in ((-17, -9), (-9, -17), (0, -21), (9, -17), (17, -9)):                                            # roots
-                            g = ss(f.since(10, .1) / .8)
-                            p.line(curve([(x + 1 + s * .12, .5), (x + s * .55 * g, u * .42 * g), (x + s * g, u * g)], 6, False), YOU, 2.0)
-                        p.lamp(x, 20, 36, (1, .6, .4), .6 * k)
-                        puppet(p, x, 0, 46, 2, YOU, sit=False, step=.55, arm=k, hole='#ffffff', lean=-ang * .8)
-                        bubble(p, x + 30, 47, 13, 'B', YOU, eo(cl((t - late + .1) / .2)), '#ffffff')
-                    else:
-                        puppet(p, x, 0, 38, m * 2, mix_hex(YOU, BLACK, k * .8), sit=False, lean=-ang + 22 * k, step=.6 + .2 * math.sin(t * 9 + m), hole='#ffffff', arm=.4)
-                        p.line([(x + 6, 1.0), (x + 6 + 16 * k, 1.0)], LIME, .8, k)
-        wings(f)
-        f.bloom(.25, 232)
-        stencil(f, 10, '1 IN 4', 290, 220, delay=.15, warm=True)
-    elif i == 11:
-        k = cl(f.since(11, .1) / .7)
+        stencil(f, 7, 'ALONE', 290, 210, delay=.1, end=late - .05, warm=True)
+        stencil(f, 7, 'UNDER 1%', 290, 200, delay=late - q[7][0], warm=True)
+    elif i == 8:
+        k = cl(f.since(8, .1) / .7)
         say = cl((t - late - .1) / .2)
         ang = 10 - 3 * ss((k - .7) / .3)
-        z = f.track([(11, (4, 21, 7.8)), ((11, late - q[11][0] - .2), (34, 23, 11.6))], .8)
+        z = f.track([(8, (4, 21, 7.8)), ((8, late - q[8][0] - .2), (34, 23, 11.6))], .8)
         f.view(*z)
         screen(f, warm=.35 * say)
         chamber(f, t, ang, (1,) * 7, slide=11 - 3 * say, sweat=1 - say, ally=k, ally_say=say, board=k < .02 or True)
         wings(f)
         f.bloom(.3, 228)
-        stencil(f, 11, 'ONE MORE', 300, 200, delay=.2, end=late - .05, turn=3, warm=True)
-        stencil(f, 11, 'SAME EYES', 300, 190, delay=late - q[11][0] + .15, warm=True)
-    elif i == 12:
-        k = ss((t - q[12][0] - .15) / 1.2)
-        ang = mix(9, 1.6, k) + 2.4 * math.sin(f.since(12) * 6) * math.exp(-1.6 * f.since(12))
-        f.view(0, 17, mix(8.2, 7.6, ss(f.since(12) / 1.4)))
+        stencil(f, 8, 'ONE MORE', 300, 200, delay=.2, end=late - .05, turn=3, warm=True)
+        stencil(f, 8, 'SAME EYES', 300, 190, delay=late - q[8][0] + .15, warm=True)
+    elif i == 9:
+        k = ss((t - q[9][0] - .15) / 1.2)
+        ang = mix(9, 1.6, k) + 2.4 * math.sin(f.since(9) * 6) * math.exp(-1.6 * f.since(9))
+        f.view(0, 17, mix(8.2, 7.6, ss(f.since(9) / 1.4)))
         screen(f, warm=.35)
         chamber(f, t, ang, (mix(1, .8, k),) * 7, slide=mix(8, -1, k), ally=1, ally_say=1, speak=ss((k - .5) / .3), text='B', arm=.8 * ss((k - .5) / .3))
         with f.world() as p:                                                                                                       # a gauge on the pivot
@@ -570,7 +514,7 @@ def draw(f):
             word(p, 'PRESSURE', -40, y - 18.8, 4.2, BLACK)
         wings(f)
         f.bloom(.3, 228)
-        stencil(f, 12, 'DOWN TO 1/4', 295, 180, delay=late - q[12][0] - .1, warm=True, turn=ang * .4)
+        stencil(f, 9, 'DOWN TO 1/4', 295, 180, delay=late - q[9][0] - .1, warm=True, turn=ang * .4)
     else:
         k = ss((t - late + .1) / .5)
         wave = cl((t - late - .1) / 1.3)
@@ -589,8 +533,8 @@ def draw(f):
         chamber(f, t, ang, (1, 1) + (0,) * 5 if wave > .05 else (1,) * 7 if t < late else (1, 1, 0, 0, 0, 0, 0), slide=mix(6, -1, wave), arm=k, speak=eo(cl((t - late + .2) / .2)), text='B!', extra=joined, rods=wave < .3)
         wings(f)
         f.bloom(.3, 228)
-        stencil(f, 13, 'LOOKS WRONG?', 295, 170, delay=.1, end=late - .05)
-        stencil(f, 13, 'SAY IT EARLY', 295, 175, delay=late - q[13][0], warm=True)
+        stencil(f, 10, 'SAY IT EARLY', 295, 175, delay=.1, end=late - .05)
+        stencil(f, 10, 'NOT JUST YOU', 295, 175, delay=late - q[10][0], warm=True)
 
 
 def cover(f):
@@ -630,35 +574,23 @@ def sound(m):
     m.fx(m.rumble(1.6, 110), late - .3, 1.)
     for k in range(6):
         m.fx(m.clank(700 + 80 * (k % 3)), late + .1 + .13 * k, .25, .5 - .2 * k)
-    end = cue(q, 6) + .3
-    for k in range(41):
-        m.fx(m.knock(220 + 20 * (k % 6)), at(6) + .05 + (end - at(6)) * k / 41, .22, k / 20 - 1)
-    m.fx(m.ping(72, 1.2), cue(q, 6) + .15, .5)
-    late = cue(q, 7)
+    late = cue(q, 6)
     for k in range(25):
-        m.fx(m.tick(1000 + 60 * (k % 6)), at(7) + .1 + (late + .3 - at(7)) * k / 25, .28, (k % 5 - 2) * .2)
+        m.fx(m.tick(1000 + 60 * (k % 6)), at(6) + .1 + (late + .3 - at(6)) * k / 25, .28, (k % 5 - 2) * .2)
     m.fx(m.boom(2., 38), late, .9)
-    m.fx(m.bell(1.6, 1046), at(8) + .15, .4)
-    m.fx(m.whoosh(.6, 300, 3000), cue(q, 8) - .1, .4)
-    m.fx(m.rush(1.4, 200, 900), at(9), .4)
-    late = cue(q, 9)
-    creak(late - .1, 1.5, 1., 74, 50)
-    say(late + .1, .9, -.5)
-    say(late + .22, .8, -.2, 140)
-    m.fx(m.whoosh(1.0, 200, 2200, False), at(10) + .15, .7)
-    m.fx(m.crack(), at(10) + .35, .35, .4)
-    m.fx(m.bell(1.6, 659), cue(q, 10), .5, .3)
+    m.fx(m.bell(1.6, 1046), at(7) + .15, .4)
+    m.fx(m.whoosh(.6, 300, 3000), cue(q, 7) - .1, .4)
     for k in range(4):
-        m.fx(m.knock(200), at(11) + .1 + .16 * k, .5, .7 - .1 * k)
+        m.fx(m.knock(200), at(8) + .1 + .16 * k, .5, .7 - .1 * k)
     for k in range(3):
-        m.fx(m.ping((67, 74, 79)[k], 1.6), cue(q, 11) + .1 + .06 * k, .4, .3)
-    creak(at(12), 1.3, .8, 50, 78)
+        m.fx(m.ping((67, 74, 79)[k], 1.6), cue(q, 8) + .1 + .06 * k, .4, .3)
+    creak(at(9), 1.3, .8, 50, 78)
     for k in range(5):
-        m.fx(m.ping(84 - 4 * k, .6), at(12) + .2 + .2 * k, .35, -.4)
-    m.fx(m.boom(1.6, 44), cue(q, 12) + .1, .6)
-    m.fx(m.heart(), at(13) + .1, .7)
-    late = cue(q, 13)
+        m.fx(m.ping(84 - 4 * k, .6), at(9) + .2 + .2 * k, .35, -.4)
+    m.fx(m.boom(1.6, 44), cue(q, 9) + .1, .6)
+    m.fx(m.heart(), at(10) + .1, .7)
+    late = cue(q, 10)
     for k in range(6):
         m.fx(m.bell(1.3, (523, 587, 659, 784, 880, 1046)[k]), late + .05 + .2 * k, .36, .5 - .2 * k)
-    creak(at(14) + .1, 1.6, 1., 66, 50)
-    m.fx(m.heart(), at(14) + .8, .6)
+    creak(at(11) + .1, 1.6, 1., 66, 50)
+    m.fx(m.heart(), at(11) + .8, .6)
