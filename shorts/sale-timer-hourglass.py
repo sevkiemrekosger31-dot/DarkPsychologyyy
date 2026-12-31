@@ -25,18 +25,15 @@ SOURCES = [
     ('Emma Sleep admitted misleading countdown timers; High Court order of 22 May 2026', 'https://www.gov.uk/government/news/court-endorses-cma-action-as-emma-sleep-agrees-to-change-sales-practices'),
 ]
 LINES = [
-    ("You're racing a clock|that *starts over.*", None, .26),
-    ('The sale ends in *nine minutes.*|Your hands speed up.', None, .26),
-    ('So walk around the *back*|of the hourglass.', None, .38),
+    ('That sale ends in *nine minutes.*|It ended yesterday, *too.*', None, .26),
+    ('So you *hurry.*|You skip the reviews. You just *click.*', None, .28),
+    ('Now walk around the *back*|of the hourglass.', None, .38),
     ("There's a crew in there. Bucket by bucket,|the sand goes *back up.*", None, .30),
-    ('Princeton researchers sent a program|through *eleven thousand* shopping sites.', None, .24),
-    ('They found countdown timers|on *361* of them.', 'They found countdown timers on three hundred sixty-one of them.', .24),
-    ('And on *140,*|the clock was bluffing.', 'And on one hundred forty, the clock was bluffing.', .30),
-    ('Some hit *zero*|and simply began again.', None, .24),
-    ('Some hit zero,|and the deal just *stayed.*', None, .30),
+    ('Princeton researchers sent a program|through *thousands* of online shops.', None, .24),
+    ('On *140* of them,|the clock was *bluffing.*', 'On one hundred forty of them, the clock was bluffing.', .30),
+    ('Some hit *zero*|and simply began again.', None, .26),
     ("The others may be honest. That's the trouble.|From outside, they look the *same.*", None, .28),
     ('And while you watch the sand,|nobody is watching the *price.*', None, .32),
-    ('In 2026, a mattress company *admitted*|its timers were misleading.', 'In twenty twenty-six, a mattress company admitted its timers were misleading.', .30),
     ('So let one run *out.*|On purpose.', None, .30),
     ('Come back tomorrow. Same price?|Then it was never a *deadline.*', None, .30),
     ('And if the sand *jumps*|back to the top...', None, .08),
@@ -512,7 +509,7 @@ def robot(p, x, y, s, t):
         p.disc(3, 17, 2.2, '#fff6c8', edge=PLUM, ew=.6)
         p.line([(-2, 21), (-4, 26)], PLUM, .8)
         p.disc(-4, 26.6, 1.3, '#ff5a3a', edge=PLUM, ew=.4)
-        word(p, '11K', 0, 5.6, 5.2, RUST)
+        word(p, 'BOT', 0, 5.6, 5.2, RUST)
 
 
 def tag(p, x, y, w, text, turn=0., tone=CREAM, ink=RUST, sub=None):
@@ -580,17 +577,18 @@ def mattress(p, x, y, w, turn=0.):
 def draw(f):
     i, t, q = f.i, f.t, f.q
     late = cue(q, i) if '|' in LINES[i][0] else q[i][0]
-    if i in (0, 14):
-        jump = late - .02 if i == 0 else q[14][0] + .25
+    if i in (0, 11):
+        jump = late - .02 if i == 0 else q[11][0] + .25
         k = ss((t - jump) / .75)
-        u = mix(.86, .16, k) if i == 0 else mix(.97, .86, k)
-        left = max(0, 3.6 - t * 2.6) if t < jump else mix(0, 599, k)
-        if i == 14:
-            u, left = mix(.98, .84, k), 0 if t < jump else 3
-        f.view(mix(10, 8, ss(t / 3)), 52, mix(7.0, 7.4, ss(t / 3)) if i == 0 else mix(8.4, 7.0, ss(f.since(14) / 1.0)))
+        run = cl(t / jump)                                                       # nine minutes race by, then everything is back at the top
+        u = mix(.34, 1., run) if t < jump else mix(1., .20, k)
+        left = 540 * (1 - run) if t < jump else mix(0, 540, k)
+        if i == 11:
+            u, left = mix(1., .34, k), 0 if t < jump else mix(0, 540, k)
+        f.view(mix(10, 8, ss(t / 3)), 52, mix(7.0, 7.4, ss(t / 3)) if i == 0 else mix(8.4, 7.0, ss(f.since(11) / 1.0)))
         f.shake(5 * max(0, 1 - abs(t - jump - .2) / .3) if i == 0 else 0)
         desert(f, sun=(-6, 62))
-        full(f, u, clock(left), t, red=left < 9, crew=1)
+        full(f, u, clock(left), t, red=left < 60 or i == 0 and t < jump, crew=1)
         with f.world() as p:
             cactus(p, -56, -6, 26)
             shopper(p, -47, -17, 31, t)
@@ -602,8 +600,8 @@ def draw(f):
         f.bloom(.5, 205)
         if i == 0:
             poster(f, 0, 'NEVER ENDS', 330, 215, delay=-1)
-        elif t > q[14][0] + .3:
-            poster(f, 14, 'NEVER ENDS', 330, 215, delay=.3)
+        elif t > q[11][0] + .3:
+            poster(f, 11, 'NEVER ENDS', 330, 215, delay=.3)
     elif i == 1:
         k = ss((t - late + .1) / .5)
         f.view(mix(-3, -40, k), mix(74, 4, k), mix(10.5, 13.0, k))
@@ -647,33 +645,30 @@ def draw(f):
         f.bloom(.5, 200)
         poster(f, 3, 'NIGHT SHIFT', 330, 180, delay=.1, end=late - .05)
         poster(f, 3, 'BACK UP', 330, 210, front='#ffe08a', delay=late - q[3][0] + .1)
-    elif i in (4, 5, 6):
-        z = f.track([(4, (8.9, -6)), (5, (8.2, -8)), (6, (9.6, -10))], 1.2)
+    elif i in (4, 5):
+        z = f.track([(4, (8.7, -6)), (5, (9.6, -10))], 1.2)
         f.view(0, z[1], z[0] + .12 * f.since(i))
-        lit = 0 if i == 4 else cl(f.since(5, .1) / 1.1) if i == 5 else 1
-        bl = 0 if i < 6 else cl(f.since(6, .15) / .3)
+        lit = cl(f.since(4, .9) / 1.6) if i == 4 else 1
+        bl = 0 if i < 5 else cl(f.since(5, .15) / .3)
         valley(f, lit, bl)
         if i == 4:
             with f.world() as p:
                 u = f.since(4) / max(.1, q[5][0] - q[4][0])
                 robot(p, mix(-34, 12, u), mix(-40, -30, u), 1.55, t)
-        if i == 6:
+        if i == 5:
             f.shake(3)
         f.bloom(.7, 190)
         if i == 4:
-            n = int(11000 * eo(cl((t - q[4][0] - .3) / max(.5, late + .5 - q[4][0]))))
-            poster(f, 4, f'{n:,} SITES', 330, 190, delay=.1)
-        elif i == 5:
-            poster(f, 5, '361 TIMERS', 330, 200, front='#a9fff2', delay=.25)
+            poster(f, 4, 'SHOP AFTER SHOP', 330, 170, front='#a9fff2', delay=.15)
         else:
-            poster(f, 6, '140 BLUFFING', 330, 190, front='#ff7a55', delay=.12)
-    elif i == 7:
-        hit = q[7][0] + .62 * (late - q[7][0]) + .1
+            poster(f, 5, '140 BLUFFING', 330, 190, front='#ff7a55', delay=.12)
+    elif i == 6:
+        hit = q[6][0] + .62 * (late - q[6][0]) + .1
         k = ss((t - late + .1) / .75)
         f.view(0, 50, mix(8.4, 7.6, k))
         desert(f, sun=(0, 58), size=46)
         with f.world() as p:
-            u = mix(.93, 1., cl((t - q[7][0]) / max(.1, hit - q[7][0]))) if k <= 0 else 1
+            u = mix(.93, 1., cl((t - q[6][0]) / max(.1, hit - q[6][0]))) if k <= 0 else 1
             p.poly([(-37, 1), (37, 1), (96, -9), (30, -9)], PLUM, .22)
             with p.at(0, 50 + 9 * math.sin(math.pi * k), -180 * k):
                 p.c.translate(0, -50)
@@ -683,31 +678,12 @@ def draw(f):
                 glass(p, u, t, 1 if k < .5 and u < 1 else 0)
                 cap(p, 93)
             up = ss((t - late - .7) / .3)
-            left = max(0, 2.9 - (t - q[7][0]) * 3) if k < .6 else 599 - (t - late)
+            left = max(0, 2.9 - (t - q[6][0]) * 3) if k < .6 else 599 - (t - late)
             board(p, clock(left), 50 + 59 + 26 * math.sin(math.pi * k), red=k < .6)
         f.bloom(.5, 205)
-        poster(f, 7, 'ZERO', 300, 230, front='#ff7a55', delay=.35, end=late - .05)
-        poster(f, 7, 'AGAIN', 300, 230, delay=late - q[7][0] + .2)
-    elif i == 8:
-        f.view(mix(0, 6, f.k(8, 0, 2.5)), mix(48, 46, f.k(8, 0, 2)), mix(8.0, 8.6, f.k(8, 0, 2.5)))
-        desert(f, 'noon', 'dusk', .75, sun=(-30, 34))
-        with f.world() as p:
-            frame(p, 1, t, '00:00', 0, True, lit=1 if t % .7 < .4 else .1)
-            for n in range(7):                                                     # cobwebs in the empty half
-                p.line(curve([(-20 + n * .8, 88 - n * 2.2), (0, 82 - n * 2.8), (20 - n * .8, 88 - n * 2.2)], 8, False), CREAM, .3, .5)
-            k = eo((t - late + .1) / .3)
-            if t > late - .1:
-                tag(p, 22, 30 + 40 * (1 - k), 52, '50% OFF', 7 * math.sin(t * 3) * math.exp(-.3 * (t - late)) - 6, sub='STILL HERE')
-            for n, x0 in enumerate((0, .55)):                                       # tumbleweeds
-                v = (t * .28 + x0) % 1
-                x, y = mix(-80, 86, v), 1 - 5 * n + 6 * abs(math.sin(v * 24))
-                for m in range(7):
-                    a = -v * 30 + m * .9
-                    p.line([(x + 5.5 * math.cos(a), y + 5.5 * math.sin(a)), (x + 4 * math.cos(a + 1.9), y + 4 * math.sin(a + 1.9)), (x + 5.2 * math.cos(a + 3.4), y + 5.2 * math.sin(a + 3.4))], WOODD, .8)
-        f.bloom(.5, 205)
-        poster(f, 8, 'TIME IS UP', 290, 190, front='#ff7a55', delay=.1, end=late - .05)
-        poster(f, 8, 'THE DEAL ISN\'T', 290, 180, delay=late - q[8][0])
-    elif i == 9:
+        poster(f, 6, 'ZERO', 300, 230, front='#ff7a55', delay=.35, end=late - .05)
+        poster(f, 6, 'AGAIN', 300, 230, delay=late - q[6][0] + .2)
+    elif i == 7:
         k = ss((t - late + .15) / .6)
         f.view(0, mix(36, 34, k), mix(6.6, 7.6, k))
         desert(f, sun=(0, 66), size=40)
@@ -718,18 +694,18 @@ def draw(f):
                     p.poly([(-37, 1), (37, 1), (96, -9), (30, -9)], PLUM, .22)
                     cap(p, 0)
                     pillar(p, 31)
-                    glass(p, .40 + .03 * f.since(9), t)
+                    glass(p, .40 + .03 * f.since(7), t)
                     pillar(p, -31)
                     cap(p, 93)
-                    board(p, clock(431 - f.since(9)))
+                    board(p, clock(431 - f.since(7)))
                     p.box(-26, -24, 26, -6, CREAM, edge=PLUM, ew=1.4, r=3)
                     word(p, 'HONEST' if s < 0 else 'BLUFFING', 0, -21, 13, RUST, 1 - k, fit=44)
                     word(p, '?', 0, -22.6, 16, RUST, k)
         with f.world() as p:
             shopper(p, 0, -20, 24, .02 * math.sin(t * 3), cart=False, face=1 if math.sin(t * 2.4) > 0 else -1)
         f.bloom(.5, 205)
-        poster(f, 9, 'WHICH ONE LIES?', 330, 170, delay=late - q[9][0] - .3)
-    elif i == 10:
+        poster(f, 7, 'WHICH ONE LIES?', 330, 170, delay=late - q[7][0] - .3)
+    elif i == 8:
         k = ss((t - late + .2) / .7)
         f.view(mix(-6, 0, k), mix(52, 46, k), mix(9.6, 7.2, k))
         desert(f, sun=(-6, 62))
@@ -740,7 +716,7 @@ def draw(f):
                 tag(p, 0, mix(20, 103, up), 78, f'${n}', 3 * math.sin(t * 5), tone=SAND)
             p.poly([(-37, 1), (37, 1), (96, -9), (30, -9)], PLUM, .22)
             with p.at(0, 0, 0, mix(1, .72, k)):
-                frame(p, .45 + .03 * f.since(10), t)
+                frame(p, .45 + .03 * f.since(8), t)
             with p.at(-37, -66, 0, 96):                                              # you, from behind, staring at the stream
                 p.poly(curve([(-.34, -.5), (-.30, .28), (-.12, .44), (.12, .44), (.30, .28), (.34, -.5)], 7), '#1fa8a4', edge=PLUM, ew=.03)
                 p.line([(0, .40), (0, .52)], SKINS[0], .13)
@@ -751,46 +727,20 @@ def draw(f):
                 v = (t * .9 + n / 6) % 1
                 p.disc(mix(hx, 0, v), mix(hy, 40 * mix(1, .8, k), v), .9, CREAM, math.sin(math.pi * v))
         f.bloom(.5, 215)
-        poster(f, 10, 'EYES ON THE SAND', 300, 160, delay=.15, end=late - .05)
-        poster(f, 10, 'NOT ON THE PRICE', 300, 160, front='#ffe08a', delay=late - q[10][0] + .1)
-    elif i == 11:
-        hit = late - .32
-        f.view(0, mix(36, 34, f.k(11, 0, 2)), mix(9.2, 9.8, f.k(11, 0, 3)))
-        f.shake(9 * max(0, 1 - (t - hit) / .35) if t > hit else 0)
-        desert(f, 'noon', 'dusk', .35, sun=(24, 60))
-        with f.world() as p:
-            for x in (-46, -31, 31, 46):                                             # a courthouse in the sand
-                p.box(x - 4, 4, x + 4, 62, p.shade(x - 4, 0, x + 4, 0, [(0, '#fff6df'), (1, '#c98a5a')]), edge=PLUM, ew=.8)
-                p.box(x - 5.5, 58, x + 5.5, 64, CREAM, edge=PLUM, ew=.7)
-                for d in (-1.8, .2, 2.2):
-                    p.line([(x + d, 8), (x + d, 57)], '#d9a878', .6)
-            p.box(-54, 64, 54, 71, CREAM, edge=PLUM, ew=.9)
-            p.poly([(-56, 71), (56, 71), (0, 92)], '#ffe2ae', edge=PLUM, ew=1.0)
-            word(p, '2026', 0, 74.5, 10.5, RUST)
-            p.box(-60, -4, 60, 4, '#ffe2ae', edge=PLUM, ew=.9)
-            p.box(-66, -11, 66, -4, '#f0b878', edge=PLUM, ew=.9)
-            mattress(p, 0, 4, 34, 3 * math.sin(t * 2) * math.exp(-f.since(11)))
-            board(p, clock(60 - f.since(11) * 20), 62, x=0, s=.62, red=True)
-            k = cl((t - hit + .16) / .16)
-            if t > hit - .16:
-                with p.at(0, 30, 9, mix(1.9, 1, eo(k))):
-                    p.box(-25, -6.4, 25, 7.6, '#fff6df', .94 * k, edge=RUST, ew=1.7, r=1.6)
-                    word(p, 'ADMITTED', 0, -4.2, 13.0, RUST, k, fit=44)
-        f.burst(0, 30, hit, 50, 80, '#ffd08a', .9, .9, seed=4, gravity=90, up=False)
-        f.bloom(.4, 220)
-        poster(f, 11, 'MISLEADING', 275, 180, front='#ff7a55', delay=late - q[11][0] + .45)
-    elif i == 12:
-        f.view(mix(-15, -14, f.k(12, 0, 2)), mix(26, 24, f.k(12, 0, 2)), mix(8.8, 9.2, f.k(12, 0, 2.5)))
+        poster(f, 8, 'EYES ON THE SAND', 300, 160, delay=.15, end=late - .05)
+        poster(f, 8, 'NOT ON THE PRICE', 300, 160, front='#ffe08a', delay=late - q[8][0] + .1)
+    elif i == 9:
+        f.view(mix(-15, -14, f.k(9, 0, 2)), mix(26, 24, f.k(9, 0, 2)), mix(8.8, 9.2, f.k(9, 0, 2.5)))
         desert(f, 'dusk', sun=(-22, 24), size=30)
         with f.world() as p:
             with p.at(16, 4, 0, .62):
-                frame(p, mix(.88, .99, cl(f.since(12) / 2)), t, clock(8 - f.since(12) * 3), red=True)
+                frame(p, mix(.88, .99, cl(f.since(9) / 2)), t, clock(8 - f.since(9) * 3), red=True)
             parasol(p, -56, -22, 66)
             deckchair(p, -34, -19, 27, t)
         f.bloom(.6, 200)
-        poster(f, 12, 'LET IT DIE', 310, 200, delay=.15)
-    elif i == 13:
-        u = cl(f.since(13) / max(.5, late - q[13][0]))
+        poster(f, 9, 'LET IT DIE', 310, 200, delay=.15)
+    elif i == 10:
+        u = cl(f.since(10) / max(.5, late - q[10][0]))
         day = u * 1.0
         ang = math.pi * (1.10 - 1.2 * ((day * 2) % 1))
         phase = day * 2 % 1
@@ -818,7 +768,7 @@ def draw(f):
                     p.line([(-4.6 * k, y), (4.6 * k, y)], CREAM, 3.4)
                     p.line([(-4.6 * k, y), (4.6 * k, y)], RUST, 2.2)
         f.bloom(.5, 205)
-        poster(f, 13, 'SAME PRICE', 330, 200, front='#ffe08a', delay=late - q[13][0] - .5)
+        poster(f, 10, 'SAME PRICE', 330, 200, front='#ffe08a', delay=late - q[10][0] - .5)
 
 
 def cover(f):
@@ -872,34 +822,26 @@ def sound(m):
         m.fx(m.ping(79 + (k * 7) % 12, .12), at(4) + .1 + .12 * k, .20, (k % 7 - 3) * .2)
     m.fx(m.rush(2.4, 120, 500), at(4), .3)
     for k in range(18):
-        m.fx(m.ping(72 + k, .5), at(5) + .1 + .06 * k, .22, k / 9 - 1)
-    m.fx(m.boom(2.2, 38), at(6) + .15, .9)
-    m.fx(m.alarm(.9, 330), at(6) + .15, .8)
-    m.fx(m.ping(60, 1.4), q[7][0] + .5, .6)
-    late = cue(q, 7)
+        m.fx(m.ping(72 + k, .5), at(4) + .9 + .08 * k, .22, k / 9 - 1)
+    m.fx(m.boom(2.2, 38), at(5) + .15, .9)
+    m.fx(m.alarm(.9, 330), at(5) + .15, .8)
+    m.fx(m.ping(60, 1.4), q[6][0] + .5, .6)
+    late = cue(q, 6)
     m.fx(m.whoosh(.8, 200, 3000), late - .1, .9)
     m.fx(m.knock(80), late + .6, 1.)
     hiss(late + .6, .7, .5)
-    m.fx(m.horn(.8, 98), at(8) + .1, .45)
-    m.fx(m.whoosh(.4, 400, 3000), cue(q, 8) - .12, .5)
-    m.fx(m.knock(150), cue(q, 8) + .1, .7)
-    m.fx(m.rush(2.2, 200, 800), at(8), .3)
     for k in range(8):
-        m.fx(m.tick(1300 if k % 2 else 1700), at(9) + .1 + .4 * k, .4, (-1) ** k * .6)
-    hiss(at(10), 1.6, .35)
-    late = cue(q, 10)
+        m.fx(m.tick(1300 if k % 2 else 1700), at(7) + .1 + .4 * k, .4, (-1) ** k * .6)
+    hiss(at(8), 1.6, .35)
+    late = cue(q, 8)
     m.fx(m.whoosh(1.2, 150, 2500), late - .1, .7)
     for k in range(8):
         m.fx(m.ping(67 + 2 * k, .3), late + .1 + .14 * k, .3)
-    hit = cue(q, 11) - .32
-    m.fx(m.knock(110), hit, 1.)
-    m.fx(m.boom(1.8, 44), hit, .9)
-    m.fx(m.crowd(1.6), hit + .2, .3)
-    hiss(at(12), 1.6, .3)
-    m.fx(m.bell(1.8, 660), at(12) + .3, .3)
-    late = cue(q, 13)
-    m.fx(m.whoosh(max(.8, late - at(13)), 150, 1800), at(13), .5)
+    hiss(at(9), 1.6, .3)
+    m.fx(m.bell(1.8, 660), at(9) + .3, .3)
+    late = cue(q, 10)
+    m.fx(m.whoosh(max(.8, late - at(10)), 150, 1800), at(10), .5)
     m.fx(m.ping(72, 1.2), late, .5, -.4)
     m.fx(m.ping(72, 1.2), late + .22, .5, .4)
-    m.fx(m.whoosh(.9, 300, 6000), at(14) + .2, .8)
-    hiss(at(14) + .2, 1., .5)
+    m.fx(m.whoosh(.9, 300, 6000), at(11) + .2, .8)
+    hiss(at(11) + .2, 1., .5)
