@@ -14,10 +14,10 @@ ID = 'train-that-burns-receipts'
 TOPIC = 'Sunk cost: why paid-for things are hard to quit'
 KIND = 'why you do this'
 OBJECT = 'a locomotive that burns receipts'
-TITLE = 'Why You Finish Things You Already Hate'
-ABOUT = ('In 1985 Hal Arkes and Catherine Blumer asked students to imagine two prepaid ski trips on the same weekend. 33 of 61 picked the one they expected to enjoy less, because it '
-         'had cost more. A later review of 98 effect sizes found the sunk cost effect on average, though its strength varies a lot between studies. The locomotive is a picture. '
-         'Quitting a job, a lease or a relationship can have other costs, so think those through as well.')
+TITLE = 'Why You Stay in Things You Already Hate'
+ABOUT = ('A job, a lease, a relationship: often we stay because of what it has already cost us. In 1985 Hal Arkes and Catherine Blumer asked students to imagine two prepaid ski trips '
+         'on the same weekend. 33 of 61 picked the one they expected to enjoy less, because it had cost more. A later review found the same effect on average, though its strength '
+         'varies a lot between studies. Leaving can have costs of its own, so think those through as well. The locomotive is a picture.')
 TAGS = ['Dark Psychology', 'Sunk Cost Fallacy', 'Decision Making', 'Psychology Facts', 'Money']
 SOURCES = [
     ('Ski trips for $100 and $50 on the same weekend, the cheaper one expected to be more fun, no refunds: 33 chose the $100 trip, 28 the $50 trip (Arkes and Blumer, 1985)', 'https://cognition.aau.at/bg/BA/Arkes%20%26%20Blumer%201985.pdf'),
@@ -25,21 +25,17 @@ SOURCES = [
     ('Meta-analysis: clear evidence for the effect across 98 effect sizes, with large differences between studies', 'https://link.springer.com/article/10.1007/s40685-014-0014-8'),
 ]
 LINES = [
-    ('You finished that awful movie|because you already *paid.*', None, .28),
-    ("That's like staying on the *wrong train*|because the ticket was expensive.", None, .28),
-    ('And look what feeds the fire.|Old *receipts.*', None, .32),
-    ('In one study, students pictured|two ski trips. *Same* weekend.', None, .24),
-    ('One cost a *hundred* dollars. One, fifty.|And the cheap one sounded more *fun.*', None, .28),
-    ('No refunds.|Pick *one.*', None, .30),
-    ('Thirty-three out of sixty-one|took the trip they would enjoy *less.*', None, .30),
+    ("You're not staying because it's *good.*|You're staying because you *paid.*", None, .28),
+    ('Look what feeds the fire:|old money. Old *years.*', None, .30),
+    ("That's how one bad year|turns into *five.*", None, .30),
+    ('In one study, people pictured|two paid ski trips. *Same* weekend.', None, .26),
+    ('One cost *double.*|The cheap one sounded like more *fun.*', None, .28),
+    ("More than half still picked the trip|they'd enjoy *less.*", None, .30),
     ('But the money was gone|*either way.*', None, .28),
-    ("It couldn't buy fun anymore.|It could only whisper: *don't waste me.*", None, .30),
-    ('Later, a review of ninety-eight results|found the same *pull.*', None, .28),
-    ("That's how one bad year|turns into *five.*", None, .32),
-    ('So put the ticket away.|Look out the *window.*', None, .30),
-    ('If you stood on the platform today,|would you still get *on?*', None, .34),
+    ("The ticket could only *whisper:*|*don't waste me.*", None, .32),
+    ('If you stood on this platform today,|would you still get *on?*', None, .34),
     ('No? Then the next stop|is *yours.*', None, .30),
-    ("The ticket is spent. Your evening isn't.|Remember last *time?*", None, .08),
+    ("The ticket is spent.|Your next year *isn't.*", None, .08),
 ]
 YEL, SUN, ORG, RED, DRED, BLACK, STEELB, CREAM, SMOKE, DUST = '#ffc51f', '#ffe27a', '#ff9414', '#e3281c', '#9c1712', '#12141d', '#39415c', '#fff4d8', '#f6d9a0', '#c98a2a'
 
@@ -516,40 +512,33 @@ def skis(p, x, y, s, turn=0., tone=RED):
 def draw(f):
     i, t, q = f.i, f.t, f.q
     late = cue(q, i) if '|' in LINES[i][0] else q[i][0]
-    if i in (0, 14):
+    if i in (0, 10):
         s = f.since(i)
         tt = t if i == 0 else t - f.total
-        z = mix(7.6, 8.1, ss(t / 3)) if i == 0 else mix(6.4, 7.6, ss(s / 1.8))
-        f.view(mix(-2, -4, ss(t / 3)) if i == 0 else mix(6, -2, ss(s / 1.8)), 30, z)
+        if i == 0:                                                                          # close to the man who feeds the fire, then the whole train
+            back = ss((t - late + .3) / 1.2)
+            f.view(mix(-13, -3, back), mix(33.5, 30, back), mix(11.4, 7.9, back))
+        else:
+            f.view(mix(6, -13, ss(s / 2.0)), mix(30, 33.5, ss(s / 2.0)), mix(6.6, 11.4, ss(s / 2.0)))
         land(f, tt)
         smoke(f, 35, 74, tt)
         locomotive(f, tt)
         with f.world() as p:
             v = (tt * .45 + .35) % 1                                                        # one ticket you recognise
-            ticket(p, mix(-52, -16, ss(v * 1.6)), 47 + 22 * math.sin(math.pi * cl(v * 1.6)), 27, 'MOVIE', '$14', -20 + 60 * v, CREAM, RED, 1 if v < .62 else 0)
+            ticket(p, mix(-52, -16, ss(v * 1.6)), 47 + 22 * math.sin(math.pi * cl(v * 1.6)), 25, 'NO REFUND', '$$$', -20 + 60 * v, CREAM, RED, 1 if v < .62 else 0) if i == 10 else None
         f.bloom(.45, 218)
         express(f, i, 'ALREADY PAID', 325, 200, delay=-1 if i == 0 else .1)
     elif i == 1:
-        k = f.k(1, 0, 2.6)
-        f.view(0, 14, mix(8.6, 9.3, k))
-        u = .16 + .84 * cl((t - q[1][0]) / 3.4)
-        carriage(f, t, sign=u)
-        with f.world() as p:
-            bigrider(p, -24, -30, 72, t, 1, ss((t - late + .3) / .5), look=mix(10, -8, ss((t - late + .3) / .5)), price='$250')
-        f.bloom(.4, 220)
-        express(f, 1, 'WRONG WAY', 300, 200, ink=RED, delay=.15, end=late - .05)
-        express(f, 1, 'BUT IT COST A LOT', 300, 160, delay=late - q[1][0])
-    elif i == 2:
         k = ss((t - late + .3) / .7)
-        f.view(mix(-8, -13, k), mix(33, 33, k), mix(12, 15.5, k))
+        f.view(mix(-6, -1.5, k), mix(33, 34, k), mix(14.5, 19.5, k) + .5 * f.since(1))
         land(f, t)
         smoke(f, 35, 74, t)
         locomotive(f, t)
         f.bloom(.6, 200)
-        express(f, 2, 'THE FUEL', 310, 200, ink=RED, delay=.15, end=late - .05)
-        express(f, 2, 'GONE MONEY', 310, 190, delay=late - q[2][0])
-    elif i in (3, 4, 5):
-        z = f.track([(3, (8.0, 30)), (4, (8.6, 32)), ((4, 1.6), (9.0, 32)), (5, (9.6, 32))], .8)
+        express(f, 1, 'THE FUEL', 310, 200, ink=RED, delay=.15, end=late - .05)
+        express(f, 1, 'OLD YEARS', 310, 200, delay=late - q[1][0])
+    elif i in (3, 4):
+        z = f.track([(3, (8.0, 30)), (4, (8.6, 32)), ((4, 1.6), (9.0, 32))], .8)
         f.view(0, z[1], z[0])
         f.sky([(f.cy - 1000 / f.z, '#c23a10'), (-20, '#ff8a10'), (20, '#ffc51f'), (120, '#ffb800')])
         with f.world() as p:
@@ -562,7 +551,6 @@ def draw(f):
                 b = eo(cl(f.since(3, .12) / .45))
             else:
                 a = b = 1
-            slam = cl((t - q[5][0] - .05) / .22) if i == 5 else 0
             fun = ss((t - late + .1) / .3) if i == 4 else 0
             for x, on, top, price, turn, tone, ink in ((-27, a, 'MICHIGAN', '$100', 4, CREAM, RED), (27, b, 'WISCONSIN', '$50', -4, CREAM, '#1c5a8a')):
                 y = 40 + 90 * (1 - on)
@@ -582,27 +570,16 @@ def draw(f):
                         p.box(-30, -9, 32, 7, BLACK, .4)
                         p.box(-31, -7, 31, 9, RED)
                         word(p, 'SAT + SUN', 0, -4.4, 12, CREAM, fit=54)
-            if slam > 0:                                                                             # the shutter comes down
-                y = mix(120, 4, slam ** 2)
-                p.box(-64, y, 64, y + 130, BLACK)
-                for n in range(20):
-                    p.box(-64, y + n * 6, 64, y + n * 6 + 5.6, p.shade(0, y + n * 6 + 6, 0, y + n * 6, [(0, '#aab4d6'), (.4, STEELB), (1, BLACK)]))
-                p.box(-64, y - 4, 64, y + .6, RED)
-                word(p, 'NO REFUNDS', 0, y + 22, 24, CREAM, fit=100)
-        if i == 5:
-            f.shake(9 * max(0, 1 - abs(t - q[5][0] - .32) / .22))
         f.bloom(.4, 222)
         if i == 3:
             express(f, 3, 'TWO TICKETS', 300, 190, delay=.15, end=late - .05)
             express(f, 3, 'ONE WEEKEND', 300, 190, ink=RED, delay=late - q[3][0])
         elif i == 4:
-            express(f, 4, '$100 OR $50', 300, 190, delay=.1, end=late - .05)
+            express(f, 4, 'TWICE THE PRICE', 300, 175, delay=.1, end=late - .05)
             express(f, 4, 'MORE FUN', 300, 200, ink='#1c5a8a', delay=late - q[4][0])
-        else:
-            express(f, 5, 'PICK ONE', 300, 210, ink=RED, delay=late - q[5][0])
-    elif i == 6:
-        k = cl((t - q[6][0] - .1) / 2.3)
-        f.view(0, 24, mix(7.9, 8.5, ss(f.since(6) / 3)))
+    elif i == 5:
+        k = cl((t - q[5][0] - .1) / 2.3)
+        f.view(0, 24, mix(7.9, 8.5, ss(f.since(5) / 3)))
         f.sky([(f.cy - 1000 / f.z, '#5a1012'), (-30, '#ff8a10'), (20, '#ffc51f'), (120, '#ffb800')])
         with f.world() as p:
             p.lamp(0, 60, 90, (1, .95, .7), .7)
@@ -624,10 +601,10 @@ def draw(f):
                     rider(p, x, y, 15.5, (RED, '#2f3856', '#d9541c', '#7a3a10', '#1c5a8a')[(c * 3 + (s > 0)) % 5], -s, step=.8 * math.sin(t * 14 + c) * (on < 1), hair=(BLACK, '#7a3a10', '#4a5476')[c % 3])
                 word(p, str(m), x0, 50.4, 14, tone, 1)
         f.bloom(.4, 222)
-        express(f, 6, '33 OF 61', 290, 200, ink=RED, delay=.2, end=late - .05)
-        express(f, 6, 'LESS FUN', 290, 200, ink=RED, delay=late - q[6][0])
-    elif i == 7:
-        burn = cl((t - q[7][0] - .1) / 2.3)
+        express(f, 5, '33 OF 61', 290, 200, ink=RED, delay=.2, end=late - .05)
+        express(f, 5, 'LESS FUN', 290, 200, ink=RED, delay=late - q[5][0])
+    elif i == 6:
+        burn = cl((t - q[6][0] - .1) / 2.3)
         f.view(0, 30, mix(8.8, 9.6, burn))
         f.sky([(f.cy - 1000 / f.z, '#1a0a0c'), (0, '#7a1610'), (60, '#e3281c'), (130, '#ff8a10')])
         with f.world() as p:
@@ -651,9 +628,9 @@ def draw(f):
             f.fire(x, -4, 20, 24, 40, 6, .9, seed=int(x + 50), rate=1.2)
         f.rain(50, 14, .5, '#ffb020', 110, -20, -60, 60, .8, seed=9, slant=-.3)
         f.bloom(.7, 190)
-        express(f, 7, 'GONE', 310, 230, ink=RED, delay=.1, end=late - .05)
-        express(f, 7, 'BOTH WAYS', 310, 200, ink=RED, delay=late - q[7][0])
-    elif i == 8:
+        express(f, 6, 'GONE', 310, 230, ink=RED, delay=.1, end=late - .05)
+        express(f, 6, 'BOTH WAYS', 310, 200, ink=RED, delay=late - q[6][0])
+    elif i == 7:
         k = ss((t - late + .1) / .5)
         f.view(mix(0, 4, k), mix(16, 20, k), mix(8.8, 10.0, k))
         carriage(f, t)
@@ -675,43 +652,11 @@ def draw(f):
                     p.box(-26, -5, 26, 10, CREAM, r=5)
                     word(p, "DON'T WASTE ME", 0, -1.4, 8.6, RED, fit=45)
         f.bloom(.5, 212)
-        express(f, 8, 'BUYS NOTHING', 275, 180, delay=.1, end=late - .05)
-        express(f, 8, 'STILL TALKS', 275, 190, ink=RED, delay=late - q[8][0])
-    elif i == 9:
-        n = 98 * cl((t - q[9][0] - .1) / 1.9)
-        f.view(0, 34, mix(8.6, 8.0, ss(f.since(9) / 2.6)))
-        f.sky([(f.cy - 1000 / f.z, '#a82a12'), (-20, '#e06a14'), (40, '#ffc51f'), (120, '#ffb800')])
-        with f.world() as p:                                                                                 # ninety-eight wagons on one switchback track
-            path = []
-            for row in range(8):
-                y, d = 86 - row * 13.4, 1 if row % 2 == 0 else -1
-                path += [(x * d, y) for x in np.linspace(-54, 54, 30)]
-                if row < 7:
-                    path += [(d * (54 + 6.7 * math.cos(u)), y - 6.7 + 6.7 * math.sin(u)) for u in np.linspace(math.pi / 2, -math.pi / 2, 12)[1:-1]]
-            path = np.array(path)
-            p.line([tuple(a) for a in path], '#7a1610', 4.2)
-            p.line([tuple(a) for a in path], '#ffe27a', 1.0, dash=[1.4, 1.4])
-            run = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(path, axis=0).T))])
-            head = mix(0, run[-1] * .99, cl((t - q[9][0] - .1) / 1.9))
-            step = run[-1] / 99.5
-            for k in range(98):
-                s = head - k * step
-                if s < 0:
-                    break
-                x, y = np.interp(s, run, path[:, 0]), np.interp(s, run, path[:, 1])
-                x2, y2 = np.interp(s + 1, run, path[:, 0]), np.interp(s + 1, run, path[:, 1])
-                a = math.degrees(math.atan2(y2 - y, x2 - x))
-                with p.at(x, y, a):
-                    p.box(-3.9, -2.9, 3.9, 2.9, BLACK if k else RED, r=.8)
-                    p.box(-3.1, -2.1, 3.1, 2.1, ('#fffdf2', '#ffd98a', '#ffb45a')[k % 3] if k else YEL, r=.5)
-                    p.line([(-1.8, .7), (1.8, .7)], BLACK, .5, .6)
-                    p.line([(-1.8, -.7), (.8, -.7)], BLACK, .5, .6)
-        f.bloom(.3, 230)
-        express(f, 9, f'{int(round(n))} RESULTS', 270, 190, ink=RED, delay=.1, end=late + .55)
-        express(f, 9, 'SAME PULL', 270, 200, delay=late - q[9][0] + .57)
-    elif i == 10:
-        s = f.since(10)
-        go = cl(s / max(.6, q[10][1] - q[10][0] - .15))
+        express(f, 7, 'BUYS NOTHING', 275, 180, delay=.1, end=late - .05)
+        express(f, 7, 'STILL TALKS', 275, 190, ink=RED, delay=late - q[7][0])
+    elif i == 2:
+        s = f.since(2)
+        go = cl(s / max(.6, q[2][1] - q[2][0] - .15))
         f.view(0, 26, 8.4)
         land(f, t, 2.6, low=-10)
         with f.world() as p:
@@ -731,25 +676,11 @@ def draw(f):
                 if n == int(pos + .5) or n == 4:
                     pass
         f.bloom(.4, 222)
-        express(f, 10, 'ONE MORE YEAR', 285, 175, delay=.1, end=late - .05)
-        express(f, 10, 'AND ANOTHER', 285, 180, ink=RED, delay=late - q[10][0])
-    elif i == 11:
-        k = ss((t - late + .15) / .6)
-        f.view(mix(0, 3, k), mix(12, 24, k), mix(9.0, 10.6, k))
-        carriage(f, t, calm=.6 * k)
-        with f.world() as p:
-            bigrider(p, -24, mix(-30, -26, k), 72, t, 1, 1 - ss(f.since(11, .3) / .6), look=mix(-14, 12, k))
-            if k > 0:                                                                                              # outside: birds, a road home
-                for n in range(6):
-                    x, y = 40 - ((t * 9 + n * 13) % 70), 44 + 7 * math.sin(n * 2.4)
-                    w = 2.6 * math.sin(t * 9 + n)
-                    p.line([(x - 3.4, y + w), (x, y), (x + 3.4, y + w)], BLACK, .8, k * cl((x + 14) / 8))
-        f.bloom(.45, 215)
-        express(f, 11, 'PUT IT AWAY', 285, 190, delay=.15, end=late - .05)
-        express(f, 11, 'LOOK OUT THERE', 285, 170, ink=RED, delay=late - q[11][0])
-    elif i in (12, 13):
-        leave = ss(f.since(13, .55) / 1.3) if i == 13 else 0
-        z = f.track([(12, (0, 8.6)), ((12, 1.6), (4, 9.3)), (13, (-8, 9.6))], 1.0)
+        express(f, 2, 'ONE MORE YEAR', 285, 175, delay=.1, end=late - .05)
+        express(f, 2, 'AND ANOTHER', 285, 180, ink=RED, delay=late - q[2][0])
+    elif i in (8, 9):
+        leave = ss(f.since(9, .55) / 1.3) if i == 9 else 0
+        z = f.track([(8, (0, 8.6)), ((8, 1.6), (4, 9.3)), (9, (-8, 9.6))], 1.0)
         f.view(z[0], 26, z[1])
         land(f, t, .05, low=-14, glow=(-18, 60))
         with f.world() as p:
@@ -768,23 +699,23 @@ def draw(f):
             platform(p, -14)
             p.box(-58, -14, -54, 74, BLACK)                                                                            # a signal
             p.disc(-56, 66, 9, BLACK)
-            p.disc(-56, 66, 6.4, '#3fae5a' if i == 12 else RED)
-            p.lamp(-56, 66, 22, (.4, 1, .5) if i == 12 else (1, .3, .2), .6)
-            if i == 12:
+            p.disc(-56, 66, 6.4, '#3fae5a' if i == 8 else RED)
+            p.lamp(-56, 66, 22, (.4, 1, .5) if i == 8 else (1, .3, .2), .6)
+            if i == 8:
                 rider(p, -24, -14, 56, '#1c5a8a', 1, ((-.12, .40), (.22, .56 + .02 * math.sin(t * 3))), bag=True, hat='#262c44')
                 k = ss((t - late) / .3)
                 for n in range(3):
                     word(p, '?', -26 + (n - 1) * 13, 48 + 3 * math.sin(t * 4 + n) + (4 if n == 1 else 0), 15 * k, (RED, BLACK, RED)[n], k)
             else:
-                walk = ss(f.since(13, .05) / .75)
+                walk = ss(f.since(9, .05) / .75)
                 rider(p, mix(9, -30, walk), -14, 58, '#1c5a8a', -1, ((-.14, .40), (.20, .40)), bag=True, hat='#262c44', step=math.sin(t * 11) * (walk < 1))
         if leave > 0:
             f.puffs(20 + 150 * leave ** 2, 0, 16, 26, 60, 10, CREAM, .6, .7, -30, seed=5)
         f.bloom(.45, 215)
-        if i == 12:
-            express(f, 12, 'WOULD YOU?', 290, 200, delay=late - q[12][0] - .2)
+        if i == 8:
+            express(f, 8, 'WOULD YOU?', 290, 200, delay=late - q[8][0] - .2)
         else:
-            express(f, 13, 'GET OFF HERE', 290, 185, ink=RED, delay=late - q[13][0] - .3)
+            express(f, 9, 'GET OFF HERE', 290, 185, ink=RED, delay=late - q[9][0] - .3)
 
 
 def cover(f):
@@ -794,7 +725,7 @@ def cover(f):
     smoke(f, 35, 74, .62)
     locomotive(f, .24)
     with f.world() as p:
-        ticket(p, -48, 74, 34, 'MOVIE', '$14', -12, CREAM, RED)
+        ticket(p, -48, 74, 34, 'NO REFUND', '$$$', -12, CREAM, RED)
     f.bloom(.5, 215)
     express(f, 0, 'STILL ON', 375, 210, still=True)
     express(f, 0, 'THE WRONG ONE', 575, 175, ink=RED, still=True)
@@ -816,12 +747,9 @@ def sound(m):
     chug(0, q[0][1] + .1)
     whistle(.05, 1.0, .55)
     m.fx(m.boom(1.8, 40), 0, .6)
-    chug(at(1), at(2), .16, .25)
-    m.fx(m.whoosh(1.4, 200, 2600), at(1) + .5, .5)
-    m.fx(m.ping(76, 1.), cue(q, 1), .4)
-    m.fx(m.flames(q[2][1] - at(2) + .3), at(2), 1.2)
-    m.fx(m.clank(190), at(2) + .35, .7)
-    m.fx(m.boom(1.8, 42), cue(q, 2), .8)
+    m.fx(m.flames(q[1][1] - at(1) + .3), at(1), 1.2)
+    m.fx(m.clank(190), at(1) + .35, .7)
+    m.fx(m.boom(1.8, 42), cue(q, 1), .8)
     for k in (.1, .45):
         m.fx(m.whoosh(.4, 300, 3000), at(3) + k - .1, .5)
         m.fx(m.knock(160), at(3) + k + .2, .8, k - .3)
@@ -830,36 +758,26 @@ def sound(m):
     m.fx(m.boom(1., 50), at(4) + .3, .5, -.4)
     for k in range(7):
         m.fx(m.ping((72, 76, 79, 84)[k % 4], .6), late + .12 * k, .3, .4)
-    m.fx(m.rush(.4, 400, 3000), at(5), .7)
-    m.fx(m.clank(120), at(5) + .27, 1.)
-    m.fx(m.boom(1.6, 40), at(5) + .27, .9)
     for k in range(33):
-        m.fx(m.knock(240 + 30 * (k % 5)), at(6) + .15 + .068 * k, .22, -.5)
+        m.fx(m.knock(240 + 30 * (k % 5)), at(5) + .15 + .068 * k, .22, -.5)
         if k < 28:
-            m.fx(m.knock(300 + 30 * (k % 4)), at(6) + .18 + .078 * k, .18, .5)
-    m.fx(m.bell(1.6, 523), cue(q, 6) + .1, .4)
-    m.fx(m.flames(q[7][1] - at(7) + .4), at(7), 1.4)
-    m.fx(m.whoosh(1.2, 200, 2000), at(7), .6)
-    late = cue(q, 8)
-    chug(at(8), at(9), .16, .16)
+            m.fx(m.knock(300 + 30 * (k % 4)), at(5) + .18 + .078 * k, .18, .5)
+    m.fx(m.bell(1.6, 523), cue(q, 5) + .1, .4)
+    m.fx(m.flames(q[6][1] - at(6) + .4), at(6), 1.4)
+    m.fx(m.whoosh(1.2, 200, 2000), at(6), .6)
+    late = cue(q, 7)
+    chug(at(7), at(8), .16, .16)
     for k in range(6):
         m.fx(m.rush(.18, 2500, 8000), late + .16 * k, .35, .4)
-    for k in range(20):
-        m.fx(m.tick(900 + 40 * k), at(9) + .1 + .095 * k, .35, (k % 5 - 2) * .2)
-    chug(at(9), at(10), .14, .2)
-    m.fx(m.bell(1.5, 659), cue(q, 9) + .5, .4)
-    d = (q[10][1] - at(10)) / 5
+    d = (q[2][1] - at(2)) / 5
     for k in range(5):
-        m.fx(m.whoosh(.4, 300, 4000 + 400 * k), at(10) + d * k, .6, (-1) ** k * .4)
-        m.fx(m.knock(130 - 12 * k), at(10) + d * k + .2, .8)
-    m.fx(m.rush(.4, 1500, 7000), at(11) + .3, .5)
+        m.fx(m.whoosh(.4, 300, 4000 + 400 * k), at(2) + d * k, .6, (-1) ** k * .4)
+        m.fx(m.knock(130 - 12 * k), at(2) + d * k + .2, .8)
+    m.fx(m.rush(1.8, 200, 900), at(8), .5)
+    m.fx(m.ping(74, 1.2), cue(q, 8), .45)
+    m.fx(m.bell(1.8, 440), at(9) + .05, .5)
     for k in range(4):
-        m.fx(m.ping((67, 71, 74, 79)[k], 1.6), cue(q, 11) + .12 * k, .3)
-    m.fx(m.rush(1.8, 200, 900), at(12), .5)
-    m.fx(m.ping(74, 1.2), cue(q, 12), .45)
-    m.fx(m.bell(1.8, 440), at(13) + .05, .5)
-    for k in range(4):
-        m.fx(m.knock(200), at(13) + .1 + .17 * k, .5)
-    whistle(at(13) + .7, .8, .4)
-    chug(at(13) + .7, at(14), .2, .4)
-    chug(at(14), m.seconds - .02, .18, .4)
+        m.fx(m.knock(200), at(9) + .1 + .17 * k, .5)
+    whistle(at(9) + .7, .8, .4)
+    chug(at(9) + .7, at(10), .2, .4)
+    chug(at(10), m.seconds - .02, .18, .4)
