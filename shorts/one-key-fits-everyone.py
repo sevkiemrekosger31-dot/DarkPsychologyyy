@@ -15,10 +15,10 @@ ID = 'one-key-fits-everyone'
 TOPIC = 'The Barnum effect and the identical personality reports'
 KIND = 'is it you'
 OBJECT = 'a door lock with no pins'
-TITLE = '39 Students Got the Same Personality Report. 34 Said It Fit.'
-ABOUT = ('Bertram Forer gave his class a personality test, then handed everyone the same text as a private result, taken largely from a newsstand astrology book. '
-         '34 of 39 students rated it 4 or 5 out of 5. Later reviews agree that vague, friendly statements are widely accepted, though they still argue about why. '
-         'The line about outgoing and shy is shortened from his text. The lock without pins is a picture.')
+TITLE = 'Your Horoscope Would Fit Your Worst Boss Too'
+ABOUT = ('It feels personal, and it would fit almost anybody. Bertram Forer gave his class a personality test, then handed everyone the same text as a private result, taken largely '
+         'from a newsstand astrology book. 34 of 39 students rated it 4 or 5 out of 5. Later reviews agree that vague, friendly statements are widely accepted, though they still argue '
+         'about why. The line about outgoing and shy is shortened from his text. The lock without pins is a picture.')
 TAGS = ['Dark Psychology', 'Barnum Effect', 'Personality Test', 'Horoscope', 'Psychology Facts']
 SOURCES = [
     ('39 students, identical sketches kept private, 34 of 39 ratings at 4 or 5, statements largely from a newsstand astrology book, every hand up at the first item (Forer, 1949)', 'https://raggeduniversity.co.uk/wp-content/uploads/2025/01/10.1037_h0059240.pdf'),
@@ -26,21 +26,17 @@ SOURCES = [
     ('Review: generic statements are reliably accepted, favorable ones more readily', 'https://cortecs.org/wp-content/uploads/2014/12/the-barnum-effect-in-personality-assessment-a-review-of-the-literature.pdf'),
 ]
 LINES = [
-    ('That personality quiz really *got* you.|It got *everybody.*', None, .28),
-    ('A professor once gave his class|a personality *test.*', None, .22),
+    ('That horoscope was about *you.*|And about everybody *else.*', None, .28),
+    ('A professor gave his class|a personality *test.*', None, .22),
     ('Each student got a report.|*Private,* he said.', None, .24),
-    ('Thirty-four out of *thirty-nine*|rated it four or *five* out of five.', None, .26),
-    ('Then he read a line *out loud.*|*Every* hand went up.', None, .28),
+    ('Thirty-four of *thirty-nine*|said it was a good *fit.*', None, .28),
     ('It was the *same* page.|Mostly from an *astrology* book.', None, .30),
-    ('So why did it fit so well?|Saw open the *lock.*', None, .40),
+    ('So why did it fit?|Saw open the *lock.*', None, .34),
     ('A real lock has *pins.*|The wrong key gets *stuck.*', None, .26),
     ('But read what is on this key:|at times *outgoing,* at times *shy.*', None, .28),
-    ('What could that ever bump into?|There are *no pins.*', None, .30),
-    ('It turns. And you think:|wow, that is *so me.*', None, .28),
-    ('The proof on the walls?|You *hung* it there yourself.', None, .28),
-    ('Fortune tellers *live* on this key.', None, .28),
-    ("So test it on somebody else.|Say, your *worst boss.*", None, .28),
-    ('Still turns? Then it opens *doors.*|It never knew *you.*', None, .30),
+    ('What could that bump into?|There are *no pins.*', None, .30),
+    ('So try it on somebody else.|Say, your *worst boss.*', None, .28),
+    ('Still *fits?*|Then it never knew *you.*', None, .30),
     ('But yours was *different,* right?', None, .08),
 ]
 MINT, BUTTER, SKYB, CORAL, LILAC, CREAM = '#a5dcc6', '#ffe19a', '#a9cfee', '#f7a79c', '#cbb8ea', '#fff5e2'
@@ -248,7 +244,9 @@ def front(f, tip, t, turn=0., open_=0., small=1.):
         p.poly(curve([(-28.2, -12.2), (-26.8, 28.6), (-10, 32.6), (8, 30.8), (28, 33.0), (40.6, 28.4), (39.8, 8), (41.0, -11.8), (24, -14.2), (4, -12.4), (-14, -14.6)], 8), '#7a4356')
         if small > 0:
             for n in range(6):
-                door(p, -40 + n * 16, -47.6, 9.4, 22, PASTEL[(n * 2 + 1) % 5], lamp=False, key_=True)
+                k = eo(cl(small * 1.6 - .1 * n))
+                if k > .06:
+                    door(p, -40 + n * 16, -47.6, 9.4 * min(1, .4 + .6 * k), 22 * k, PASTEL[(n * 2 + 1) % 5], lamp=False, key_=True)
     f.c0 = f.cx, f.cy, f.z
     f.view((f.cx - 8) / .8, (f.cy - 1) / .8, f.z * .8, f.mid)
     lock(f, tip, turn=turn, t=t)
@@ -626,11 +624,11 @@ def plate(f, i, text, y=330, size=170, delay=.05, tone=CREAM, ink=PLUM, until=No
 # --- the film ---------------------------------------------------------------------------------------------------------
 def draw(f):
     i, t, q = f.i, f.t, f.q
-    if i in (0, 15):
-        z = mix(10.2, 10.5, ss(t / 2.6)) if i == 0 else mix(12.4, 10.2, ss(f.since(15) / 1.2))
-        f.view(-4 if i == 0 else mix(0, -4, ss(f.since(15) / 1.2)), 5.5, z, 960)
+    if i in (0, 11):
+        near = 1 - ss((t - cue(q, 0) + .2) / .8) if i == 0 else ss(f.since(11) / 1.2)                # one lock first, then everybody's doors
+        f.view(-4, mix(5.5, 9, near), mix(10.1, 11.3, near), 960)
         glide = 25.5 + 4 * math.sin((t if i == 0 else t - f.total) * 3.2)
-        front(f, glide, t)
+        front(f, glide, t, small=1 - near)
         f.bloom(.25, 236)
         if i == 0:
             plate(f, 0, "IT'S SO YOU", 352, 185, delay=-1)
@@ -655,22 +653,14 @@ def draw(f):
         plate(f, 3, '34 OF 39', 285, 200, delay=.1)
     elif i == 4:
         late = cue(q, 4)
-        k = ss((t - late + .1) / .4)
-        f.view(400, mix(30, 11, k), mix(15.6, 10.5, k))
-        f.shake(4 * max(0, 1 - abs(t - late - .2) / .2))
-        classroom(f, t, hands=ss((t - late + .05) / .5), board='LINE ONE', page=True)
-        f.bloom(.25, 236)
-        plate(f, 4, 'EVERY HAND', 285, 180, delay=late - q[4][0] + .1)
+        f.view(1200, 1, mix(10.0, 10.5, f.k(4, 0, 2.5)))
+        sky_book(f, t, cl(f.since(4, .1) / (late - q[4][0])), ss((t - late + .05) / .45))
+        f.bloom(.3, 226)
+        plate(f, 4, 'SAME PAGE' if t < late else 'NOT ABOUT YOU', 285, 170, delay=.15 if t < late else late - q[4][0] + .1, tone=CREAM if t < late else TOMATO, ink=PLUM if t < late else CREAM)
     elif i == 5:
         late = cue(q, 5)
-        f.view(1200, 1, mix(10.0, 10.5, f.k(5, 0, 2.5)))
-        sky_book(f, t, cl(f.since(5, .1) / (late - q[5][0])), ss((t - late + .05) / .45))
-        f.bloom(.3, 226)
-        plate(f, 5, 'SAME PAGE' if t < late else 'NOT ABOUT YOU', 285, 170, delay=.15 if t < late else late - q[5][0] + .1, tone=CREAM if t < late else TOMATO, ink=PLUM if t < late else CREAM)
-    elif i == 6:
-        late = cue(q, 6)
         cut = cl((t - late - .05) / .75)
-        f.view(-3, 9, mix(10.8, 12.6, ss(f.since(6) / 2.2)), 930)
+        f.view(-3, 9, mix(10.8, 12.6, ss(f.since(5) / 2.2)), 930)
         f.shake(4 * (0 < cut < 1))
         hall(f)
         with f.world() as p:
@@ -699,10 +689,10 @@ def draw(f):
             f.burst(mix(-44, 42, n / 3.4), 11, late + .05 + .19 * n, 22, 60, '#ffe9a8', .7, .6, seed=n, gravity=90, up=False)
         f.bloom(.3, 230)
         if t < late:
-            plate(f, 6, 'BUT WHY?', 285, 190, delay=.1)
-    elif i == 7:
-        late = cue(q, 7)
-        push = eo(cl((t - q[7][0] - .1) / 1.0))
+            plate(f, 5, 'BUT WHY?', 285, 190, delay=.1)
+    elif i == 6:
+        late = cue(q, 6)
+        push = eo(cl((t - q[6][0] - .1) / 1.0))
         jam = ss((t - late + .1) / .15)
         tip = mix(-36, 30, push) if t < late - .1 else 30 - 3.2 * abs(math.sin((t - late) * 13)) * math.exp(-(t - late) * .9)
         f.view(mix(-3, 0, push), 12, mix(11.4, 13.8, push))
@@ -714,12 +704,12 @@ def draw(f):
                 p.box(-60 + k * 14, -80, -53 + k * 14, 100, '#ffffff', .13)
         lock(f, tip, (3.9, 3.8, 1.3, 4.0, 1.2), '#8b8fa8', full=True, jam=jam)
         f.bloom(.25, 236)
-        plate(f, 7, '5 PINS' if t < late - .1 else 'STUCK', 290, 200, delay=.15 if t < late - .1 else late - q[7][0] - .05, tone=CREAM if t < late - .1 else TOMATO, ink=PLUM if t < late - .1 else CREAM)
-    elif i == 8:
-        late = cue(q, 8)
-        turnover = late + (q[8][1] - late) * .52
+        plate(f, 6, '5 PINS' if t < late - .1 else 'STUCK', 290, 200, delay=.15 if t < late - .1 else late - q[6][0] - .05, tone=CREAM if t < late - .1 else TOMATO, ink=PLUM if t < late - .1 else CREAM)
+    elif i == 7:
+        late = cue(q, 7)
+        turnover = late + (q[7][1] - late) * .52
         flip = ss((t - turnover + .12) / .28)
-        f.view(0, 3, mix(9.6, 11.0, f.k(8, 0, 2.6)))
+        f.view(0, 3, mix(9.6, 11.0, f.k(7, 0, 2.6)))
         dark = flip
         f.sky([(f.cy - 900 / f.z, mix_hex('#7fc7ae', '#2f2560', dark)), (f.cy + 960 / f.z, mix_hex('#d6f2e6', '#7a6ac0', dark))])
         with f.world() as p:
@@ -728,10 +718,10 @@ def draw(f):
                 p.poly([(0, 6), (150 * math.cos(u), 6 + 150 * math.sin(u)), (150 * math.cos(u + .2), 6 + 150 * math.sin(u + .2))], '#ffffff', .12)
             closeup(p, t, flip)
         f.bloom(.25, 236)
-        plate(f, 8, 'BOTH ARE TRUE', 270, 150, delay=turnover - q[8][0] + .15)
-    elif i == 9:
-        late = cue(q, 9)
-        push = eo(cl((t - q[9][0] - .15) / 1.3))
+        plate(f, 7, 'BOTH ARE TRUE', 270, 150, delay=turnover - q[7][0] + .15)
+    elif i == 8:
+        late = cue(q, 8)
+        push = eo(cl((t - q[8][0] - .15) / 1.3))
         f.view(mix(-6, 0, push), mix(9, 13, ss((t - late + .2) / .5)), mix(11.4, 15.0, ss((t - late + .2) / .5)))
         f.sky([(f.cy - 900 / f.z, '#8ccab3'), (f.cy + 960 / f.z, '#fbe9d2')])
         with f.world() as p:
@@ -746,66 +736,27 @@ def draw(f):
                     a = k * (.55 + .45 * math.sin(t * 8 - n * .8))
                     p.box(x - 2.2, 4, x + 2.2, 24, None, a, edge=TOMATO, ew=.55, r=.8)
         f.bloom(.3, 230)
-        plate(f, 9, 'NO PINS', 290, 205, delay=late - q[9][0], tone=TOMATO, ink=CREAM)
-    elif i == 10:
-        late = cue(q, 10)
-        turn = ss(f.since(10, .05) / .45)
-        k = ss((t - late + .15) / .5)
-        if k < .5:
-            f.view(2, 8, mix(12.0, 13.4, turn) + 10 * k)
-            f.sky([(f.cy - 900 / f.z, '#8ccab3'), (f.cy + 960 / f.z, '#fbe9d2')])
-            with f.world() as p:
-                p.lamp(0, 10, 80, (1, .95, .6), .55 * turn)
-            lock(f, 30, turn=turn * .999)
-        else:                                                                             # a mirror that says yes
-            f.view(1600, 8, mix(9.4, 11.4, k))
-            f.sky([(f.cy - 900 / f.z, '#d98a7c'), (f.cy + 960 / f.z, '#ffe3d3')])
-            with f.world() as p:
-                for n in range(18):
-                    u = 2 * math.pi * n / 18 + t * .2
-                    p.poly([(1600, 14), (1600 + 140 * math.cos(u), 14 + 140 * math.sin(u)), (1600 + 140 * math.cos(u + .17), 14 + 140 * math.sin(u + .17))], '#ffffff', .22)
-                p.disc(1600, 13, 35, PLUM, .2, squash=1.25)
-                p.disc(1600, 14, 34, BRASS, edge=PLUM, ew=.9, squash=1.25)
-                p.disc(1600, 14, 30.6, p.shade(1580, 46, 1620, -20, [(0, '#f4fbff'), (1, '#a9cfee')]), edge=PLUM, ew=.6, squash=1.25)
-                with p.clip([(1600 + 30 * math.cos(u), 14 + 37.6 * math.sin(u)) for u in np.linspace(0, 2 * math.pi, 50)]):
-                    pupil(p, 1600, -30 + abs(2.4 * math.sin(t * 8)), 58, 1, False, tone=TOMATO, wide_=1.1, arms=(((.36, .58), (.12, .50)), ((-.36, .58), (-.12, .46))))
-                    p.poly([(1572, 50), (1584, 56), (1566, 0), (1560, 4)], '#ffffff', .35)
-                for n in range(7):
-                    v = (t * .55 + n / 7) % 1
-                    heart(p, 1600 + 40 * math.sin(n * 2.6), -18 + 66 * v, 3.4 * (1 - .4 * v), TOMATO, 1 - v)
-        f.bloom(.25, 236)
-        plate(f, 10, 'THAT IS ME!', 285, 180, delay=late - q[10][0] + .25)
-    elif i == 11:
-        late = cue(q, 11)
-        f.view(1600, 8, mix(10.6, 11.2, f.k(11, 0, 2.4)))
-        my_room(f, t, cl(f.since(11, -.1) / (q[11][1] - q[11][0] + .1)))
-        f.bloom(.25, 236)
-        plate(f, 11, 'YOUR PROOF', 270, 170, delay=late - q[11][0])
-    elif i == 12:
-        f.view(2000, mix(10, 8, f.k(12, 0, 2)), mix(10.2, 10.9, f.k(12, 0, 2.2)))
-        teller(f, t, cl(f.since(12, .7) / .5))
-        f.bloom(.4, 222)
-        plate(f, 12, 'ONE KEY FOR ALL', 285, 150, delay=.35)
-    elif i == 13:
-        late = cue(q, 13)
-        go = q[13][1] - .42
-        tip = mix(-52, 30, eo(cl((t - q[13][0] - .1) / 1.1)))
+        plate(f, 8, 'NO PINS', 290, 205, delay=late - q[8][0], tone=TOMATO, ink=CREAM)
+    elif i == 9:
+        late = cue(q, 9)
+        go = q[9][1] - .42
+        tip = mix(-52, 30, eo(cl((t - q[9][0] - .1) / 1.1)))
         turn = ss((t - go + .30) / .24)
         open_ = ss((t - go) / .35)
-        f.view(2400, mix(10, 6, f.k(13, 0, 2)), mix(10.4, 12.4, f.k(13, 0, 2.4)))
+        f.view(2400, mix(10, 6, f.k(9, 0, 2)), mix(10.4, 12.4, f.k(9, 0, 2.4)))
         boss(f, t, tip, turn, open_)
         f.bloom(.25, 236)
         if open_ <= 0:
-            plate(f, 13, 'TRY IT HERE', 250, 160, delay=.2)
+            plate(f, 9, 'TRY IT HERE', 250, 160, delay=.2)
         else:
-            plate(f, 13, 'IT FITS HIM TOO', 250, 150, delay=go - q[13][0] + .02, tone=TOMATO, ink=CREAM)
+            plate(f, 9, 'IT FITS HIM TOO', 250, 150, delay=go - q[9][0] + .02, tone=TOMATO, ink=CREAM)
     else:
-        late = cue(q, 14)
-        u = cl(f.since(14, .05) / 1.5)
-        f.view(0, -4, mix(16.5, 10.2, ss(f.since(14) / 1.4)))
+        late = cue(q, 10)
+        u = cl(f.since(10, .05) / 1.5)
+        f.view(0, -4, mix(16.5, 10.2, ss(f.since(10) / 1.4)))
         all_doors(f, t, u)
         f.bloom(.25, 236)
-        plate(f, 14, 'NOT YOU' if t > late else 'THEY ALL OPEN', 285, 210 if t > late else 160, delay=late - q[14][0] if t > late else .35, tone=TOMATO if t > late else CREAM, ink=CREAM if t > late else PLUM)
+        plate(f, 10, 'NOT YOU' if t > late else 'THEY ALL OPEN', 285, 210 if t > late else 160, delay=late - q[10][0] if t > late else .35, tone=TOMATO if t > late else CREAM, ink=CREAM if t > late else PLUM)
 
 
 def cover(f):
@@ -853,55 +804,40 @@ def sound(m):
         m.fx(m.ping(67 + (0, 4, 7, 12)[k % 4] + k // 12, .3), at(3) + (end - at(3)) * k / 36, .22, k / 17 - 1)
     m.fx(m.bell(1.5, 880), end, .5)
     late = cue(q, 4)
-    m.fx(m.rush(.7, 500, 4200), late, .8)
-    m.fx(m.crowd(1.3), late + .1, .7)
-    m.fx(m.boom(1.4, 46), late + .1, .6)
-    late = cue(q, 5)
-    m.fx(m.rush(max(.6, late - at(5)), 1500, 8000), at(5) + .1, .5)
+    m.fx(m.rush(max(.6, late - at(4)), 1500, 8000), at(4) + .1, .5)
     m.fx(m.knock(140), late + .1, .9)
     for k in range(5):
         m.fx(m.ping((79, 83, 86, 91, 95)[k], 1.0), late + .15 + .09 * k, .3, k * .2 - .4)
-    late = cue(q, 6)
+    late = cue(q, 5)
     for k in range(10):
         m.fx(m.rush(.08, 2600, 9500), late + .06 + .075 * k, .75, k * .1 - .5)
     m.fx(m.clank(170), late + .85, .9)
-    late = cue(q, 7)
+    late = cue(q, 6)
     for k in range(5):
-        click(at(7) + .25 + .13 * k, .7, 600)
+        click(at(6) + .25 + .13 * k, .7, 600)
     m.fx(m.knock(85), late - .08, 1.)
     for k in range(5):
         m.fx(m.clank(300), late + .02 + .19 * k, .6, (-1) ** k * .2)
-    late = cue(q, 8)
-    m.fx(m.whoosh(.5, 300, 3000), at(8) - .1, .4)
+    late = cue(q, 7)
+    m.fx(m.whoosh(.5, 300, 3000), at(7) - .1, .4)
     m.fx(m.bell(1.4, 1318), late + .05, .4)
-    turnover = late + (q[8][1] - late) * .52
+    turnover = late + (q[7][1] - late) * .52
     m.fx(m.whoosh(.35, 700, 6000), turnover - .15, .7)
     m.fx(m.bell(1.6, 523), turnover + .1, .5)
-    m.fx(m.rush(1.2, 700, 2600), at(9) + .15, .5)
-    late = cue(q, 9)
+    m.fx(m.rush(1.2, 700, 2600), at(8) + .15, .5)
+    late = cue(q, 8)
     for k in range(5):
         m.fx(m.ping(60, .9), late + .05 + .10 * k, .5, k * .3 - .6)
     m.fx(m.boom(1.8, 42), late, .7)
-    click(at(10) + .2, .9, 360)
-    m.fx(m.clank(210), at(10) + .45, .9)
-    late = cue(q, 10)
-    for k in range(6):
-        m.fx(m.bell(.9, (784, 988, 1175)[k % 3]), late + .2 + .08 * k, .3, (-1) ** k * .4)
-    for k in range(int((q[11][1] - at(11)) / .35)):
-        m.fx(m.knock(330), at(11) + .1 + .35 * k, .7, (-1) ** (k // 2) * .4)
-        m.fx(m.clank(700), at(11) + .1 + .35 * k, .2)
-    for k in range(9):
-        m.fx(m.ping(72 + (k * 5) % 13, 1.4), at(12) + .05 + .17 * k, .28, (k % 3 - 1) * .5)
-    m.fx(m.rush(1.8, 300, 1400), at(12), .3)
-    go = q[13][1] - .42
+    go = q[9][1] - .42
     for k in range(5):
-        click(at(13) + .3 + .14 * k, .5, 560)
+        click(at(9) + .3 + .14 * k, .5, 560)
     m.fx(m.clank(200), go - .1, .9)
     creak(go, .5, .7)
     m.fx(m.horn(.7, 139), go + .12, .7)
     for k in range(16):
-        click(at(14) + .1 + 1.4 * (k / 16) ** .8, .45, 420 + 45 * (k * 5 % 7))
-    creak(at(14) + .2, 1.0, .4)
-    m.fx(m.boom(1.8, 40), cue(q, 14), .8)
+        click(at(10) + .1 + 1.4 * (k / 16) ** .8, .45, 420 + 45 * (k * 5 % 7))
+    creak(at(10) + .2, 1.0, .4)
+    m.fx(m.boom(1.8, 40), cue(q, 10), .8)
     for k in range(3):
-        click(at(15) + .1 + .33 * k, .5, 500)
+        click(at(11) + .1 + .33 * k, .5, 500)
