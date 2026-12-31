@@ -1449,7 +1449,7 @@ def s_re2(f, t):
     k = f.k(f.i, .15, .3)
     sink = f.k(f.i, .45, .3)
     with f.world() as p:
-        M.man(p, .2, 0, 6.2 - .5 * sink, top=BLUE, wear='shirt', hair='#2a1a14', grow=1.18, lean=34 * sink, nod=6 * sink, near=(2.6, 1.9), far=(2.2, 1.7), step=.22 * sink)
+        M.man(p, .2, .28 * sink, 6.2 - .5 * sink, top=BLUE, wear='shirt', hair='#2a1a14', grow=1.18, lean=34 * sink, nod=6 * sink, near=(2.6, 1.9), far=(2.2, 1.7), step=.22 * sink)
         with p.at(mix(.2, 1.35, sink), mix(12, 5.2 - .55 * sink, k * k), -20 * sink):
             ironblock(p, 0, 0, .92)
         coatman(p, -8.2, 0, 6.3)
@@ -2086,7 +2086,7 @@ def s_tv9(f, t):
             p.line([(x + 1.6, 5.2), (x + 3.6, 0)], '#a87a48', .24)
             M.words(p, 'PROP', x, 6.4, 1.3, '#4a3220', .8, turn=-6)
         p.box(5.0, 0, 6.6, 1.6, '#5a3626', edge='#2e1a12', ew=.06)
-        M.man(p, 5.8, .15, 5.7, top='#3f9ad0', legs='#3a4450', hair='#6a5a50', sit=True, near=(7.05, 3.75 + .15 * math.sin(f.t * 2)), far=(6.9, 2.9), nod=-6, wear='suit', tie='#ffd25a', lean=-6)
+        M.man(p, 5.8, 0, 5.7, top='#3f9ad0', legs='#3a4450', hair='#6a5a50', sit=True, near=(7.05, 3.75 + .15 * math.sin(f.t * 2)), far=(6.9, 2.9), nod=-6, wear='suit', tie='#ffd25a')
         p.box(6.95, 3.55 + .15 * math.sin(f.t * 2), 7.45, 4.15 + .15 * math.sin(f.t * 2), '#fffaf0', edge='#8a7a6a', ew=.04)
         for k in range(3):
             u = (f.t * .5 + k / 3) % 1
@@ -3076,7 +3076,7 @@ def s_ru10(f, t):
     with f.world() as p:
         ang = math.degrees(math.atan2(M.RISE, M.TREAD))
         atom(p, x + 5.8, y + 7.0, 1.7, f.t * .5, '#ffe6a0')               # a kind night-light
-        with p.at(x, y + .75, ang):
+        with p.at(x, y + .42, ang):
             bed(p, 0, 0)
             p.disc(-2.7, 2.72, .46, M.SKIN, squash=1.0)
             p.poly(curve([(-3.15, 2.6), (-3.2, 3.1), (-2.7, 3.3), (-2.25, 3.05), (-2.6, 2.95), (-2.9, 2.6)], 6), M.HAIR)
@@ -3937,11 +3937,12 @@ def s_you7(f, t):
     with f.world() as p:
         office(p, f)
         p.box(-30, -14, 30, -.5, p.shade(0, 0, 0, -9, [(0, '#3a2450'), (1, '#120a20')]))
-        hole = 3.9 * k
-        for n in range(8):                                                         # under the carpet: stairs
-            x, y = -9.0 + 2.25 * n, -7.0 + .82 * n
-            p.box(x, y - 6, x + 2.3, y, '#4a2f66', edge='#170c26', ew=.05)
-            p.line([(x, y), (x + 2.3, y)], M.heat(3 + 2 * n), .12)
+        hole = 3.45 * k
+        p.box(-hole, -1, hole, 0, '#2a1a3a')
+        for n in range(-5, 2):                                                     # under the carpet: stairs, and you stand on one
+            x, y = -1.15 + 2.3 * n, -1.25 + .82 * n
+            p.box(x, y - 9, x + 2.33, y, '#4a2f66', edge='#170c26', ew=.05)
+            p.line([(x, y), (x + 2.3, y)], M.heat(12 + 2 * n), .14)
         for s in (-1, 1):
             p.box(s * hole if s > 0 else -30, -.5, 30 if s > 0 else s * hole, 0, '#8fa0b0')
             p.box(s * hole if s > 0 else -30, -.95, 30 if s > 0 else s * hole, -.5, '#5a6a7a')
@@ -3950,8 +3951,6 @@ def s_you7(f, t):
         M.desk(p, 6.4, 0, 4.0, 2.5, '#d8b890')
         laptop(p, 6.3, 2.5)
         M.man(p, 0, -1.25 * k, 5.9, nod=26 * f.k(f.i, 1.1, .3), near=(1.1, 3.7 - 1.25 * k), far=(-1.1, 3.5 - 1.25 * k))
-        if k > 0:
-            p.box(-1.6, -1.25 * k - .24, 1.6, -1.25 * k, '#8e78a8', edge='#170c26', ew=.05)
     f.bloom(.5, 200)
     f.big(f.i, 'LOOK DOWN', 150, 130, GOLD, delay=1.2)
 
