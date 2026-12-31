@@ -4116,31 +4116,43 @@ def draw(f):
     fn(f, i0)
 
 
+def stick_mask(p, x, y, s, turn=0., tone='#f4f1ea'):
+    """A smiling stage mask on a stick, held up in front of a face. s: half its height."""
+    with p.at(x, y, turn, s):
+        p.line([(0, -.8), (.04, -2.5)], '#2a2220', .20)
+        p.line([(0, -.8), (.04, -2.5)], '#c9a25a', .11)
+        shape = curve([(-.72, .62), (0, .92), (.72, .62), (.66, -.25), (0, -1.02), (-.66, -.25)], 9)
+        p.poly(shape, p.shade(-.7, .6, .7, -.8, [(0, '#ffffff'), (.6, tone), (1, '#b9b6b4')]), edge='#1c1a22', ew=.09)
+        for k in (-1, 1):
+            p.poly(curve([(k * .12, .20), (k * .34, .42), (k * .56, .22), (k * .34, .14)], 6), '#1c1a22')
+        p.poly(curve([(-.46, -.22), (0, -.40), (.46, -.22), (.26, -.62), (0, -.72), (-.26, -.62)], 7), '#1c1a22')
+
+
 def cover(f):
-    """He holds up the wire of the telephone: it was never connected. The wall behind him is only painted."""
-    f.view(0, 3.2, 118)
-    f.art(T.brick(), -40, -14, tone=(.62, .5, .56))
-    f.art(T.flat(-5, 5, 'mid'), 5.6, -3.2, scale=1.05)
+    """A crowd of gray people behind smiling masks, and one man in full color who does not know it."""
+    f.view(0, 3.9, 118)
+    f.sky([(-2, '#1a2030'), (4, '#39425a'), (9, '#141926')])
     with f.world() as p:
-        p.box(-.1, -5, .4, 11, '#e0bc84', edge='#4a3218', ew=.07)
-        T.spot(p, 2.6, -1.6, 11, 3.0, .30)
-        T.gent(p, 2.35, -3.3, 9.6, suit=T.MARK, tie='#3f7fa8', hat='boater', pants='#cdbb90', hair='#7a4a24', face=1, arms=((2, 52), (-50, -8)))
-        p.box(.9, -6, 9, .55, p.shade(0, .5, 0, -4, [(0, '#8a5634'), (1, '#3a1c10')]), edge='#24100a', ew=.1)
-        p.box(.7, .22, 9.2, .66, '#c07a48', edge='#24100a', ew=.06)
-        T.phone(p, 6.0, .62, 2.5)
-        path = curve([(6.7, .82), (7.95, .95), (8.15, 2.4), (7.5, 3.9), (6.2, 4.3), (4.95, 4.55), (4.62, 5.3), (4.9, 6.2)], 12, False)
-        p.line(path, '#0c0707', .44)
-        p.line(path, '#d8843c', .28)
-        p.disc(4.72, 5.12, .30, T.SKIN, edge=T.tint(T.SKIN, .62), ew=.05)
-        p.lamp(4.95, 6.5, 2.4, (1, .20, .10), .85)
-        for d in (-.75, -.28, .22, .72):
-            p.line([(4.9, 6.15), (4.94 + d * .6, 6.7), (4.95 + d, 7.0 - .25 * abs(d))], '#8a1a10', .22)
-            p.line([(4.9, 6.15), (4.94 + d * .6, 6.7), (4.95 + d, 7.0 - .25 * abs(d))], '#ffdf9a', .13)
-    f.bloom(.6, 178)
-    f.s.text('NOTHING', 452, 330, 250, WHITE, outline=.07, fit=800)
-    f.s.text('WAS REAL', 452, 575, 250, WHITE, outline=.07, fit=800)
-    f.s.pill(66, 690, 772, 230, (.78, .10, .14), 1, 34)
-    f.s.text('HE PAID $25,000', 452, 855, 150, WHITE, outline=.05, fit=700)
+        p.lamp(0, 5.2, 9.5, (1, .72, .36), .75)
+
+        def extra(x, y, h, n, face, low=False):
+            far = h < 8
+            g = T.tint(('#7d8290', '#6c7180', '#8a8f9c', '#747988')[n % 4], .60 if far else 1.)
+            up, fore = (-50, 20) if low else (-75, 92)                             # the hand that holds the stick
+            hx = -.012 + .158 * math.cos(math.radians(up)) + .172 * math.cos(math.radians(fore))
+            hy = .762 + .158 * math.sin(math.radians(up)) + .172 * math.sin(math.radians(fore))
+            T.gent(p, x, y, h, suit=g, tie='#4a4e5a', hat=('fedora', 'cap')[n % 2], hatc=T.tint(g, .62), skin=T.tint('#a9adb8', .66 if far else 1.), hair='#4a4e5a', face=face, arms=((up, fore), (-96, -90)))
+            hx, hy, r = x + face * h * hx, y + h * hy, h * .100
+            stick_mask(p, hx + face * .012 * h, hy + 1.32 * r, r, -4 * face, '#a9a9b0' if far else '#f4f1ea')
+            p.disc(hx, hy, h * .031, T.tint('#a9adb8', .66 if far else 1.), edge='#3a3e4a', ew=.05)
+        for n, x in enumerate((-7.4, -5.0, -2.6, 2.6, 5.0, 7.4)):
+            extra(x, -2.0, 7.6, n, 1 if x < 0 else -1)
+        p.lamp(0, 3.0, 6.0, (1, .80, .45), .45)
+        for n, x in enumerate((-6.9, -4.3, 4.3, 6.9)):
+            extra(x, -5.2, 10.2, n + 1, 1 if x < 0 else -1, n in (1, 2))
+        T.gent(p, -.15, -6.2, 11.7, suit='#1f8f86', tie='#e8412c', hat='boater', hatc='#f2c14e', pants='#17645e', hair='#7a3f1c', face=1, vest='#fff6e2', arms=((-74, -30), (-112, -70)))
+    f.bloom(.35, 205)
+    f.s.text('NOTHING WAS REAL', 960, 262, 290, WHITE, outline=.075, fit=1800)
 
 
 def sound(m):
