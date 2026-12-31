@@ -15,7 +15,7 @@ TOPIC = 'The failed prophecy of 1954 and the observers inside the group'
 KIND = 'case file'
 OBJECT = 'a flying saucer with a living room inside'
 TITLE = 'Almost a Third of This UFO Cult Were Undercover Researchers'
-ABOUT = ('In December 1954 a small group near Chicago waited for a flying saucer. When Prophecy Fails (1956) made the night famous. A 2025 paper by Thomas Kelly, based on the '
+ABOUT = ('In December 1954 a small group near Chicago waited for a flying saucer, and at times almost a third of it were secret observers. When Prophecy Fails (1956) made the night famous. A 2025 paper by Thomas Kelly, based on the '
          'researchers\' own archive, says observers steered the group and that the faithful soon scattered. Other scholars agree about the ethics but think the wider idea, '
          'cognitive dissonance, survives. The saucer with a hidden deck is a picture.')
 TAGS = ['Dark Psychology', 'Cults', 'When Prophecy Fails', 'Cognitive Dissonance', 'Psychology Facts', 'UFO']
@@ -25,7 +25,7 @@ SOURCES = [
     ('Observers about a third of the membership, and a historian who disagrees with parts of the critique', 'https://thedebrief.org/alarm-bells-went-off-new-research-takes-a-critical-look-at-the-landmark-ufo-cult-study-when-prophecy-fails/'),
 ]
 LINES = [
-    ("You dig in when you're *wrong.*|A *UFO cult* proved it.", None, .28),
+    ('Almost a *third* of this UFO cult|was *undercover.*', None, .28),
     ('December 1954, near Chicago.|A woman says a great *flood* is coming.', 'December, nineteen fifty-four, near Chicago. A woman says a great flood is coming.', .22),
     ('But at *midnight,* a visitor will knock|and lead the faithful to a *saucer.*', None, .26),
     ('So they pull the *metal*|out of their clothes. Even zippers.', None, .28),
@@ -33,13 +33,13 @@ LINES = [
     ('Near five in the morning, a new message:|your light *saved the world.*', None, .30),
     ('A famous book told the rest.|The proof failed, and the faith *grew.*', None, .32),
     ('Now look under the *carpet.*', None, .50),
-    ('Almost a *third* of the members|were undercover *researchers.*', None, .28),
+    ('The spies were *psychologists,*|and observers they *paid.*', None, .28),
     ('The leader even took one of them|for a *holy messenger.*', None, .28),
     ("In 2025, someone read the scientists' notes.|One observer had *faked* visions.", "In twenty twenty-five, someone read the scientists' notes. One observer had faked visions.", .30),
     ('And that growing faith?|The group soon fell *apart.*', None, .30),
     ('People do cling to bad ideas.|But this was never *clean* proof.', None, .30),
     ('So when a whole room is certain,|ask who *sent* them.', None, .32),
-    ('Did that change your mind?|Careful. *Usually...*', None, .08),
+    ('Because that *night...*', None, .08),
 ]
 INK, NIGHT, PINE, MINT, PALE, MUSTARD, CREAM, CORAL, OLIVE, BARK = '#07100e', '#0b1f1b', '#17443a', '#7dffc4', '#d9ffe9', '#f2b632', '#f7ecc9', '#ef6148', '#6f7a34', '#4a2d1c'
 SKINS = ('#efc39a', '#b87a4e', '#f6d6b4', '#8a5533')
