@@ -14,7 +14,7 @@ ID = 'crossed-out-price'
 TOPIC = 'Anchoring and the crossed-out price'
 KIND = 'everyday trap'
 OBJECT = 'a price tag with an anchor under it'
-TITLE = "The Crossed-Out Price Isn't There for You to Pay"
+TITLE = 'Why $80 Suddenly Feels Cheap'
 ABOUT = ('A number you see first drags your next guess along, even when it is random. In the famous wheel study of Tversky and Kahneman (1974), a 10 or a 65 moved the median '
          'answer from 25 to 45. Anchoring held up when 36 labs repeated other anchoring questions. The store numbers come from one US brand in a 2018 working paper. '
          'The sea is a picture of the idea, and $200 and $80 are only an example.')
@@ -32,11 +32,7 @@ LINES = [
     ('Now look *under* the tag.', None, .46),
     ('The old price is an *anchor.*|Your guess is the *boat.*', None, .28),
     ('Two psychologists showed it|with a *rigged* wheel.', None, .24),
-    ('It could only stop on *ten,*|or on *sixty-five.*', None, .28),
-    ('Next question: what percent|of the UN is *African* nations?', None, .28),
-    ('After a ten, the middle answer was *twenty-five.*|After sixty-five? *Forty-five.*', None, .32),
-    ('That wheel knew *nothing.*|It pulled them *anyway.*', None, .28),
-    ('Even *money* for good answers|did not cut the *chain.*', None, .28),
+    ('The number it hit meant *nothing.*|It pulled their guesses *anyway.*', None, .28),
     ("Now one brand's *outlet* stores.|Some old prices were *made up.*", None, .24),
     ('For each extra dollar on them,|shoppers paid *77 cents* more.', 'For each extra dollar on them, shoppers paid seventy-seven cents more.', .34),
     ('So cover it with your *thumb.*', None, .24),
@@ -456,53 +452,22 @@ def draw(f):
         f.bloom(.35, 222)
         if t > late - .1:
             f.big(3, 'YOUR GUESS', 330, 200, (1, .82, .25), delay=late - q[3][0] - .05)
-    elif i in (4, 5):
-        a, b = q[4][0], q[5][0]
-        ten, sixty = cue(q, 5) - .32, q[5][1] - .32
-        if t < ten + .22:
-            ang = spin(t, a - .6, ten, 10, 3)
-        else:
-            ang = spin(t, ten + .22, sixty, 65, 1)
-        close = ss((t - b) / .5)
-        f.view(300, mix(26, 41, close), mix(12.6, 17.5, close) + .5 * f.since(i))
-        f.shake(8 * max(0, 1 - abs(t - ten - .03) / .1) + 8 * max(0, 1 - abs(t - sixty - .03) / .1))
+    elif i in (4,):
+        a, ten = q[4][0], cue(q, 4) + .55
+        ang = spin(t, a - .6, ten, 10, 3)
+        close = ss((t - ten + .5) / .5)
+        f.view(300, mix(26, 38, close), mix(12.6, 15.5, close) + .5 * f.since(i))
+        f.shake(8 * max(0, 1 - abs(t - ten - .03) / .1))
         ocean(f, 300)
-        wheel(f, 300, 38, ang, f.k(4, .55, .5) if i == 4 else 1.)
+        wheel(f, 300, 38, ang, f.k(4, .55, .5))
         with f.world() as p:
             for n, (x, face, tone) in enumerate(((265, 1, '#ffffff'), (334, -1, '#23b9c4'))):
                 figure(p, x if n else 268, 2.2, 21, top=tone, legs=NAVY, hair='#4a2816' if n else '#17131f', face=face, coat=not n, skin='#e0b18d', arms=((28 + 8 * math.sin(t * 5 + n), 40), (-98, -92)))
         surface(f)
         f.bloom(.35, 225)
-        if i == 4:
-            f.big(4, 'RIGGED', 300, 230, (1, .42, .34), delay=cue(q, 4) - a)
-        elif t < ten + .60:
-            f.big(5, '10', 330, 290, (1, .82, .25), delay=max(.05, ten - b))
-        elif t > sixty - .05:
-            f.big(5, '65', 330, 290, (1, .82, .25), delay=sixty - b)
-    elif i == 6:
-        f.view(1500, 13, mix(11.4, 12.6, cl(f.since(6) / 3)))
-        ocean(f, 1500)
-        sx, sy = f.px(1500, 13 + 1.5 * math.sin(t * 1.4))
-        with f.world() as p:
-            p.lamp(1500, 14, 60, (1, 1, .9), .45)
-        f.s.world('earth', sx, sy, 27 * f.z, t, lon=mix(-1.0, -.45, eo(f.since(6) / 1.2)), lat=.05, light=(-.35, .5, .8))
-        surface(f, .75)
-        with f.world() as p:
-            p.poly([(1440, -.4), (1560, -.4), (1560, -19), (1440, -19)], '#1fb0c2', .45)
-        f.bloom(.3, 228)
-        f.big(6, '??  PERCENT', 300, 200, WHITE, delay=.4)
-    elif i == 7:
-        late = cue(q, 7)
-        u = ss((t - late + .3) / .6)
-        f.view(mix(597, 601, u), 4.5, mix(10.75, 10.95, u) + .12 * math.sin(t))
-        ocean(f, 600)
-        ten = q[7][0]
-        guess(f, ss((t - late + .95) / .7), ss((t - q[7][1] + 1.05) / .55), 1., cl((t - late + .3) / .5))
-        surface(f)
-        f.bloom(.3, 228)
-        f.big(7, 'SAW 10' if t < late - .1 else 'SAW 65', 300, 210, (1, .82, .25) if t < late - .1 else (1, .62, .76), delay=0 if t < late - .1 else late - .1 - ten)
-    elif i == 8:
-        late = cue(q, 8)
+        f.big(4, 'RIGGED', 300, 230, (1, .42, .34), delay=cue(q, 4) - a)
+    elif i == 5:
+        late = cue(q, 5)
         k = ss((t - late + .1) / .4)
         f.view(mix(561.5, 575, k), mix(-34, -17, k), mix(25, 13.4, k))
         f.shake(3 * k * abs(math.sin(t * 6)))
@@ -525,34 +490,12 @@ def draw(f):
         surface(f, .3)
         f.bloom(.5, 200)
         if t < late - .1:
-            f.big(8, 'EMPTY', 300, 230, (.7, .95, 1), delay=.05)
+            f.big(5, 'EMPTY', 300, 230, (.7, .95, 1), delay=.05)
         else:
-            f.big(8, 'STILL PULLS', 300, 200, (1, .82, .25), delay=late - q[8][0] - .05)
-    elif i == 9:
-        f.view(605, mix(-9, -13, f.k(9, 0, 2)), mix(16.5, 19, f.k(9, 0, 2.4)))
-        ocean(f, 600)
-        cut = math.sin(t * 15)
-        with f.world() as p:
-            chain(p, (605, 14), (605, -64), .5 * math.sin(t * 15), 3.6, n=20)
-            with p.at(605 + 3.0 * cut, -9.5, 3 * cut):                             # a saw made of gold
-                p.poly([(-22, 0)] + [(-22 + k * 1.1, -1.6 * (k % 2)) for k in range(35)] + [(16, 5), (-22, 3.4)], p.shade(0, 5, 0, -2, [(0, '#fff3b0'), (1, '#e0a02a')]), edge='#8a5a10', ew=.4)
-                p.box(15, -2, 25, 7.4, '#7a4a2a', edge='#4a2816', ew=.5, r=2)
-                word(p, '$ $ $', -3, .6, 3.6, '#8a5a10')
-            r = np.random.default_rng(8)
-            for a, b, c in r.random((26, 3)):                                      # coins sink past
-                u = (a + t * (.20 + .15 * c)) % 1
-                x, y = 580 + 50 * b, 20 - 80 * u
-                p.disc(x, y, 1.7, SUN, edge='#b9822a', ew=.35, squash=.25 + .75 * abs(math.sin(t * 4 + 9 * a)))
-        s = f.s
-        for a, b in np.random.default_rng(int(t * 30)).random((12, 2)):
-            x0, y0 = f.px(605, -9.5)
-            an = math.pi * (.1 + .8 * a)
-            s.dashed(x0 + 30 * math.cos(an), y0 - 30 * math.sin(an), x0 + (60 + 110 * b) * math.cos(an), y0 - (60 + 110 * b) * math.sin(an), .9, 5, (30, 0.1), (1, .95, .6))
-        f.bloom(.5, 215)
-        f.big(9, 'STILL HOLDS', 320, 200, WHITE, delay=cue(q, 9) - q[9][0])
-    elif i in (10, 11):
-        if i == 10:
-            late = cue(q, 10)
+            f.big(5, 'STILL PULLS', 300, 200, (1, .82, .25), delay=late - q[5][0] - .05)
+    elif i in (6, 7):
+        if i == 6:
+            late = cue(q, 6)
             k = ss((t - late + .25) / .45)
             f.view(mix(900, 899, k), mix(36, 39, k), mix(10.6, 17.6, k))
             ocean(f, 900)
@@ -572,9 +515,9 @@ def draw(f):
             surface(f)
             f.bloom(.3, 228)
         else:
-            late = cue(q, 11)
+            late = cue(q, 7)
             u = ss((t - late + .15) / .5)
-            f.view(1200, -26, mix(11.4, 11.9, f.k(11, 0, 3)))
+            f.view(1200, -26, mix(11.4, 11.9, f.k(7, 0, 3)))
             ocean(f, 1200)
             with f.world() as p:
                 p.lamp(1200, -20, 60, (1, 1, .8), .35)
@@ -582,37 +525,37 @@ def draw(f):
                 hang = 4 * (1 - u)
                 for x, top in ((1177, -9.6 - 3 * u), (1223, -12 + hang)):
                     chain(p, (x, 8), (x, top), 0, 1.0)
-                coin(p, 1177, -24 - 3 * u, 15.5 * max(.02, eo(f.since(11, .08) / .3) + .12 * math.sin(math.pi * cl(f.since(11, .08) / .4))), 1, '+$1')
+                coin(p, 1177, -24 - 3 * u, 15.5 * max(.02, eo(f.since(7, .08) / .3) + .12 * math.sin(math.pi * cl(f.since(7, .08) / .4))), 1, '+$1')
                 if u > 0:
                     coin(p, 1223, -26 + hang, 15.5, mix(0, .77, u), '+77¢')
                 for x, s_ in ((1177, 'OLD PRICE'), (1223, 'YOU PAY')):
                     word(p, s_, x, 14, 6.4, NAVY)
             surface(f)
             if t < late:
-                f.burst(1177, -24, q[11][0] + .15, 26, 40, FOAM, .8, .7, seed=2, gravity=10, up=False)
+                f.burst(1177, -24, q[7][0] + .15, 26, 40, FOAM, .8, .7, seed=2, gravity=10, up=False)
             f.bloom(.35, 225)
-            f.big(11, 'IT WORKS', 300, 205, WHITE, delay=late - q[11][0] + .15)
-    elif i in (12, 13):
-        down = eo(cl(f.since(12, .22) / .32))
-        k = f.k(13, 0, 2.6)
-        f.view(0, mix(13.6, 13.0, k), mix(33.5, 30.5, f.k(13, 0, .7)))
-        f.shake(7 * max(0, 1 - abs(f.since(12, .5)) / .12))
+            f.big(7, 'IT WORKS', 300, 205, WHITE, delay=late - q[7][0] + .15)
+    elif i in (8, 9):
+        down = eo(cl(f.since(8, .22) / .32))
+        k = f.k(9, 0, 2.6)
+        f.view(0, mix(13.6, 13.0, k), mix(33.5, 30.5, f.k(9, 0, .7)))
+        f.shake(7 * max(0, 1 - abs(f.since(8, .5)) / .12))
         ocean(f)
         with f.world() as p:
-            free = f.k(13, .1, .5)
+            free = f.k(9, .1, .5)
             tag(p, 0, 15.5, 1.12, 1.4 * math.sin(t * 1.6), 1.)
             x, y = mix(24, -3.0, down) + .25 * math.sin(t * 2.3), mix(17, 20.9, down)
             thumb(p, x, y, .74, mix(96, 85, down))
             if free > 0:
                 p.lamp(0, 7.4, 15, (1, .85, .3), .45 * free * (.7 + .3 * math.sin(t * 6)))
         f.bloom(.3, 228)
-        if i == 12:
-            f.big(12, 'COVER IT', 260, 215, WHITE, delay=.35)
+        if i == 8:
+            f.big(8, 'COVER IT', 260, 215, WHITE, delay=.35)
         else:
-            f.big(13, 'JUST THIS ONE?', 260, 180, (1, .82, .25), delay=.1)
+            f.big(9, 'JUST THIS ONE?', 260, 180, (1, .82, .25), delay=.1)
     else:
-        late = cue(q, 14)
-        snap = q[14][0] + .62 * (late - q[14][0])
+        late = cue(q, 10)
+        snap = q[10][0] + .62 * (late - q[10][0])
         loose = max(0., t - snap)
         back = ss((t - late - .25) / .6)
         f.view(0, mix(mix(-6, -13, ss(loose / .8)), -8.4, back), mix(12.6, 11.6, back))
@@ -629,7 +572,7 @@ def draw(f):
             f.burst(-2, -9.6, snap, 24, 38, ('#fff3b0', '#ffffff')[n], .7, .7, seed=n, gravity=20, up=False)
         f.bloom(.35, 222)
         if loose > 0:
-            f.big(14, 'FREE', 310, 270, WHITE, delay=snap - q[14][0], until=14)
+            f.big(10, 'FREE', 310, 270, WHITE, delay=snap - q[10][0], until=10)
 
 
 FOAM_ = (.93, 1., .98)
@@ -672,53 +615,33 @@ def sound(m):
     m.fx(m.groan(1.0, 90, 64), at(3) + .1, .6)
     m.fx(m.groan(.9, 150, 110), cue(q, 3) + .2, .6)
     splash(cue(q, 3), .5)
-    ten, sixty = cue(q, 5) - .32, q[5][1] - .32
+    ten = cue(q, 4) + .55
     u = 0.
     while at(4) + u < ten:                                                     # the wheel ticks slower and slower
         m.fx(m.tick(1500), at(4) + u, .5, .2)
         u += mix(.035, .16, (u / (ten - at(4))) ** 2)
     m.fx(m.knock(110), ten, 1.)
     m.fx(m.bell(1.2, 880), ten, .5)
-    u = 0.
-    while ten + .25 + u < sixty:
-        m.fx(m.tick(1500), ten + .25 + u, .45, .2)
-        u += mix(.04, .14, u / (sixty - ten))
-    m.fx(m.knock(96), sixty, 1.)
-    m.fx(m.bell(1.2, 988), sixty, .5)
     m.fx(m.clank(420), cue(q, 4) + .05, .7)
-    m.fx(m.whoosh(1.0, 200, 2400), at(6) - .1, .6)
-    splash(at(6) + .1, .6)
-    for k in range(3):
-        m.fx(m.ping((67, 70, 74)[k], .8), cue(q, 6) + k * .16, .4)
-    late = cue(q, 7)
-    for t0, n in ((late - .95, 0), (q[7][1] - 1.05, 1)):
-        m.fx(m.groan(.6, 130 + 40 * n, 90 + 30 * n), t0, .6, .5 * (-1) ** (n + 1))
-        m.fx(m.ping(79 + 5 * n, 1.2), t0 + .6, .6)
-    splash(late - .3, .8)
-    m.fx(m.boom(2.4, 32), at(8) + .02, .9)
-    m.fx(m.groan(1.1, 120, 70), cue(q, 8), .7)
-    for k in range(int((q[9][1] - at(9)) * 4.7)):
-        m.fx(m.rush(.13, 2500, 9000), at(9) + .06 + k / 4.77, .5, (-1) ** k * .3)
-    for k in range(8):
-        m.fx(m.ping(90 + (k * 5) % 7, .4), at(9) + .1 + k * .3, .22, (k % 3 - 1) * .6)
-    m.fx(m.clank(140), cue(q, 9) + .1, .9)
-    m.fx(m.crowd(1.6), at(10), .5)
-    late = cue(q, 10)
+    m.fx(m.boom(2.4, 32), at(5) + .02, .9)
+    m.fx(m.groan(1.1, 120, 70), cue(q, 5), .7)
+    m.fx(m.crowd(1.6), at(6), .5)
+    late = cue(q, 6)
     for k in range(3):
         m.fx(m.knock(130), late + .05 + .36 * k, 1., k * .5 - .5)
         m.fx(m.boom(.7, 60), late + .05 + .36 * k, .5)
-    m.fx(m.ping(83, 1.), at(11) + .5, .5, -.4)
-    splash(at(11) + .28, .7)
-    late = cue(q, 11)
+    m.fx(m.ping(83, 1.), at(7) + .5, .5, -.4)
+    splash(at(7) + .28, .7)
+    late = cue(q, 7)
     for k in range(7):
         m.fx(m.tick(1200 + 110 * k), late - .15 + .07 * k, .5, .4)
     m.fx(m.bell(1.6, 1318), late + .36, .5, .4)
-    m.fx(m.whoosh(.3, 400, 3000, False), at(12) + .15, .6)
-    m.fx(m.knock(85), at(12) + .5, 1.)
-    m.fx(m.ping(76, 1.4), at(13) + .15, .5)
-    m.fx(m.ping(81, 1.4), cue(q, 13), .5)
-    late = cue(q, 14)
-    snap = q[14][0] + .62 * (late - q[14][0])
+    m.fx(m.whoosh(.3, 400, 3000, False), at(8) + .15, .6)
+    m.fx(m.knock(85), at(8) + .5, 1.)
+    m.fx(m.ping(76, 1.4), at(9) + .15, .5)
+    m.fx(m.ping(81, 1.4), cue(q, 9), .5)
+    late = cue(q, 10)
+    snap = q[10][0] + .62 * (late - q[10][0])
     m.fx(m.whoosh(.4, 500, 4000), snap - .42, .6)
     m.fx(m.crack(), snap, .8)
     m.fx(m.clank(520), snap + .02, .9)
