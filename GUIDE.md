@@ -19,17 +19,78 @@ YouTube does not pay channels whose videos look like one template with swapped w
 
 ## 2. Choose the subject
 
-- An ordinary American must recognise the situation at once: a cancel button, a compliment, a salesman, a silent partner, a spam email.
+Every trick has a machine behind it, and we cut it open. **The machine must sit between two people the viewer knows:** you and a partner, ex, parent, sibling, friend, boss or coworker. Our Shorts about people who love, need or hurt each other got 190 to 901 views in their first days, those about companies, ads and facts 43 to 101. That is few videos, so it is a strong hint and not proof.
+
+- It needs a moment with a sting: silence, unfairness, being replaced, used or compared, feeling guilty for nothing. Kindness and quiet discoveries without a conflict did badly.
+- Test before writing: would somebody send it to a friend and write "this is you" or "this is him"? If not, drop it.
 - It must be worth cutting open: hidden gears, a trap, a building, a chain of causes.
-- It must have a turn: the fact that reverses what people expect. And a way out: one thing the viewer can do.
+- It must have a turn: the fact that reverses what people expect. And a way out: one sentence the viewer could say or do tonight.
+- Mix for a week of 14 Shorts: 10 about people (love 3, ex 1, family 2, friends 2, work 2), 2 everyday traps, 1 famous case, 1 wild card. Never two about the same relationship side by side, and never the same `KIND` twice in a row.
 - We show how a trick works on the person it works on, so that it stops working. Never instructions for using it on somebody. Never "how to manipulate", "how to control", "make them obey".
 - Never diagnose the viewer or their partner ("your ex is a narcissist"). Describe behaviour. Never tell people to cut everybody off.
 - Leave out: suicide and self-harm, graphic abuse, abuse of children, politics, living private people, conspiracy claims, medical advice.
 - Famous studies are often shakier than their legend (Stanford prison, 38 witnesses, power posing, ego depletion, the marshmallow test). Use them only when the correction is the story.
 
-Ideas (cross one out by adding it to the queue). A = sources already opened, B = open the original paper first:
-Shorts: the cloned grandson's voice (A), who invented "Stockholm syndrome" and never asked the hostages (B), the hurried students on the way to the Good Samaritan talk (B), Asch and the one ally (B), being ignored by a computer (B), the identical personality profiles of 1948 (B), the man who sold the Eiffel Tower (B), the ski trip you already paid for (B), the small sticker and the big sign (B), the absurd request first (B), the second mint (B), the wheel that anchors your guess (B), where "love bombing" comes from (B), the prophecy that failed (B), the shelf you built yourself (B), flattery you see through (B), fake countdown timers, the slow supermarket music, the mall that makes you lose your way, the free sample, the good cop, the reply that ends "no offense", the unlimited vacation nobody takes, the horoscope of the office test.
-Films: inside a casino without its roof (far away from the slot machine Short), Madoff's seventeenth floor, how a stranger online becomes the love of your life, did 38 people really watch, Milgram's switch with the part textbooks skip, the fake stock exchange of Denver, was the Stanford prison staged, the man who sold a country that did not exist in 1822 (B), Ponzi's office in Boston, 1920 (B), the diamond field that was salted in 1872 (B), the rumor that emptied a Japanese bank in 1973 (B), the radio panic of 1938 that mostly did not happen (B), ninety minutes in a timeshare sales room (B), a supermarket seen from above (far away from the slow music Short) (B), an evening with a medium, sentence by sentence (far away from the identical profiles) (B), the pop-up that says your computer is infected, minute by minute (B), the auction that takes your brakes off (B).
+Stop doing:
+
+- Titles about a company, an ad, an email or a number of doctors.
+- Openings with trivia, a quiz question, a year or "a professor once".
+- Crowds of tiny figures, or machines with more than three parts, in the first frame.
+- Titles that give the turn away.
+- Subjects that only work if the viewer already knows Milgram, Asch or Homer.
+- Copying another channel's title form or objects.
+
+How we judge it: after 14 Shorts of this kind, compare the views after 48 hours. If the people Shorts reach a median of 300 and the others stay near 100, traps go down to one a week. If both stay near 100, the subject was not the problem: look at the swipe rate, the voice and the first second.
+
+### Shorts to make, in this order
+
+A = a source page was opened. R = research first, open the paper itself (the names are from memory). Even with A, open the page again and check every number before using it. The object belongs to its subject. An idea is taken once its file is in `shorts/queue.json`.
+
+1. **The More You Push, the Quieter They Get.** A castle drawbridge that every knock winds up. A: [demand and withdraw, 74 studies](https://magazine.tcu.edu/2019/fall/understanding-the-silent-treatment/). *Being made now. Not next to `snubbed-by-a-computer`.*
+2. **Why "We Need to Talk" Ruins Your Whole Day.** A jack-in-the-box that never opens. A: [uncertainty and stress](https://www.ucl.ac.uk/news/2016/mar/uncertainty-can-cause-more-stress-inevitable-pain). *Being made now.*
+3. **The Kid Your Parents Go Easier On.** A birthday cake with unequal layers. A: [parental favoritism](https://www.apa.org/news/press/releases/2025/01/parental-favoritism). A pattern, not a rule: say "tended to". *Being made now.*
+4. **Why You Keep Checking Your Ex's Profile.** A submarine with its periscope at their window. A: [464 people](https://pmc.ncbi.nlm.nih.gov/articles/PMC3472530). It cannot say which came first. *Being made now.*
+5. **The Reliable One Gets All the Work.** A glowing power strip with twenty plugs. A: [people with high self-control](https://www.fuqua.duke.edu/duke-fuqua-insights/fitzsimons-go-getter).
+6. **Why Your Best Friend's Good News Stings.** A winners' podium with a trapdoor. A: [self-evaluation maintenance](https://en.wikipedia.org/wiki/Self-evaluation_maintenance_model); open the 1980 paper too.
+7. **You Both Think You Do More Around the House.** A washing machine loaded from two sides. A: [overclaiming](https://anderson-review.ucla.edu/wp-content/uploads/2021/03/Caruso-et_al_Undoing_Egocentrism_JPSP2006.pdf). One of the two can still really be doing more.
+8. **Why You Want the One Who Keeps You Guessing.** A daisy with clockwork. A: [47 women at one university](https://www.eurekalert.org/news-releases/713616). Say that it is small. Far away from `slot-machine`.
+9. **Your Mom Calls You by the Dog's Name for a Reason.** A hallway coat rack. A: [misnaming](https://today.duke.edu/2016/04/misnaming-study). Light.
+10. **Half Your Friends Might Not Call You a Friend.** A seesaw with one empty side. A: [one class of 84](https://pmc.ncbi.nlm.nih.gov/articles/PMC4803335).
+11. **The Most Loyal Worker Gets the Free Work.** A punch clock behind a family portrait. A: [managers and an invented employee](https://dibs.duke.edu/news/managers-exploit-loyal-workers-over-less-committed-colleagues/).
+12. **The Person Who Knows You Best Still Gets You Wrong.** A translation booth. A: [24 couples](https://news.uchicago.edu/story/couples-sometimes-communicate-no-better-strangers-study-finds).
+13. **They Liked You More Than You Think.** A taxi with a courtroom on the back seat. A: [the liking gap](https://faculty.wharton.upenn.edu/wp-content/uploads/2020/05/The-Liking-Gap-in-Conversations.pdf).
+14. **Call Someone a Liar and You Look Like One.** A slide projector that shines on its owner. A: [trait transference](https://www.sciencedaily.com/releases/1998/03/980319071139.htm).
+15. **One Rude Coworker Can Infect the Whole Office.** A water cooler. A: [90 students who negotiated](https://archive.news.ufl.edu/articles/2015/07/its-official-workplace-rudeness-is-contagious.html).
+16. **The Loudest Person in the Meeting Wins.** A pipe organ with one pipe that drowns the rest. A: [68 students in teams](https://newsroom.haas.berkeley.edu/job-competence-simply-matter-speaking/). Not near `room-that-tilts`.
+17. **You Don't Need Better Friends. You Need 200 Hours.** A parking meter between two chairs. A: [time to friendship](https://news.ku.edu/news/article/2018/03/06/study-reveals-number-hours-it-takes-make-friend).
+18. **Why Your Ex Looks Better Now That It's Over.** A film cutting room. R: fading affect bias (Walker, Skowronski).
+19. **One Mean Sentence Can Erase a Good Day.** A balance scale. R: negativity bias (Baumeister 2001; Gottman). Do not oversell "5 to 1".
+20. **Why You Turn 15 Again at Your Parents' House.** An elevator with one button. R: old family roles; if there is no proper name for it, say so.
+21. **"After All I've Done for You".** A suitcase somebody else packed with bricks. R: guilt induction (Vangelisti; Baumeister 1994).
+22. **That Childhood Memory Might Be Your Sister's.** A dollhouse with two front doors. R: disputed memories in twins (Sheen, Kemp, Rubin 2001). Three weeks away from `bugs-bunny-disneyland`.
+23. **The Thing Your Family Never Talks About.** An elephant in the living room, cut open. R: secrecy (Slepian 2017).
+24. **The Friend Who Only Calls When They Need You.** A fire extinguisher behind glass. R: communal and exchange relationships (Clark, Mills 1979).
+25. **Why You Laugh at Your Boss's Bad Jokes.** A canned-laughter machine. R: surface acting.
+26. **Your Coworker Really Thinks It Was Their Idea.** A lost-and-found office where labels fall off. R: cryptomnesia (Brown, Murphy 1989).
+27. **The Nicer You Are, the More They Ask.** A toll booth with a broken barrier. R: pressure to say yes (Flynn, Lake 2008; Bohns).
+28. **You Don't Miss Them. You're Afraid of the Empty Chair.** A vending machine with one item left. R: fear of being single (Spielmann 2013). Not in the same week as `train-that-burns-receipts`.
+29. **When Love Moves Too Fast, Look Down.** A hot-air balloon with no ladder. R: "love bombing"; the research is thin, so describe behaviour only.
+30. **The Oldest Kid Never Stops Being the Parent.** A circus tent held up by its smallest pole. R: parentification. Calmly, no neglect or abuse scenes.
+
+For the few trap, case and wild card places (all R): who invented "Stockholm syndrome" and never asked the hostages, the small sticker and the big sign, the absurd request first, the second mint, the shelf you built yourself, the mall that makes you lose your way, the free sample, the good cop, the reply that ends "no offense", the unlimited vacation nobody takes.
+
+### Films to make, in this order
+
+The first ten seconds are one small domestic moment (a broken glass, a door, a phone face down). The study comes after minute one. Do not reuse the objects of the Shorts.
+
+1. **Same Parents, Same House, Two Different Childhoods.** One family house sliced twice, her version and his. Favoritism is A (Short 3), sibling memory R.
+2. **How Two People Who Love Each Other Stop Talking.** A house where one door disappears every year. A (Shorts 1, 7 and 12), more needed.
+3. **The Kid Who Raised Everyone Else.** A tall building on the shoulders of its smallest floor. R.
+4. **How a Stranger Online Becomes the Love of Your Life.** A phone as an office tower with a script on every floor. R: start at the FTC and the FBI.
+5. **Your Job Calls You Family. Then It Sends the Bill.** A company dinner table with clockwork underneath. A (Shorts 5 and 11), more needed.
+6. **Nobody Joins a Cult. They Join This.** A warm living room whose back rooms get smaller. R. Far away from `saucer-living-room`.
+
+Later (all R): inside a casino without its roof (far away from the slot machine Short), Madoff's seventeenth floor, did 38 people really watch, was the Stanford prison staged, the man who sold a country that did not exist in 1822, Ponzi's office in Boston, 1920, the diamond field that was salted in 1872, the rumor that emptied a Japanese bank in 1973, the radio panic of 1938 that mostly did not happen, ninety minutes in a timeshare sales room, a supermarket seen from above (far away from the slow music Short), an evening with a medium, sentence by sentence (far away from the identical profiles), the pop-up that says your computer is infected, minute by minute, the auction that takes your brakes off.
 
 ## 3. Research first
 
@@ -40,19 +101,38 @@ Films: inside a casino without its roof (far away from the slot machine Short), 
 
 ## 4. Write it to be heard
 
-- Short: 25 to 60 seconds, 10 to 18 lines, as long as the subject needs. Film: 8 to 14 minutes, 130 to 230 lines, 7 to 13 chapters.
-- The first line starts within 0.12 s, has at most 12 words and names something the viewer does, feels or knows, with a surprise in it. No greeting, no "in this video", no "did you know", no question as a title.
-- Every line is a new picture and gives a reason to hear the next one. Plain words, short sentences, spoken American English. Talk to one person: "you".
-- A film shows a scene that is already going wrong in the first 10 seconds, then says what will be opened. A new gear or question every minute. Give it one idea that surprises even people who know the subject.
-- A Short ends on a line that runs into its own first line.
-- Caption markup: `*gold*` for the word that matters, `|` for a caption break, at most 8 words per caption in a Short and 11 in a film. Give a spoken version when numbers must be read in a special way.
-- Do not ask for likes or subscriptions. Do not mention other videos.
+**Length.** A Short: 25 to 35 seconds, 75 to 100 words, 9 to 12 lines. Once a week one longer test, a small story from life, up to 55 seconds (the checks refuse more than 58). A film: 8 to 14 minutes, 130 to 230 lines, 7 to 13 chapters.
+
+**Facts in a Short.** One study, at most two numbers. The scientist, the year and the place go into the description, or into one short line after second 10.
+
+**Shape of a Short.** The moment (0 to 4 s), the object opens (4 to 9), how it works (9 to 18), the one fact (18 to 23), the turn (23 to 28), the way out. The last line runs into the first. Vary the words and the scenes every time: this is an order, not a text to fill in.
+
+**Title.** Everyday words with the hurt inside. No study, no company, no year, no question. At most 4 in 10 begin with "Why", never two in a row. Five patterns, change between them:
+
+| Pattern | Example |
+|---|---|
+| The more, the more | The Nicer You Are, the More They Ask |
+| Why you do a thing you hide | Why You Laugh at Your Boss's Bad Jokes |
+| Quiet unfairness | The Reliable One Gets All the Work |
+| Both of you are wrong | You Both Think You Do More Around the House |
+| A reveal about people near you | Your Coworker Really Thinks It Was Their Idea |
+
+**First line.** It starts within 0.12 s and has at most 12 words: a moment the viewer can see, then a small wrong note. "You're good at this. That's your punishment." "That joke wasn't funny. You laughed first." No name, year, place or study, no greeting, no "in this video", no "did you know".
+
+**Every line.** A new picture, and a reason to hear the next one. Plain words, short sentences, spoken American English. Talk to one person: "you".
+
+**A film** shows a scene that is already going wrong in the first 10 seconds, then says what will be opened. A new gear or question every minute. Give it one idea that surprises even people who know the subject.
+
+**Captions.** `*gold*` for the word that matters, `|` for a caption break, at most 8 words per caption in a Short and 11 in a film. Give a spoken version when numbers must be read in a special way.
+
+Do not ask for likes or subscriptions. Do not mention other videos.
 
 ## 5. Draw it
 
 - `studio/cut.py` is the kit: `Art` for prepared drawings, `f.art(..., keep=)` to peel a skin away, `f.world()` for live vector drawing, `f.track()` for the camera, `f.fire`, `f.puffs`, `f.cloud`, `f.rain`, `f.burst`, `f.big` for a headline, `f.hud` for a counter, `f.label`, `f.tag`, `f.arrow`, `f.veil`, `f.bloom`. `studio/mind.py` has `curve`, `rim`, `figure` (plain people), `heart`, `mix_hex`.
 - Time everything from the lines: `f.k(line, delay, span)` and `f.since(line)`. Never from fixed seconds, because the voice decides the length.
-- The first frame already shows the finished, dramatic picture, large, with a headline of two to four words. Something moves in the first half second.
+- The first frame of a Short: ONE object, at least 60% of the width, already cut open, with the wrong part glowing. One or two people who can be read on a phone; a figure smaller than a thumb stays out. A headline of two to four words that says the feeling, not the mechanism (THEY WENT QUIET, not DEMAND AND WITHDRAW), and nothing else to read except the caption.
+- One movement in the first half second, and it is the trick itself: the crank turns, the bridge jerks up. Test: shrink the frame to 150 pixels, look for one second, say what it is. If you need "and", there is too much in it. Crowds and wide views come later.
 - Change the view, the scale or the light on every line. Nothing stays still. Let the headline and the counter carry the number the narrator says, never a different number at the same moment.
 - Fill the frame. No small subject in an empty room, no plain grey background: light, depth, a floor, things in the distance.
 - Keep the caption strip free (y 1330 to 1460 in a Short, 930 to 1010 in a film) and the lowest quarter of a Short free of anything important. Words never overlap words.
