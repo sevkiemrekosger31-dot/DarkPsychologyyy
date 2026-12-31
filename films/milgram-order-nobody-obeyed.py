@@ -28,7 +28,7 @@ SOURCES = [
     ('Still resentful fifty years later, never told at the time', 'https://www.npr.org/2013/08/28/209559002/taking-a-closer-look-at-milgrams-shocking-obedience-study'),
     ('Eight experiments compared: disobedience was most likely at 150 volts, at the first demand to be released (Packer, 2008)', 'https://www.psychologicalscience.org/journals/perspectives/j.1745-6924.2008.00080.x/'),
     ('79 percent of those who passed 150 volts went to the end; 70 percent were ready to go on in the 2006 rerun', 'https://www.apa.org/news/press/releases/2008/12/replicating-milgram'),
-    ('The 2006 rerun: 70 people, and one refusing stranger changed little (63 against 70 percent)', 'https://ethics.moe.edu.tw/files/resource/teach/教學觀摩/104-01/B008/特色課程二/(d)Replicating%20Milgram.pdf'),
+    ('The 2006 rerun: 70 people, and one refusing stranger changed little (63 against 70 percent)', 'https://ethics.moe.edu.tw/files/resource/teach/%E6%95%99%E5%AD%B8%E8%A7%80%E6%91%A9/104-01/B008/%E7%89%B9%E8%89%B2%E8%AA%B2%E7%A8%8B%E4%BA%8C/(d)Replicating%20Milgram.pdf'),
     ('The man from Holland at 255 volts', 'https://www.scientificamerican.com/blog/observations/rethinking-the-infamous-milgram-experiment-in-authoritarian-times/'),
     ('Key, shock and beep: under orders the delay felt longer (Caspar and others, 2016), and why it is no excuse', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC4791480/'),
     ('The French game show: 460 volts, 81 percent in the main version', 'https://bps.org.uk/research-digest/friendly-conscientious-people-are-more-prone-destructive-obedience'),
@@ -360,6 +360,7 @@ def top_landing(f, cam, reach=1., shout=1., pulse=1., him=True):
         for q in np.arange(1.9, 12, 1.9):
             p.line([(93.8, y30 + q), (112, y30 + q)], '#4a1a2a', .06)
         p.box(90.05, y30 - .3, 92.4, y30, '#8e78a8')
+        p.box(92.4, y30 - 24, 114, y30 - 1.4, p.shade(0, y30, 0, y30 - 9, [(0, '#4a1830'), (1, '#1a0a18')]))
         if him:
             M.strapped(p, 100.2, y30, -1, shout, f.t, h=6.0)
             for k in range(4):
@@ -370,7 +371,7 @@ def top_landing(f, cam, reach=1., shout=1., pulse=1., him=True):
         # the last lever, as tall as you
         lx = x30 + .95
         p.box(lx - .55, y30, lx + .55, y30 + 2.7, '#e9e2cf', edge='#6a7f8a', ew=.08, r=.12)
-        M.words(p, 'XXX', lx, y30 + .5, .95, '#b81f36')
+        M.words(p, 'XXX', lx, y30 + .6, .95, '#b81f36', fit=.86)
         tip = (lx - .55 + .9 * reach, y30 + 4.7)
         p.line([(lx, y30 + 2.5), tip], '#39434d', .42)
         p.line([(lx, y30 + 2.5), tip], '#d5dde4', .30)
@@ -1237,7 +1238,7 @@ def lanes(f, t, show, cloth=0., k=1., cam=(0, 0, 0)):
                 p.box(x - 1.3, 0, x + 1.3, top, p.shade(x - 1.3, 0, x + 1.3, 0, [(0, M.tint(tone, .7)), (.45, M.tint(tone, .7)), (.5, tone), (1, tone)]), r=.1)
                 p.lamp(x, top, 3.0, tone, .5)
                 M.man(p, x, top, 2.9, top=tone, near=(x + .7, top + 2.9), far=(x - .5, top + 2.8), shadow=False)
-                M.words(p, f'{REACH[n] * eo(k):.0f}', x, max(.4, top - 1.6), 1.5, '#10282e')
+                M.words(p, f'{REACH[n]:.0f}', x, max(.4, top - 1.6), 1.5, '#10282e', cl(k * 6 - 5))
             if not hidden:
                 p.disc(x, .95, .62, '#10282e')
                 M.words(p, str(n + 1), x, .58, 1.0, '#ffffff')
@@ -2024,7 +2025,7 @@ def s_tv6(f, t):
                     m = max(2, int(math.hypot(bx - ax, by - ay) / .52))
                     pts += [(mix(ax, bx, j / m), mix(ay, by, j / m)) for j in range(m + 1)]
             for j, (x, y) in enumerate(pts):
-                on_ = k * len(pts) > j
+                on_ = k > .15 + .8 * ((j * 7 + 3 * n) % 11) / 11           # all three figures flicker on together
                 p.disc(x, y, .23, '#ff7ab8' if on_ else '#3a1a44')
                 if on_ and j % 2 == 0:
                     p.lamp(x, y, 1.3, HOT, .30)
@@ -2961,7 +2962,7 @@ def tubes(f, t, fill, question=0., cam=(0, 3.6, 78)):
             p.disc(x, -2.2, .62, tone)
             M.words(p, str(n + 1), x, -2.56, 1.0, '#0e1c2c')
     for n, share in enumerate((64, 46, 10)):
-        f.label(f'{int(share * fill[n])}%', -7.8 + 5.2 * n, 8.2, 82, WHITE, cl(fill[n] * 3))
+        f.label(f'{share}%', -7.8 + 5.2 * n, 8.2, 82, WHITE, cl(fill[n] * 5 - 4))
     if question:
         f.label('?', 7.8, 2.2, 260, M.CORAL, question)
 
