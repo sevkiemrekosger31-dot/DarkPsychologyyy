@@ -12,8 +12,8 @@ ID = 'milgram-order-nobody-obeyed'
 TOPIC = 'Milgram and the thirty switches'
 KIND = 'is it you'
 OBJECT = 'a shock generator with a staircase of thirty steps inside'
-TITLE = "Milgram's Shock Machine and the Order Nobody Obeyed"
-ABOUT = ('Yale, 1961. A calm man in a gray coat asks you to press thirty switches, and a stranger behind the wall begs you to stop. You may know how that ended. We take the front off the machine and climb the stairs behind it: '
+TITLE = 'They Obeyed Everything Until Someone Gave an Order'
+ABOUT = ('The Milgram experiment, Yale, 1961: a calm man in a gray coat asks you to press thirty switches, and a stranger behind the wall begs you to stop. You may know how that ended. We take the front off the machine and climb the stairs behind it: '
          'the tiny steps, the good cause, the borrowed responsibility, the door at 150 volts, and the one direct order that failed. With the archive that changed the story, and three sentences for your own life. '
          'The staircase is a picture, and the climb mixes details from several versions. The experiments and the numbers are documented, and scientists still argue about what they mean.')
 TAGS = ['Milgram Experiment', 'Obedience', 'Psychology', 'Social Psychology', 'Authority', 'Famous Experiments', 'Human Behavior', 'Speaking Up', 'Documentary']
@@ -4133,6 +4133,10 @@ def cover(f):
     f.view(76.4, 36.2, 44, 560)
     f.sky([(-60, '#07040d'), (60, '#1a0a20')])
     f.art(M.shaft(), tone=(1.5, .62, .85))
+    with f.world() as p:                                                       # one plain wall behind the stairs, so that 450 is the only number
+        p.poly([M.tread(n) for n in range(15, 31)] + [(100, 40), (100, 52), (40, 52)], p.shade(0, 52, 0, 22, [(0, '#5a1236'), (.6, '#4a1238'), (1, '#33102c')]))
+        for x0 in range(47, 100, 11):
+            p.box(x0, 10, x0 + 1., 52, '#2a0c22', .75)
     M.stairs(f, 30, levers=False)
     with f.world() as p:
         x, y = M.on_step(29)
