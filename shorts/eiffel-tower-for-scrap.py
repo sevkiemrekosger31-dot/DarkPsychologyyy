@@ -15,7 +15,7 @@ ID = 'eiffel-tower-for-scrap'
 TOPIC = 'Victor Lustig sells the Eiffel Tower'
 KIND = 'case file'
 OBJECT = 'the Eiffel Tower as a blueprint with a gold keystone'
-TITLE = 'The Bribe That Sold the Eiffel Tower'
+TITLE = 'He Sold the Eiffel Tower. A Bribe Made It Believable'
 ABOUT = ('In 1925 Victor Lustig posed as an official and sold the Eiffel Tower to a scrap dealer. As the story is usually told, the dealer grew wary, until the fake official '
          'asked for a bribe. That made him look real. The buyer was too embarrassed to report it, so Lustig tried again. The accounts differ on sums and details, so we name no price. '
          "The tower's 20-year permit had in truth been extended in 1910. The gold keystone is a picture.")
