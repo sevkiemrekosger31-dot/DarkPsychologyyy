@@ -15,7 +15,7 @@ ID = 'late-good-samaritan'
 TOPIC = 'Time pressure and helping: From Jerusalem to Jericho'
 KIND = 'is it you'
 OBJECT = 'an alley inside a wristwatch'
-TITLE = 'They Stepped Over Him on the Way to a Talk About Kindness'
+TITLE = "Good People Walk Right Past When They're Late"
 ABOUT = ('December 1970, Princeton: students training for the ministry walked past a man who seemed ill. Of those told they had time, 63 percent offered help. Of those told '
          'they were late, 10 percent did. On several occasions a student on his way to speak about the Good Samaritan stepped over the man, who was part of the study. '
          'It is one small study with 40 students, so take the direction, not the decimals. The watch is a picture.')
@@ -28,20 +28,16 @@ SOURCES = [
 ]
 LINES = [
     ("You're a good person.|Until you're running *late.*", None, .28),
-    ('Princeton, *1970.* Students training|to be *ministers.*', 'Princeton, nineteen seventy. Students training to be ministers.', .22),
-    ('One at a time, they cross campus|to give a *talk.*', None, .22),
-    ('For some of them, the topic is|the *Good Samaritan.*', None, .20),
-    ('The traveler who *stops*|for a stranger in trouble.', None, .30),
-    ('And in the alley, on their way,|a man sits *slumped.* Groaning.', None, .30),
+    ("There's a man in this doorway.|*Slumped.* Groaning.", None, .30),
+    ('Students walked past him.|Training to be *ministers.*', None, .26),
+    ('One at a time, they crossed campus|to give a *talk.*', None, .24),
+    ('For some, about the *Good Samaritan.*|The man who *stops.*', None, .30),
     ('Told they had *time?*|Sixty-three percent helped.', None, .24),
     ('Told they were *late?*|*Ten.*', None, .46),
     ('A few, off to give that very talk,|stepped right *over* him.', None, .36),
-    ('Same alley. Same *training.*|A different *clock.*', None, .26),
-    ("Were they *cold?*|The researchers didn't think so.", None, .24),
-    ('They saw people *torn.*|Somebody ahead was *waiting.*', None, .28),
-    ('Forty students. One *small* study.|But you know that *feeling.*', None, .26),
-    ('So do scammers:|*act now,* last chance, hurry.', None, .26),
-    ('When someone rushes you,|*stop* the hand. Then look *down.*', None, .34),
+    ("The researchers didn't call them cold. Just *torn.*|Somebody ahead was *waiting.*", None, .28),
+    ("That's why some people *rush* you:|*act now,* last chance, hurry.", None, .28),
+    ('So *stop* the hand.|Then look *down.*', None, .34),
     ("You'd have stopped, *of course...*", None, .08),
 ]
 SNOW, SHADE, SLATE, NIGHT, ORANGE, STEEL = '#f6f9fd', '#c3d0e2', '#56637c', '#232d42', '#ff6a1f', '#8d9bb3'
@@ -493,24 +489,24 @@ def pop(p, x, y, w, text, size, k, turn=0., back=ORANGE, front='#ffffff'):
 
 def draw(f):
     i, t, q = f.i, f.t, f.q
-    if i in (0, 15):
+    if i in (0, 11):
         t0 = t if i == 0 else t - f.total
-        cx, cy, z = f.track([(0, (0, 3.4, 9.9)), ((0, .6), (0, 4.6, 10.4))], 2.6) if i == 0 else (0, 3.4, mix(12.2, 9.9, ss(f.since(15) / 1.3)))
+        cx, cy, z = f.track([(0, (1.5, 5.4, 11.6)), ((0, .6), (.5, 6.0, 12.0))], 2.6) if i == 0 else (1.5, 5.4, mix(13.6, 11.6, ss(f.since(11) / 1.3)))
         f.view(cx, cy, z)
-        scene(f, 126 + 24 * t0, run=152 + 24 * t0, speed=1., big=1.3)
+        scene(f, 126 + 13 * t0, run=152 + 13 * t0, speed=1., big=2.05)
         flakes(f)
         f.bloom(.25, 236)
         if i == 0:
             f.big(0, "YOU'D STOP.", 290, 185, WHITE, delay=-.3)
             f.big(0, 'RIGHT?', 470, 200, (1, .47, .16), delay=-.3)
-    elif i == 1:
-        f.view(mix(-18, -13, cl(f.since(1) / 3)), 24, mix(14.2, 15.6, eo(f.since(1) / 2.6)))
+    elif i == 2:
+        f.view(mix(-18, -13, cl(f.since(2) / 3)), 24, mix(14.2, 15.6, eo(f.since(2) / 2.6)))
         scene(f, 150 + 6 * t, others=9, man=False, speed=.4)
         flakes(f)
         f.bloom(.3, 232)
-        f.big(1, '1970', 360, 260, WHITE, delay=.15)
-    elif i == 2:
-        u = cl(f.since(2) / (q[2][1] - q[2][0]))
+        f.big(2, 'WALKED PAST', 340, 200, WHITE, delay=.1)
+    elif i == 3:
+        u = cl(f.since(3) / (q[3][1] - q[3][0]))
         f.view(mix(-14, 12, ss(u)), 19, 13.4)
         scene(f, 175 + 5 * t, man=False, speed=.4)
         with f.world() as p:
@@ -521,48 +517,49 @@ def draw(f):
             x, y = pts[min(n, len(pts)) - 1]
             p.disc(x, y, 4.2, '#8fa1bd', .5, squash=.3)
             walker(p, x, y, 19, NIGHT, t * 8, 1, 4, 1, scarf=ORANGE, book='#ffffff')
-            pop(p, 32, 27, 22, 'YOUR TALK', 4.6, (t - cue(q, 2) + .1) / .2, -3)
+            pop(p, 32, 27, 22, 'YOUR TALK', 4.6, (t - cue(q, 3) + .1) / .2, -3)
         flakes(f)
         f.bloom(.3, 232)
-        f.big(2, 'ONE AT A TIME', 330, 175, WHITE, delay=.1)
-    elif i in (3, 4):
-        k = f.k(4, .1, .9)
-        f.view(mix(1200, 1206, k), mix(2, -4, k), mix(10.6, 15.0, k) + .2 * f.since(i))
-        popup(f, t, cl(f.since(3, -.05) / .5), ss((t - q[4][0] - .2) / 1.0))
+        f.big(3, 'ONE AT A TIME', 330, 175, WHITE, delay=.1)
+    elif i == 4:
+        late = cue(q, 4)
+        k = ss((t - late + .1) / .7)
+        f.view(mix(1200, 1206, k), mix(2, -4, k), mix(10.8, 15.0, k) + .2 * f.since(i))
+        popup(f, t, cl(f.since(4, -.1) / .4), k)
         flakes(f, 60)
         f.bloom(.25, 236)
-        if i == 3:
-            f.big(3, 'THE TOPIC', 330, 195, WHITE, delay=.35)
+        if t < late:
+            f.big(4, 'THE TOPIC', 330, 195, WHITE, delay=.3)
         else:
-            f.big(4, 'HE STOPS', 330, 215, (1, .47, .16), delay=.45)
-    elif i == 5:
-        late = cue(q, 5)
+            f.big(4, 'HE STOPS', 330, 215, (1, .47, .16), delay=late - q[4][0] + .1)
+    elif i == 1:
+        late = cue(q, 1)
         k = ss((t - late + .3) / .6)
-        f.view(mix(384, 404, k), mix(32, 17, k), mix(10.6, 17.6, k))
+        f.view(mix(398, 404, k), mix(24, 17, k), mix(13.0, 17.6, k))
         doorway(f, t)
         flakes(f)
         f.bloom(.4, 218)
         if t > late:
-            f.big(5, 'HE GROANS', 330, 200, WHITE, delay=late - q[5][0] + .25)
-    elif i in (6, 7):
+            f.big(1, 'HE GROANS', 330, 200, WHITE, delay=late - q[1][0] + .1)
+    elif i in (5, 6):
         late = cue(q, i)
-        if i == 6:
-            u = eo((t - q[6][0] - .15) / max(.5, late - q[6][0] + .35))
+        if i == 5:
+            u = eo((t - q[5][0] - .15) / max(.5, late - q[5][0] + .35))
             f.view(800, 4, mix(10.4, 10.9, u))
             dial(f, .63 * u, 360 * .63 * u, '#ffc58f', t)
-            f.big(6, 'NO RUSH' if t < late else '63%', 300, 210 if t < late else 270, WHITE, delay=0 if t < late else late - q[6][0])
+            f.big(5, 'NO RUSH' if t < late else '63%', 300, 210 if t < late else 270, WHITE, delay=0 if t < late else late - q[5][0])
         else:
             u = eo((t - late + .1) / .3)
             f.view(800, 4, mix(10.9, 11.5, u))
             f.shake(3 + 8 * max(0, 1 - abs(t - late - .05) / .15))
             dial(f, .10 * u, 900 * t if t < late else 36, ORANGE, t, 1)
-            f.big(7, 'LATE' if t < late - .05 else '10%', 300, 230 if t < late - .05 else 300, WHITE if t < late - .05 else (1, .86, .3), delay=0 if t < late - .05 else late - q[7][0] - .05)
+            f.big(6, 'LATE' if t < late - .05 else '10%', 300, 230 if t < late - .05 else 300, WHITE if t < late - .05 else (1, .86, .3), delay=0 if t < late - .05 else late - q[6][0] - .05)
         flakes(f, 50)
         f.bloom(.25, 236)
-    elif i == 8:
-        late = cue(q, 8)
-        end = q[8][1]
-        u = cl((t - q[8][0]) / (late + .1 - q[8][0]))
+    elif i == 7:
+        late = cue(q, 7)
+        end = q[7][1]
+        u = cl((t - q[7][0]) / (late + .1 - q[7][0]))
         v = cl((t - late - .1) / max(.3, end + .1 - late))
         x = mix(mix(372, 398, u), 434, ss(v))
         lift = 11 * math.sin(math.pi * v)
@@ -578,92 +575,26 @@ def draw(f):
         f.bloom(.4, 218)
         if t < late:
             with f.world() as p:
-                pop(p, max(x + 1, 377), 52, 38, 'THE GOOD SAMARITAN', 4.8, f.since(8) / .2, 2, '#ffffff', NIGHT)
+                pop(p, max(x + 1, 377), 52, 38, 'THE GOOD SAMARITAN', 4.8, f.since(7) / .2, 2, '#ffffff', NIGHT)
         else:
-            f.big(8, 'OVER HIM', 330, 220, (1, .47, .16), delay=late - q[8][0] + .15)
-    elif i == 9:
-        late = cue(q, 9)
-        s = f.s
-        base = []
-        for n, (tone, run) in enumerate((((.86, .92, 1.0), 0), ((1.0, .74, .58), 1))):
-            f.view(406, 24, 10.6, MID_)
-            doorway(f, t, warm=1 - run)
-            with f.world() as p:
-                if run:
-                    walker(p, 417 + 2 * math.sin(t * 1.2), -9, 44, NIGHT, t * 15, 1.1, 12, 1, scarf=ORANGE, book='#ffffff')
-                else:
-                    walker(p, 426, -8, 44, NIGHT, 0, 0, 16, -1, scarf=ORANGE, arms=(((.17, .58), (.30, .46)), ((.13, .54), (.27, .40))), head=-16)
-            f._bake()
-            base.append((f.img.astype(np.float32) * np.float32([tone[2], tone[1], tone[0]])).clip(0, 255).astype(np.uint8)[:, 270:810])
-        f.img = np.ascontiguousarray(np.hstack(base))
-        s = f.s
-        s.poly([(536, 0), (544, 0), (544, 1920), (536, 1920)], (1, 1, 1))
-        k = ss((t - late + .15) / .25)
-        for n, (cx_, tone, sp) in enumerate(((270, (.25, .33, .47), .6), (810, (1, .42, .12), 9))):
-            r_ = 128 * (.0 + eo(k)) + .1
-            s.dot(cx_, 560, r_ + 14, (1, 1, 1))
-            s.dot(cx_, 560, r_, tone)
-            if k > .5:
-                for m in range(12):
-                    a = math.pi * m / 6
-                    s.dashed(cx_ + 100 * math.cos(a), 560 + 100 * math.sin(a), cx_ + 118 * math.cos(a), 560 + 118 * math.sin(a), 1, 7, (40, .1))
-                a = t * sp
-                s.dashed(cx_, 560, cx_ + 88 * math.sin(a), 560 - 88 * math.cos(a), 1, 12, (200, .1))
-        flakes(f)
-        f.big(9, 'SAME ALLEY', 300, 190, WHITE, delay=0) if t < late - .1 else f.big(9, 'NOT THE SAME CLOCK', 330, 170, (1, .86, .3), delay=late - q[9][0] - .1)
-    elif i == 10:
-        late = cue(q, 10)
-        f.view(2000, 4, mix(10.6, 12.4, f.k(10, 0, 2.6)))
-        crack = cl((t - late - .10) / 1.1)
-        f.shake(7 * max(0, 1 - abs(t - late - .15) / .15))
-        ice(f, t, crack)
-        flakes(f, 60)
-        f.bloom(.35, 228)
-        if t < late:
-            f.big(10, 'ICE COLD?', 290, 210, WHITE, delay=.0)
-        else:
-            f.big(10, 'NO.', 290, 270, (1, .47, .16), delay=late - q[10][0] + .1)
-    elif i == 11:
-        late = cue(q, 11)
+            f.big(7, 'OVER HIM', 330, 220, (1, .47, .16), delay=late - q[7][0] + .15)
+    elif i == 8:
+        late = cue(q, 8)
         k = ss((t - late + .2) / .5)
         f.view(mix(1594, 1604, k), mix(12, 15, k), mix(11.8, 10.2, k))
         torn(f, t, k)
         flakes(f, 70)
         f.bloom(.3, 232)
         if t < late:
-            f.big(11, 'TORN', 330, 250, WHITE, delay=.05)
+            f.big(8, 'TORN', 330, 250, WHITE, delay=.05)
         else:
-            f.big(11, 'THEY WAIT', 300, 200, (1, .47, .16), delay=late - q[11][0])
-    elif i == 12:
-        late = cue(q, 12)
-        k = ss((t - late) / .6)
-        f.view(0, mix(-2, 2, k), mix(12.6, 10.6, k))
-        f.art(snowfield(), 0, 0)
-        f.art(watch())
-        with f.world() as p:
-            works(p, t, .5)
-            n = 0
-            spots = []
-            for ring, count in ((41, 16), (29, 13), (17, 8), (6, 3)):
-                for m in range(count):
-                    u = 2 * math.pi * (m + .5 * (ring % 2)) / count
-                    spots.append((ring * math.cos(u), ring * math.sin(u), len(spots)))
-            for x, y, n in sorted(spots, key=lambda v: -v[1]):
-                on = cl(f.since(12, .03 * (n * 7 % 40) - .05) / .16)
-                if on > 0:
-                    p.disc(x, y * .5 - 1, 3.0, '#8fa1bd', .5 * on, squash=.3)
-                    look = math.sin(t * 2 + n)
-                    walker(p, x, y * .5 - 1 + 5 * (1 - on) ** 2, 11.6, (SLATE, '#3f5a86', '#7a6a5c', NIGHT)[n % 4], t * 5 + n, .25, 0, 1 if look > 0 else -1,
-                           scarf=ORANGE if n % 5 == 0 else None, skin=('#d9a985', '#8d5a3c', '#f0cfb2')[n % 3])
-        flakes(f)
-        f.bloom(.25, 236)
-        f.big(12, '40 STUDENTS', 330, 200, WHITE, delay=.0) if t < late else f.big(12, 'YOU KNOW IT TOO', 330, 175, (1, .47, .16), delay=late - q[12][0])
-    elif i == 13:
-        f.view(mix(30, 33, f.k(13, 0, 2)), mix(4, 3, f.k(13, 0, 2)), mix(12.6, 13.8, f.k(13, 0, 1.8)))
+            f.big(8, 'THEY WAIT', 300, 200, (1, .47, .16), delay=late - q[8][0])
+    elif i == 9:
+        f.view(mix(30, 33, f.k(9, 0, 2)), mix(4, 3, f.k(9, 0, 2)), mix(12.6, 13.8, f.k(9, 0, 1.8)))
         f.shake(2.5)
         scene(f, 200 + 260 * t, speed=5, man=False)
         with f.world() as p:
-            late = cue(q, 13)
+            late = cue(q, 9)
             for n in range(6):                                                       # the crown turns
                 y = -9.4 + ((t * 9 + n * 2.1) % 12)
                 p.line([(57.2, y), (63.2, y)], '#4a566c', .6)
@@ -676,14 +607,13 @@ def draw(f):
                 pop(p, x, y, w, text, 7.6, (t - late - .02 - n * .46) / .16, turn + 1.2 * math.sin(t * 9 + n), ORANGE if n != 1 else '#d3243a')
         flakes(f, 90, 26)
         f.bloom(.35, 226)
-        f.big(13, 'WHO WINDS IT?', 330, 180, WHITE, delay=.05)
+        f.big(9, 'WHO WINDS IT?', 330, 180, WHITE, delay=.05)
     else:
-        late = cue(q, 14)
-        stop = late + .22
-        deg = 212 - 44 * (1 - eo(cl((t - q[14][0]) / (stop - q[14][0]))))
+        stop = q[10][0] + .42
+        deg = 212 - 44 * (1 - eo(cl((t - q[10][0]) / (stop - q[10][0]))))
         down = ss((t - stop - .55) / .45)
         if down < .02:
-            f.view(mix(-8, -14, ss(f.since(14) / 1.5)), 2, mix(13, 16.5, ss(f.since(14) / 1.4)))
+            f.view(mix(-8, -14, ss(f.since(10) / 1.5)), 2, mix(13, 16.5, ss(f.since(10) / 1.4)))
             f.shake(9 * max(0, 1 - abs(t - stop) / .14))
             scene(f, deg, speed=1 if t < stop else 0)
             with f.world() as p:
@@ -693,14 +623,14 @@ def draw(f):
                 lean = 4 + 14 * (t > stop - .3)
                 p.disc(x, y, 4.6, '#8fa1bd', .5, squash=.3)
                 walker(p, x, y, 20, NIGHT, -t * 9 if t < stop else 1.2, .5, lean, 1, scarf=ORANGE, arms=(((.15, .66), (.30, .62)), ((.12, .58), (.28, .52))))
-            f.big(14, 'STOP', 330, 280, WHITE, delay=stop - q[14][0] - .02)
+            f.big(10, 'STOP', 330, 280, WHITE, delay=stop - q[10][0] - .02)
         else:
             f.view(411, mix(23, 18, down), mix(12.6, 15.0, down))
             doorway(f, t, warm=ss((t - stop - .8) / .4))
             with f.world() as p:
                 walker(p, 431, -7, 46, NIGHT, 0, 0, 14 * down, -1, scarf=ORANGE, arms=(((.17, .58), (.32, .44)), ((.13, .54), (.29, .36))), head=-18 * down)
                 p.lamp(408, 14, 40, (1, .7, .35), .45 * down)
-            f.big(14, 'LOOK DOWN', 330, 205, (1, .47, .16), delay=stop - q[14][0] + .6)
+            f.big(10, 'LOOK DOWN', 330, 205, (1, .47, .16), delay=stop - q[10][0] + .6)
         flakes(f, still=1. if t > stop and down < .02 else 0.)
         f.bloom(.3, 230)
 
@@ -741,67 +671,52 @@ def sound(m):
         tock(.05 + .5 * k)
     for k in range(9):
         step(.1 + .23 * k, .35, (-1) ** k * .3)
-    m.fx(m.bell(2.6, 392), at(1) + .1, .7)
-    m.fx(m.bell(2.6, 330), at(1) + 1.0, .5)
+    m.fx(m.bell(2.6, 392), at(2) + .1, .7)
+    m.fx(m.bell(2.6, 330), at(2) + 1.0, .5)
     for k in range(9):
-        step(at(2) + .1 + .26 * k, .4, k * .1 - .4)
-    m.fx(m.ping(79, 1.), cue(q, 2) + .1, .4)
-    m.fx(m.rush(.6, 1200, 8000), at(3) + .05, .6)
-    m.fx(m.knock(190), at(3) + .6, .5)
+        step(at(3) + .1 + .26 * k, .4, k * .1 - .4)
+    m.fx(m.ping(79, 1.), cue(q, 3) + .1, .4)
+    m.fx(m.rush(.6, 1200, 8000), at(4) + .05, .6)
+    m.fx(m.knock(190), at(4) + .6, .5)
     for k in range(3):
-        m.fx(m.ping((67, 71, 74)[k], 1.4), at(4) + .5 + .2 * k, .4)
-    m.fx(m.rush(2.8, 180, 900), at(5), .6)
-    late = cue(q, 5)
+        m.fx(m.ping((67, 71, 74)[k], 1.4), cue(q, 4) + .2 + .2 * k, .4)
+    m.fx(m.rush(2.8, 180, 900), at(1), .6)
+    late = cue(q, 1)
     m.fx(m.groan(.9, 150, 105), late + .3, .5)
     m.fx(m.groan(.7, 140, 96), late + 1.3, .4)
     n = 14
-    late = cue(q, 6)
+    late = cue(q, 5)
     for k in range(n):
-        m.fx(m.tick(1100 + 60 * k), at(6) + .15 + (late + .2 - at(6)) * k / n, .4, k / n - .5)
+        m.fx(m.tick(1100 + 60 * k), at(5) + .15 + (late + .2 - at(5)) * k / n, .4, k / n - .5)
     m.fx(m.bell(1.8, 660), late + .15, .6)
-    late = cue(q, 7)
-    for k in range(int((late - at(7)) / .055)):
-        m.fx(m.tick(2100 if k % 2 else 1700), at(7) + k * .055, .45, (-1) ** k * .3)
+    late = cue(q, 6)
+    for k in range(int((late - at(6)) / .055)):
+        m.fx(m.tick(2100 if k % 2 else 1700), at(6) + k * .055, .45, (-1) ** k * .3)
     m.fx(m.boom(2.4, 34), late, 1.)
     m.fx(m.knock(80), late, .9)
-    late = cue(q, 8)
+    late = cue(q, 7)
     for k in range(6):
-        step(at(8) + .05 + .28 * k, .5, k * .12 - .5)
+        step(at(7) + .05 + .28 * k, .5, k * .12 - .5)
     m.fx(m.whoosh(.9, 200, 2400), late + .1, .7)
-    m.fx(m.boom(1.6, 40), q[8][1] + .05, .8)
-    late = cue(q, 9)
-    m.fx(m.whoosh(.3, 500, 4500), at(9) - .1, .5)
-    for k in range(3):
-        tock(at(9) + .1 + .5 * k, .5)
-    for k in range(12):
-        m.fx(m.tick(2200), late + .05 + .09 * k, .5, .5)
-    m.fx(m.clank(560), late, .5)
-    late = cue(q, 10)
-    m.fx(m.rush(1.0, 2500, 9000), at(10), .3)
-    m.fx(m.crack(), late + .1, .9)
-    for k in range(8):
-        m.fx(m.ping(91 - 2 * k, .5), late + .16 + .07 * k, .3, (-1) ** k * .5)
-    m.fx(m.groan(1.2, 110, 160), at(11) + .1, .8)
-    m.fx(m.groan(1.2, 170, 110), cue(q, 11), .7)
+    m.fx(m.boom(1.6, 40), q[7][1] + .05, .8)
+    m.fx(m.groan(1.2, 110, 160), at(8) + .1, .8)
+    m.fx(m.groan(1.2, 170, 110), cue(q, 8), .7)
     for k in range(10):
-        m.fx(m.tick(1600), cue(q, 11) + .1 * k, .35, .5)
-    for k in range(20):
-        m.fx(m.knock(300 + 14 * (k * 7 % 20)), at(12) + .05 + .058 * k, .28, (k * 7 % 20) / 10 - 1)
-    m.fx(m.heart(), cue(q, 12) + .1, .8)
-    late = cue(q, 13)
-    for k in range(int((q[13][1] - at(13)) / .07)):
-        m.fx(m.tick(1500 + 20 * k), at(13) + k * .07, .4, (-1) ** k * .4)
+        m.fx(m.tick(1600), cue(q, 8) + .1 * k, .35, .5)
+    late = cue(q, 9)
+    for k in range(int((q[9][1] - at(9)) / .07)):
+        m.fx(m.tick(1500 + 20 * k), at(9) + k * .07, .4, (-1) ** k * .4)
     for k in range(3):
         m.fx(m.alarm(.22, 660 + 120 * k), late + .02 + .46 * k, .9)
         m.fx(m.knock(120), late + .02 + .46 * k, .7)
-    stop = cue(q, 14) + .22
-    for k in range(int((stop - at(14)) / .22)):
-        m.fx(m.tick(1700 - 60 * k), at(14) + k * .22, .5)
+    stop = at(10) + .42
+    for k in range(int((stop - at(10)) / .22)):
+        m.fx(m.tick(1700 - 60 * k), at(10) + k * .22, .5)
     m.fx(m.knock(70), stop, 1.)
     m.fx(m.clank(190), stop, .9)
     m.fx(m.boom(2, 38), stop, .8)
     for k in range(3):
         m.fx(m.ping((72, 76, 79)[k], 1.6), stop + .7 + .12 * k, .4)
-    m.fx(m.whoosh(1.0, 300, 3000), at(15), .5)
+    m.fx(m.whoosh(1.0, 300, 3000), at(11), .5)
     for k in range(3):
-        tock(at(15) + .1 + .5 * k)
+        tock(at(11) + .1 + .5 * k)
