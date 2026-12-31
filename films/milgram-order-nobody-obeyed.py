@@ -431,8 +431,8 @@ def s_open3(f, t):
 
 @shot('open4')
 def s_open4(f, t):
-    k = f.k(f.i, .05, 1.35)
-    lit = 30 * k
+    k = f.k(f.i, .0, 1.2)
+    lit = 30.2 * k
     f.view(mix(18, 74, k), 5.8, 50, 540)
     f.sky([(-30, '#120a1c'), (50, '#1c1230')])
     M.front(f, lit)
@@ -530,7 +530,7 @@ def s_open8(f, t):
         for n, (y, r) in enumerate(((1.6, 1.8), (4.6, 2.4), (8.0, 1.9))):
             M.cog(p, -12.4, y, r * 1.2, f.t * 60 * (-1) ** n, '#7d4f92')
         for n, y in enumerate((1.3, 3.1, 4.9)):                     # four rods that push from behind
-            e = -1.0 + .55 * push - .35 * abs(n - 1)
+            e = -.40 + .35 * push + y * math.tan(math.radians(6 + 4 * push)) - (.30 if n == 0 else 0)
             p.box(-11, y - .30, e - .5, y + .30, p.shade(0, y + .3, 0, y - .3, [(0, '#dfe7ee'), (1, '#5a6674')]), edge='#241338', ew=.05)
             p.box(-9.6, y - .62, -5.6, y + .62, '#a8623f', edge='#3a1c10', ew=.07, r=.1)
             p.box(e - .55, y - .55, e, y + .55, M.CORAL, edge='#5a1420', ew=.06, r=.12)
@@ -540,7 +540,7 @@ def s_open8(f, t):
         M.toggle(p, 8.2, 4.4, 2.3, .2 + .5 * push)
         M.lamp(p, 8.2, 8.7, .75, (1, .18, .26), .4 + .6 * push)
         p.line([(3.2, 0), (3.2, -9)], '#a88ac0', .10)
-        M.man(p, .8 + .35 * push, 0, 6.6, lean=9 + 5 * push, near=(4.6, 5.6), far=(4.4, 4.0), step=.3)
+        M.man(p, .35 + .35 * push, 0, 6.6, lean=6 + 4 * push, near=(4.6, 5.6), far=(4.4, 4.0), step=.3)
     f.bloom(.6, 172)
     f.big(f.i, 'WHAT PUSHED THEM?', 170, 130, GOLD, delay=1.0)
 
@@ -656,7 +656,7 @@ def s_job2(f, t):
 def s_job3(f, t):
     f.view(0, 0, 100 + 3 * t, 545)
     wash(f, '#3a1f14', '#8a5638', '#4a2a1a', (1, 2, 10, (1, .86, .55), .5), (-6, 0, 6))
-    k = f.k(f.i, .15, .7)
+    k = .35 + .65 * f.k(f.i, .0, .7)
     with f.world() as p:
         for n in range(4):                                        # four bills and two quarters, pushed across the desk
             with p.at(mix(12, -3.6 + 1.5 * n, eo(k - .06 * n)), 1.5 - .35 * n, 8 - 7 * n):
@@ -667,7 +667,7 @@ def s_job3(f, t):
                     M.words(p, '1', s * 1.9, -.32, .9, '#24502c')
         for n in range(2):
             q = f.k(f.i, .75 + .2 * n, .4)
-            p.disc(3.6 + 1.6 * n, mix(5, -.9 + .5 * n, eo(q)), .62, p.shade(3, 0, 5, -3, [(0, '#f7fbff'), (1, '#8c9aa6')]), edge='#5a6674', ew=.07)
+            p.disc(3.6 + 1.6 * n if q > 0 else 40, mix(5, -.9 + .5 * n, eo(q)), .62, p.shade(3, 0, 5, -3, [(0, '#f7fbff'), (1, '#8c9aa6')]), edge='#5a6674', ew=.07)
         M.palm(p, mix(13, 6.2, eo(k)), 1.7, 188, 1.5, 'open', sleeve=M.COAT, flip=-1)
     f.bloom(.35, 210)
     stamp(f, 'YOURS. NO MATTER WHAT.', 0, -2.3, 92, M.MINT, f.k(f.i, 1.7, .2), -4)
@@ -774,7 +774,7 @@ def s_pan2(f, t):
 
 @shot('pan3')
 def s_pan3(f, t):
-    f.view(85.6, 4.6, 128 + 10 * t, 500)
+    f.view(85.6, 3.9, 120 + 7 * t, 500)
     f.sky([(-30, '#120a1c'), (50, '#1c1230')])
     M.front(f, 0)
     with f.world() as p:
@@ -815,7 +815,7 @@ def s_pan5(f, t):
     M.scene(f, (6.2, 5.0, 66 + 1.5 * t, 575), n / 30, shout=.2)
     for d in range(3):
         k = f.k(f.i, .25 + .75 * d, .15) * (1 - (d < 2) * f.k(f.i, .25 + .75 * d + .62, .12))
-        say(f, 12.8, 9.5, 'WRONG', k, '#ffd9cf', (.72, .10, .18), 72, (.6, -1))
+        say(f, 12.6, 7.1, 'WRONG', k, '#ffd9cf', (.72, .10, .18), 72, (.6, -1))
     f.bloom(.4, 212)
     volts(f, n)
 
@@ -1048,7 +1048,7 @@ def s_st7(f, t):
     M.stairs(f, 8, levers=False)
     with f.world() as p:
         for n in range(1, 9):
-            k = f.k(f.i, .25 + .17 * n, .2)
+            k = f.k(f.i, .15 + .13 * n, .2)
             x, y = M.on_step(n)
             with p.at(x, y + 1.9 + .3 * (1 - k), 0, 1.0 + .5 * (1 - k)):
                 p.box(-1.25, -.95, 1.25, .95, '#1c1030', k, edge=mix_hex(M.heat(n), '#ffffff', .2), ew=.12, r=.2)
@@ -1067,7 +1067,7 @@ def s_st8(f, t):
     M.stairs(f, 8, levers=False, dim=.4)
     with f.world() as p:
         for n in range(8, 0, -1):
-            k = f.k(f.i, 1.0 + .19 * (8 - n), .25)
+            k = f.k(f.i, .8 + .15 * (8 - n), .2)
             x, y = M.on_step(n)
             w = max(.06, abs(math.cos(math.pi * k)))
             with p.at(x, y + 1.9, 0, 1, sx=w):
@@ -1158,8 +1158,11 @@ def s_co4(f, t):
         floor(p, 0, '#24345c', '#6a8ac0')
         coatman(p, 0, 0, 7.4, near=(-1.0, 3.6), far=(.9, 3.5))
         k = f.k(f.i, .4, .6)
-        p.poly(curve([(-.52, 2.6), (-.62, 4.8), (-.35, 5.5), (.42, 5.5), (.62, 4.8), (.60, 2.6)], 6), '#0a1224', k, edge='#e6f7ff', ew=.07)
-        atom(p, .02, 4.15, .52 * k + .01, f.t, a=k)
+        w = 1.05 * k                                                    # the coat falls open, and there is nobody inside
+        p.poly([(.05, 5.85), (.05 + w, 2.0), (.05 - w, 2.0)], '#060c1c', edge='#8fe6ff', ew=.05)
+        for s in (-1, 1):
+            p.poly([(.05, 5.85), (.05 + s * w, 2.0), (.05 + s * (w + .62), 2.1), (.05 + s * (.5 + .1 * k), 5.3)], p.shade(-1.6, 0, 1.6, 0, [(0, '#7f879a'), (1, '#c2c9d6')]), edge='#4a5262', ew=.05)
+        atom(p, .05, 3.15, .62 * k + .01, f.t, a=k)
     f.bloom(.9, 165)
     for text, x, d, tone in (('HE', -3.6, .9, M.COAT), ('SCIENCE', 3.9, 1.7, M.ICE)):
         f.label(text, x, 4.9, 92, tone, f.k(f.i, d, .2))
@@ -1396,8 +1399,8 @@ def s_sw7(f, t):
         floor(p, -.8, '#5a1428', '#c84a5a')
         pull = .25 * math.sin(f.t * 6)
         broker(p, -3.4 - pull, -.8, 6.8, lean=-22, nod=-14, step=.6, far=(-5.8, 5.0))
-        sx, sy = -1.95 - pull, 4.3
-        path = curve([(sx, sy), (.4, 4.7), (2.6, 3.7), (4.6, 3.75)], 12, False)          # an arm that goes its own way
+        sx, sy = -5.3 - pull, 4.0
+        path = curve([(sx, sy), (-2.6, 5.0), (1.4, 3.5), (4.6, 3.75)], 12, False)          # an arm that goes its own way
         p.line(path, '#1c3852', 1.05)
         p.line(path, '#4a80ac', .85)
         M.palm(p, 7.4, 3.9, 2, .92, 'press', sleeve='#4a80ac', arm=2.6)
@@ -1445,9 +1448,9 @@ def s_re2(f, t):
     k = f.k(f.i, .15, .3)
     sink = f.k(f.i, .45, .3)
     with f.world() as p:
-        M.man(p, .2, 0, 6.2 - .5 * sink, top=BLUE, wear='shirt', hair='#2a1a14', grow=1.18, lean=34 * sink, nod=6 * sink, near=(2.6, 1.9), far=(2.2, 1.7), step=.5 * sink)
-        with p.at(mix(.2, 1.0, sink), mix(12, 5.2 - .75 * sink, k * k), -16 * sink):
-            ironblock(p, -.6, .1, .92)
+        M.man(p, .2, 0, 6.2 - .5 * sink, top=BLUE, wear='shirt', hair='#2a1a14', grow=1.18, lean=34 * sink, nod=6 * sink, near=(2.6, 1.9), far=(2.2, 1.7), step=.22 * sink)
+        with p.at(mix(.2, 1.35, sink), mix(12, 5.2 - .55 * sink, k * k), -20 * sink):
+            ironblock(p, 0, 0, .92)
         coatman(p, -8.2, 0, 6.3)
     if k > .97:
         f.shake(6 * math.exp(-6 * max(0, t - .45)))
@@ -1790,7 +1793,7 @@ def pointing_row(f, cam):
 
 @shot('ch4')
 def s_ch4(f, t):
-    pointing_row(f, (mix(1.5, 4.0, ss(t / 2.5)), 3.1, 88, 550))
+    pointing_row(f, (mix(1.5, 4.0, ss(t / 2.5)), 2.75, 88, 545))
     f.bloom(.7, 175)
     f.big(f.i, '"NOT ME. HIM."', 160, 125, WHITE, delay=.8)
 
@@ -1804,7 +1807,7 @@ def s_ch5(f, t):
 
 @shot('ch6')
 def s_ch6(f, t):
-    pointing_row(f, (mix(20, 27.4, ss(t / 1.7)), 2.8, mix(88, 104, ss(t / 2)), 555))
+    pointing_row(f, (mix(20, 27.4, ss(t / 1.7)), 2.45, mix(88, 98, ss(t / 2)), 545))
     f.bloom(.8, 170)
     f.big(f.i, 'NOBODY IN THERE', 160, 130, M.ICE, delay=1.1)
 
@@ -2791,8 +2794,8 @@ def s_or4(f, t):
         p.box(-20, 0, 20, 14, p.shade(0, 13, 0, 0, [(0, '#7a4a3a'), (1, '#c98a5a')]))
         p.lamp(-4, 3, 13, (1, .75, .45), .55)
         with p.at(2.6, -1.0, 0, 1):                                    # his shadow climbs the wall
-            M.man(p, 0, 0, 6.2 * s, top='#1a0e16', legs='#1a0e16', skin='#1a0e16', hair='#1a0e16', wear='sweater', near=(2.6 * s, 4.0 * s), a=.86, shadow=False)
-            p.poly([(-.75 * s, 1.5 * s), (.75 * s, 1.5 * s), (.55 * s, 4 * s), (-.55 * s, 4 * s)], '#1a0e16', .86)
+            p.poly([(-.85 * s, 1.45 * s), (.85 * s, 1.45 * s), (.55 * s, 4 * s), (-.55 * s, 4 * s)], '#4a241c')
+            M.man(p, 0, 0, 6.2 * s, top='#4a241c', legs='#4a241c', skin='#4a241c', hair='#40201a', wear='plain', near=(2.6 * s, 4.0 * s), shadow=False)
         floor(p, 0, '#6a3a30', '#e0a070')
         coatman(p, -4.2, 0, 6.2, near=(-2.7, 3.7), far=(-3.0, 3.4))
     f.bloom(.5, 200)
@@ -2804,16 +2807,16 @@ def s_or5(f, t):
     f.sky([(-7, '#0a0508'), (0, '#3a1018'), (7, '#0a0508')])
     with f.world() as p:
         p.lamp(0, -4, 13, (1, .3, .2), .55)
-        for n, (text, d) in enumerate((('YOU HAVE', .0), ('NO OTHER', .55), ('CHOICE', .95))):
+        for n, (text, d) in enumerate((('YOU HAVE', .0), ('NO OTHER', .32), ('CHOICE', .62))):
             k = cl((t - d) / .22)
-            y = 2.55 - 2.75 * n + 11 * (1 - k * k)
+            y = 2.95 - 2.68 * n + 11 * (1 - k * k)
             p.box(-7.7, y - 1.25, 7.7, y + 1.25, p.shade(0, y + 1.2, 0, y - 1.2, [(0, '#6a6472'), (.5, '#3a3642'), (1, '#1c1a24')]), edge='#0a080e', ew=.12)
             for q in range(6):
                 p.disc(-7.1 + 2.84 * q, y + 1.0, .12, '#a8a2b4')
-            M.words(p, text, 0, y - .82, 2.35, '#ffd9b0', fit=14)
+            M.words(p, text, 0, y - .80, 1.95, '#ffd9b0', fit=14)
         for s in (-8.4, 8.4):
             p.box(s - .55, -8, s + .55, 8, '#2a2632', edge='#0a080e', ew=.1)
-    for d in (.22, .77, 1.17):
+    for d in (.22, .54, .84):
         if t > d:
             f.shake(9 * math.exp(-7 * (t - d)))
     f.bloom(.6, 185)
@@ -2856,10 +2859,10 @@ def s_or7(f, t):
 
 # --- forty-five years later ------------------------------------------------------------------------------------------------------------------
 def new_lab(p, f):
-    p.box(-30, 0, 30, 14, p.shade(0, 13, 0, 0, [(0, '#b8d4e4'), (1, '#e4eef2')]))
+    p.box(-30, 0, 30, 14, p.shade(0, 13, 0, 0, [(0, '#a8c4d6'), (1, '#c4d6e0')]))
     for x in np.arange(-27, 30, 6):
-        p.box(x, 1.2, x + 4.6, 9.6, '#f4f9fb', edge='#a8c0d0', ew=.08)
-        p.poly([(x + .4, 1.6), (x + 1.6, 1.6), (x + 3.4, 9.2), (x + 2.2, 9.2)], '#ffffff', .6)
+        p.box(x, 1.2, x + 4.6, 9.6, p.shade(0, 9.6, 0, 1.2, [(0, '#a4c4da'), (1, '#d4e4ec')]), edge='#8aa8bc', ew=.10)
+        p.poly([(x + .4, 1.6), (x + 1.6, 1.6), (x + 3.4, 9.2), (x + 2.2, 9.2)], '#ffffff', .30)
     floor(p, 0, '#8fa8ba', '#ffffff')
 
 
@@ -2914,8 +2917,8 @@ def s_ru2(f, t):
 
 @shot('ru3')
 def s_ru3(f, t):
-    u = cl((t - .2) / 2.9)
-    x = mix(-12.5, 6.6, u)
+    u = cl((t - .1) / 2.4)
+    x = mix(-12.5, 6.3, u)
     f.view(mix(-6, 1.6, u), 4.0, 72, 585)
     f.sky([(-4, '#8fa8ba'), (12, '#b8d4e4')])
     with f.world() as p:
@@ -2965,7 +2968,7 @@ def tubes(f, t, fill, question=0., cam=(0, 3.6, 78)):
 
 @shot('ru4')
 def s_ru4(f, t):
-    tubes(f, t, [f.k(f.i, .05 + .28 * n, .45) for n in range(3)] + [0], f.k(f.i, 1.0, .2))
+    tubes(f, t, [f.k(f.i, .02 + .16 * n, .35) for n in range(3)] + [0], f.k(f.i, .75, .15))
     f.bloom(.7, 175)
 
 
@@ -2996,7 +2999,7 @@ def s_ru6(f, t):
         for x in np.arange(-13, 14, 2.4):
             p.line([(x, -8), (x + .4, 8)], '#7a5632', .05)
         for n in range(3):
-            k = f.k(f.i, .9 + .42 * n, .18)
+            k = f.k(f.i, .0 + .7 * n, .18)
             x = -6.0 + 6.0 * n
             with p.at(x + .3 * (1 - k), .3 + 1.2 * (1 - k), (-6, 2, 7)[n], 1 + .4 * (1 - k)):
                 p.box(-2.4, -3.0, 2.6, 2.8, '#000000', .3 * k)
@@ -3044,7 +3047,8 @@ def s_ru9(f, t):
         rays(p, 4.6, 5.3, 18, '#ffe0a0', .10 + .05 * flash, 14, f.t * .4)
         floor(p, 0, '#6a2c22', '#ffb08a')
         bed(p, -1.8, 0)
-        M.man(p, -3.9, 1.2, 5.6, sit=True, near=(-2.6, 5.4), far=(-4.7, 5.4), nod=-14, lean=-6, shadow=False)
+        with p.clip([(-9, 1.9), (3, 1.9), (3, 9), (-9, 9)]):
+            M.man(p, -2.9, .9, 5.6, sit=True, near=(-1.6, 5.3), far=(-3.9, 5.3), nod=-14, lean=-6, shadow=False)
         p.poly(curve([(-3.4, 1.9), (-3.2, 2.9), (-1.0, 2.7), (1.6, 2.5), (1.9, 1.9)], 6), '#5a78b0', edge='#2c4068', ew=.05)
         jx = .10 * math.sin(f.t * 60)
         cx, cy = 4.7 + jx, 5.3                                           # the alarm shouts the order
@@ -3202,9 +3206,9 @@ def s_nu2(f, t):
                 p.box(x - 1.15, -1.6, x + 1.15, -1.2, '#7a1424', r=.1)
         pts = [(x, 2.2 + .75 * math.sin(x * 2.6 - f.t * 13) * math.exp(-((x - .4) / 2.0) ** 2) * (.6 + .4 * math.sin(f.t * 5))) for x in np.linspace(-3.0, 3.8, 90)]
         p.line(pts, '#ffd9a0', .13)
-        nurse(p, 5.9, -5.0, 9.0, face=-1, near=(5.0, 2.7), far=(4.7, -.4), nod=6, shadow=False)
-        rec = (5.15, 3.0)
-        p.line([(rec[0] - .3, rec[1] - .7), (rec[0] + .25, rec[1] + .7)], '#e4304a', .34)
+        nurse(p, 5.9, -5.0, 9.0, face=-1, near=(4.4, .3 + .1 * math.sin(f.t * 2)), far=(5.6, 2.3), nod=4, shadow=False)
+        p.line([(5.35, 2.35), (6.05, 3.35)], '#7a1424', .48)
+        p.line([(5.35, 2.35), (6.05, 3.35)], '#e4304a', .34)
     f.bloom(.6, 182)
     say(f, .2, 4.3, 'GIVE IT TO HIM NOW.', f.k(f.i, 1.1, .2), size=66, tail=(-1.2, -.7))
 
@@ -3266,7 +3270,7 @@ def s_nu5(f, t):
         p.lamp(4.2, 4.2, 8, (1, .9, .6), .55)
         p.box(3.2, 1.0, 8.6, 2.0, '#d8dcec')                              # the bed behind the door
         p.box(6.4, 2.0, 8.2, 2.7, '#ffffff', r=.2)
-        p.box(6.8, -1, 14, 12, '#4a4888')
+        p.box(6.9, 0, 30, 12, p.shade(0, 12, 0, 0, [(0, '#2a2a5c'), (1, '#4a4888')]))
         x = -3.2
         nurse(p, x, near=(x + 1.4, 3.6), far=(x + 1.2, 3.3), nod=-6)
         p.line([(x + 1.05, 3.5), (x + 2.2, 3.5)], '#d8dcec', .12)
@@ -3290,10 +3294,10 @@ def s_nu6(f, t):
             p.box(3.9 + .30 * (q % 3), 2.68 + .11 * (q // 3), 4.08 + .30 * (q % 3), 2.75 + .11 * (q // 3), '#fffaf0')
         p.line([(3.3, 3.42), (5.9, 3.42)], mix_hex('#e4304a', '#e0a83a', k), .26)
         nurse(p, -.9, near=(.4, 3.2), top=mix_hex('#f2f4fa', '#8fd0e0', k), hat='nurse' if k < .6 else None, long=k > .6)
-        p.disc(-8.9, 8.6, 1.5, '#fffaf0', edge='#4a6a7a', ew=.14)            # the years race
+        p.disc(-7.6, 7.0, 1.1, '#fffaf0', edge='#4a6a7a', ew=.14)            # the years race
         a = math.pi / 2 - 22 * k
-        p.line([(-8.9, 8.6), (-8.9 + 1.1 * math.cos(a), 8.6 + 1.1 * math.sin(a))], '#201633', .10)
-        p.line([(-8.9, 8.6), (-8.9 + .7 * math.cos(a / 5), 8.6 + .7 * math.sin(a / 5))], '#201633', .14)
+        p.line([(-7.6, 7.0), (-7.6 + .85 * math.cos(a), 7.0 + .85 * math.sin(a))], '#201633', .10)
+        p.line([(-7.6, 7.0), (-7.6 + .55 * math.cos(a / 5), 7.0 + .6 * math.sin(a / 5))], '#201633', .14)
     f.bloom(.4, 212)
     f.big(f.i, '11 YEARS LATER', 160, 125, WHITE, delay=.3)
 
@@ -3386,9 +3390,8 @@ def panel_table(p, f, seats, lit=.3):
 
 @shot('tw2')
 def s_tw2(f, t):
-    M.scene(f, (-.6, 4.6, 92 + 2 * t, 590), 0, you=False, him=0, coat=False)
+    M.scene(f, (-.6, 4.6, 92 + 2 * t, 590), 0, you=False, him=0, coat=False, table=False)
     with f.world() as p:
-        p.box(1.0, 0, 8, 4.4, '#7a4a34')
         panel_table(p, f, (0, 0))
         M.seat(p, 2.0)
         M.man(p, 2.0, .1, 5.7, sit=True, near=(3.9, 3.0), far=(3.6, 2.7))
@@ -3402,10 +3405,9 @@ def s_tw2(f, t):
 
 @shot('tw3')
 def s_tw3(f, t):
-    M.scene(f, (-2.6, 4.7, 88 + 2 * t, 590), 0, you=False, him=0, coat=False)
+    M.scene(f, (-2.6, 4.7, 88 + 2 * t, 590), 0, you=False, him=0, coat=False, table=False)
     a, b = cl((t - .1) / 1.9), cl((t - 1.3) / 1.7)
     with f.world() as p:
-        p.box(1.0, 0, 8, 4.4, '#7a4a34')
         panel_table(p, f, (0, max(.01, b) if t > 1.3 else 0), .34)
         M.seat(p, 2.0)
         M.man(p, 2.0, .1, 5.7, sit=True, near=(3.9, 3.0), far=(3.6, 2.7), face=1, nod=-4)
@@ -3470,7 +3472,7 @@ def s_tw5(f, t):
 
 @shot('tw6')
 def s_tw6(f, t):
-    k = f.k(f.i, 1.35, .8)
+    k = f.k(f.i, 1.15, .5)
     f.view(0, 4.0, 96 + 2 * t, 590)
     wash(f, '#0a1410', mix_hex('#3a2a4a', '#1c5a40', k), '#0c1814', y=(-4, 4, 12))
     with f.world() as p:
@@ -3490,4 +3492,1033 @@ def s_tw6(f, t):
                 x = s * 2.75
                 M.man(p, x, 0, 6.6, top=tone, legs='#2c2440', hair='#2a1a14' if s < 0 else '#8a5a34', face=-s, near=(s * .1, 7.7), far=(s * .35, 7.5), a=k)
     f.bloom(.6, 185)
-    f.big(f.i, 'A WAY OUT', 150, 130, M.MINT, delay=1.9)
+    f.big(f.i, 'A WAY OUT', 150, 130, M.MINT, delay=1.6)
+
+
+# --- a hint is not a warning ----------------------------------------------------------------------------------------------------------------------------
+@shot('air1')
+def s_air1(f, t):
+    f.view(0, 3.9, 82 + 2 * t, 590)
+    wash(f, '#10202c', '#3a6478', '#1a303e', y=(-4, 4, 12))
+    with f.world() as p:
+        p.box(-9.5, 5.0, 9.5, 10.6, '#24485a', edge='#7ab0c4', ew=.10)
+        floor(p, 0, '#274352', '#8ac0d0')
+        for n in range(6):                                                    # everybody has something to say, nobody does
+            x = -8.4 + 3.36 * n
+            s = 1 if n < 3 else -1
+            M.seat(p, x, 0, s, '#2f5a6c')
+            M.man(p, x, .1, 5.7, sit=True, face=s, top=('#d8a04a', '#6a8ab8', '#a85a8a', '#5f9a8a', '#c86a4a', '#7a6ab0')[n], hair=('#2a1a14', '#8a5a34', '#c89a50')[n % 3], long=n % 2 == 1, near=(x + 1.3 * s, 2.85), far=(x + 1.0 * s, 2.7), nod=10 + 4 * math.sin(f.t * 1.2 + n), wear='suit' if n % 2 == 0 else 'sweater', tie='#201633')
+        p.box(-9.6, 2.3, 9.6, 2.65, '#c99a64', edge='#5a3a20', ew=.06)
+        for x in (-7, 7):
+            p.box(x - .3, 0, x + .3, 2.3, '#8a5a34')
+    f.bloom(.5, 192)
+    for n in range(6):
+        k = f.k(f.i, .5 + .16 * n, .2)
+        say(f, -8.4 + 3.36 * n + (.3 if n < 3 else -.3), 6.6, '    ', k * .95, '#cfe6ee', size=52, tail=(-.4 if n < 3 else .4, -1))
+    f.big(f.i, 'SILENCE', 140, 120, WHITE, delay=1.9)
+
+
+def jet(p, x, y, s=1., turn=0., lights=1., body='#e8eef4', dark='#7a8ca4', t=0.):
+    """An airliner of the seventies from the side, without any name on it."""
+    with p.at(x, y, turn, s):
+        p.poly(curve([(-8.6, .1), (-7.4, -.65), (5.6, -.8), (7.8, -.45), (8.6, .0), (7.6, .75), (5.8, .95), (-6.4, .95), (-8.0, .55)], 8), p.shade(0, 1, 0, -.8, [(0, body), (.55, body), (.6, M.tint(body, .82)), (1, dark)]), edge='#2a3448', ew=.06)
+        p.poly([(-8.3, .5), (-9.2, 3.5), (-7.9, 3.5), (-5.9, .9)], '#c8553a', edge='#2a3448', ew=.05)
+        p.poly([(-8.2, .5), (-9.6, 1.0), (-8.9, 1.05), (-6.8, .65)], dark)
+        p.poly([(1.6, -.35), (-2.9, -2.4), (-4.2, -2.4), (-1.6, -.35)], dark, edge='#2a3448', ew=.05)
+        for q in (-.3, -1.7):                                                 # engines
+            p.box(q - .8, -1.75 + .35 * (q < -1), q + .7, -1.15 + .35 * (q < -1), M.tint(body, .75), edge='#2a3448', ew=.05, r=.2)
+        for k in range(26):
+            p.box(-6.0 + .44 * k, .32, -5.82 + .44 * k, .58, mix_hex('#1c2a44', '#ffe08a', lights))
+        p.poly([(6.7, .35), (7.6, .30), (7.5, .55), (6.8, .68)], mix_hex('#1c2a44', '#bfe6ff', lights))
+        if math.sin(t * 6) > .3:
+            p.lamp(0, -.9, 1.6, (1, .2, .2), .8)
+
+
+@functools.lru_cache(None)
+def night_city():
+    """Lights on the ground, a river and dark hills."""
+    def paint(p):
+        p.box(-60, -30, 60, 0, p.shade(0, 0, 0, -30, [(0, '#1c2444'), (1, '#0a0e20')]))
+        p.poly(curve([(-60, 0), (-40, 3.5), (-22, 1.2), (-6, 4.2), (14, 1.6), (34, 4.8), (60, 1), (60, -2), (-60, -2)], 8), '#141a34')
+        r = np.random.default_rng(6)
+        for _ in range(1500):
+            u = r.random() ** 1.7
+            x, y = -60 + 120 * r.random(), -.8 - 27 * u
+            if abs(y + 9 + 2.5 * math.sin(x * .12)) < 1.5:
+                continue
+            s = .08 + .16 * u
+            p.disc(x, y, s, ('#ffd98a', '#ffb85a', '#fff3cf', '#8fc8ff')[int(4 * r.random())], .9)
+            if r.random() < .10:
+                p.lamp(x, y, s * 8, (1, .8, .45), .35)
+        for k in range(9):
+            y = -3 - 3 * k
+            p.line([(-60, y), (60, y + 1.5)], '#ffb85a', .05, .25)
+    return Art(-60, -30, 60, 6, 18, paint)
+
+
+@shot('air2')
+def s_air2(f, t):
+    f.view(0, 1.5, 34 + t, 560)
+    f.sky([(-2, '#c86a5a'), (3, '#6a4a88'), (12, '#1c2048'), (26, '#0c1028')], .6)
+    f.art(night_city(), 0, -2)
+    a = .55 * t + .9
+    pts = [(17 * math.cos(u), 6.9 + 3.0 * math.sin(u)) for u in np.linspace(0, 2 * math.pi, 90)]
+    with f.world() as p:
+        p.line(pts, '#ffffff', .08, .5, dash=[.7, .6])
+        x = mix(-15, 9, ss(t / 4.4))
+        jet(p, x, 7.0 + .5 * math.sin(t), 1.05, 3, 1, t=f.t)
+    f.bloom(.7, 175)
+    f.big(f.i, 'PORTLAND, 1978', 160, 125, WHITE, delay=.3)
+
+
+CREW = dict(wear='shirt', legs='#1c2a4a', tie='#1c2a4a', hat='pilot', shadow=False)
+
+
+def cockpit(f, cam, dim=1., gear=1., fuel=None, point=0., look=0.):
+    """The front of the plane, cut open: two pilots, and the engineer behind them."""
+    f.view(*cam)
+    f.sky([(-4, '#1c2048'), (8, '#2c2858'), (20, '#0c1028')], .7)
+    with f.world() as p:
+        hull = curve([(-14, -1.2), (-14, 8.4), (-4, 8.8), (4, 8.0), (8.2, 5.4), (10.8, 2.6), (11.2, 1.0), (9, -.8), (2, -1.6)], 8)
+        p.poly(hull, '#d8e2ec', edge='#5a6c88', ew=.16)
+        inner = curve([(-14.6, -.5), (-14.6, 7.7), (-4, 8.0), (3.6, 7.3), (7.5, 4.9), (9.9, 2.4), (10.0, 1.0), (8.6, -.1), (2, -.8)], 8)
+        p.poly(inner, p.shade(0, 8, 0, 0, [(0, '#1c2440'), (1, '#34406a')]), edge='#0c1028', ew=.08)
+        p.poly([(4.9, 6.35), (7.3, 4.8), (8.5, 3.6), (6.4, 3.6), (4.6, 5.0)], '#6a5a9a', edge='#d8e2ec', ew=.14)
+        for n in range(9):
+            p.disc(5.6 + .3 * n, 4.9 - .16 * n, .05, '#ffd98a')
+        with p.clip(inner):
+            p.box(-15, -2, 11, .2, '#141a34')
+            p.poly([(5.6, 0), (9.6, 0), (9.6, 2.2), (7.4, 3.3), (5.6, 3.0)], '#10162c', edge='#5a6c88', ew=.06)
+            for n in range(6):
+                p.disc(6.2 + .52 * (n % 3), 2.6 - .62 * (n // 3), .20, '#0c2030', edge='#8fe6ff', ew=.05)
+            for n in range(3):                                                # gear lamps: one stays dark
+                on_ = 1. if n != 1 else .5 + .5 * math.sin(f.t * 7)
+                M.lamp(p, 5.95 + .55 * n, 3.72, .15, '#7dffb0' if n != 1 else '#ff4a56', on_ * gear)
+            p.box(-9.6, 1.2, -5.4, 6.2, '#10162c', edge='#5a6c88', ew=.08, r=.12)      # the engineer's panel
+            for n in range(12):
+                p.disc(-9.0 + .98 * (n % 4), 5.6 - 1.0 * (n // 4), .32, '#0c2030', edge='#8fa8c8', ew=.05)
+                a = 2.2 - (1.3 if n != 5 else 3.6) + .2 * math.sin(f.t + n)
+                p.line([(-9.0 + .98 * (n % 4), 5.6 - 1.0 * (n // 4)), (-9.0 + .98 * (n % 4) + .24 * math.cos(a), 5.6 - 1.0 * (n // 4) + .24 * math.sin(a))], '#ffd25a' if n != 5 else '#ff4a56', .06)
+            p.lamp(-8.0, 4.6, 1.7, (1, .25, .25), .7 * gear)
+            for x, s in ((3.6, 1), (.2, 1)):
+                p.box(x - 1.3, .2, x + .4, 1.7, '#4a5a80', r=.15)
+                p.box(x - 1.6, .2, x - 1.0, 5.0, '#4a5a80', edge='#1c2440', ew=.05, r=.2)
+            M.man(p, .1, .2, 5.7, top='#e4eaf2', sit=True, near=(1.9, 3.1), far=(1.7, 2.8), hair='#8a5a34', nod=3, **CREW)
+            M.man(p, 3.5, .2, 5.8, top='#f4f6fa', sit=True, near=(5.7, 3.55), far=(5.4, 2.9), hair='#d8d4cc', nod=6 + look, **CREW)
+            p.box(-4.4, .2, -2.6, 1.7, '#4a5a80', r=.15)
+            M.man(p, -3.6, .2, 5.7, top='#e4eaf2', sit=True, face=-1, near=(-5.3, 4.3), far=(-5.0, 3.0), hair='#2a1a14', nod=-3, **CREW)
+        if dim < 1:
+            p.poly(inner, '#05070f', 1 - dim)
+
+
+@shot('air3')
+def s_air3(f, t):
+    cockpit(f, (3.8, 3.6, 104 + 3 * t, 575))
+    f.bloom(.6, 182)
+    f.label('CAPTAIN', 3.7, 6.35, 60, WHITE, f.k(f.i, .2, .2))
+    f.label('LANDING GEAR', 7.3, 6.35, 54, M.CORAL, f.k(f.i, .9, .2))
+
+
+@shot('air4')
+def s_air4(f, t):
+    f.view(0, -.35, 84 + 2 * t, 545)
+    wash(f, '#0a0e1c', '#24305a', '#0c1024', y=(-6, 0, 7))
+    k = f.k(f.i, .2, 1.6)
+    with f.world() as p:
+        p.box(-14, -8, 14, 8, '#1a2240')
+        for x, y in ((-9.8, 3.6), (-9.8, -1.8), (9.8, 3.6)):
+            p.disc(x, y, 1.9, '#0c1428', edge='#5a6c88', ew=.16)
+            p.line([(x, y), (x + .9, y + .9)], '#8fa8c8', .10)
+        p.lamp(-1.6, .4, 8, (1, .25, .2), .35 + .15 * math.sin(f.t * 5))
+        p.disc(-1.6, .6, 4.5, '#0c1428', edge='#c3ced8', ew=.30)
+        p.poly([(-1.6, .6)] + [(-1.6 + 4.2 * math.cos(a), .6 + 4.2 * math.sin(a)) for a in np.linspace(math.radians(200), math.radians(166), 14)], '#c22b3c', .85)
+        for n in range(11):
+            a = math.radians(200 - 220 * n / 10)
+            p.line([(-1.6 + 3.5 * math.cos(a), .6 + 3.5 * math.sin(a)), (-1.6 + 4.15 * math.cos(a), .6 + 4.15 * math.sin(a))], WHITE, .12)
+        M.words(p, 'FUEL', -1.6, 1.7, 1.1, '#fff6e2')
+        M.words(p, 'E', -4.6, -.75, .9, '#ff8a7a')
+        M.words(p, 'F', 1.35, -.75, .9, '#c3ced8')
+        a = math.radians(mix(140, 189, k) + .8 * math.sin(f.t * 9))
+        p.line([(-1.6, .6), (-1.6 + 3.7 * math.cos(a), .6 + 3.7 * math.sin(a))], '#ffb03a', .22)
+        p.disc(-1.6, .6, .45, '#c3ced8')
+        M.man(p, 8.6, -6.2, 9.6, top='#e4eaf2', face=-1, near=(5.6, -.2), far=(5.8, -.9), hair='#2a1a14', nod=6, **CREW)
+    f.bloom(.7, 178)
+    say(f, 4.9, 4.4, '15 MORE MINUTES/WILL RUN US LOW.', f.k(f.i, 1.7, .2), size=60, tail=(1.0, -1))
+
+
+@shot('air5')
+def s_air5(f, t):
+    cockpit(f, (-.4, 3.9, 86 + 2 * t, 590), gear=.8)
+    k = cl((t - .05) / 1.7)
+    x, y = mix(-3.4, 1.6, k), 6.4 + .7 * math.sin(math.pi * k) - 4.6 * max(0, k - .62) ** 1.5 * 3
+    with f.world() as p:                                                      # the hint is a paper plane that does not make it
+        with p.at(x, max(.5, y), 8 - 70 * max(0, k - .6)):
+            p.poly([(1.1, 0), (-.9, .55), (-.5, .0)], '#ffffff')
+            p.poly([(1.1, 0), (-.5, 0), (-.8, -.42)], '#b8c8dc')
+    f.bloom(.6, 182)
+    f.label('A HINT', -3.4, 7.05, 56, WHITE, f.k(f.i, .1, .2))
+    f.big(f.i, 'IT NEVER ARRIVES', 140, 110, M.CORAL, delay=1.0)
+
+
+@shot('air6')
+def s_air6(f, t):
+    f.view(mix(-1, 1, ss(t / 5)), 1.5, 40, 560)
+    f.sky([(-2, '#2a2850'), (4, '#141838'), (16, '#070a1a')], .9)
+    f.art(night_city(), 0, -4, tone=(.8, .8, .95))
+    off = f.k(f.i, .5, .3)
+    with f.world() as p:
+        jet(p, mix(-5, 3.5, cl(t / 5)), mix(9.2, 6.2, cl(t / 5)), 1.25, -4, 1 - off, body=mix_hex('#e8eef4', '#4a5674', off), dark='#28304a', t=0 if off else f.t)
+        for q in range(3):
+            u = cl(1 - off)
+            p.lamp(mix(-5, 3.5, cl(t / 5)) - 3, 7.4, 2.5, (1, .7, .4), .5 * u)
+    f.veil('#05070f', .22 * off)
+    f.bloom(.6, 178)
+    f.label('189 ON BOARD', -10, 10.4, 78, WHITE, f.k(f.i, 1.7, .25))
+    f.label('10 DEATHS', 11, 10.4, 78, '#c8d4ea', f.k(f.i, 3.3, .25))
+
+
+@shot('air7')
+def s_air7(f, t):
+    f.view(0, 0, 100 + 2 * t, 550)
+    wash(f, '#1a2230', '#5a6c84', '#263244', (0, 1, 9, (1, .95, .85), .35), (-6, 0, 6))
+    with f.world() as p:
+        with p.at(-3.6, 0, 3):
+            p.box(-3.6, -4.4, 3.6, 4.2, '#000000', .28)
+            p.box(-3.75, -4.2, 3.45, 4.4, '#fffaf0', edge='#b8ac94', ew=.05)
+            M.words(p, 'ACCIDENT REPORT', -.15, 3.3, .72, '#201633', fit=6.2)
+            p.line([(-3.2, 3.0), (2.9, 3.0)], '#201633', .06)
+            r = np.random.default_rng(4)
+            for n in range(13):
+                hot = n in (6, 7)
+                p.line([(-3.2, 2.45 - .48 * n), (2.8 - 1.2 * r.random() * (n % 4 == 3), 2.45 - .48 * n)], '#c22b3c' if hot and t > .5 else '#a09a94', .16 if hot else .10)
+        a, b = (2.4, -.6), (7.4, -.6)                                       # his worry starts, and fades before it reaches the captain
+        for (x, y), tone in ((a, '#ffd25a'), (b, '#f4f6fa')):
+            p.disc(x, y, 1.05, '#26304a', edge=tone, ew=.12)
+            p.disc(x, y + .30, .34, M.SKIN)
+            p.poly(curve([(x - .55, y - .62), (x - .45, y - .12), (x + .45, y - .12), (x + .55, y - .62)], 5), tone)
+        for n in range(5):
+            u = (f.t * .6 + n / 5) % 1
+            p.c.new_path()
+            p.c.arc(a[0], a[1], 1.2 + 2.9 * u, -.55, .55)
+            p._fill(None, max(0, 1 - 1.55 * u), '#ffd25a', .13)
+        p.line([(5.7, -2.1), (5.7, 1.1)], '#c22b3c', .10, .9, dash=[.25, .2])
+    f.bloom(.45, 205)
+    f.label('CREW', 2.4, .8, 62, GOLD, 1)
+    f.label('CAPTAIN', 7.4, .8, 62, WHITE, 1)
+    f.label('LOST ON THE WAY', 4.9, 2.6, 88, M.CORAL, f.k(f.i, 1.0, .2))
+
+
+@shot('air8')
+def s_air8(f, t):
+    f.view(0, 4.0, 78 + 2 * t, 590)
+    wash(f, '#1c2c44', '#6a94b8', '#2c4462', y=(-4, 4, 13))
+    k = f.k(f.i, 1.1, .3)
+    with f.world() as p:
+        floor(p, 0, '#3a5472', '#b8d8f0')
+        p.box(-11.2, 3.0, -1.6, 9.8, '#1c2c44', edge='#d8e8f4', ew=.18)      # the lesson on the wall
+        jet(p, -6.4, 6.4, .46, 0, 1)
+        for q in range(3):
+            p.line([(-3.4 + .5 * q, 7.0 + .35 * q), (-3.1 + .5 * q, 7.3 + .35 * q)], '#ffd25a', .12)
+        M.man(p, -.1, 0, 6.2, top='#f4f6fa', face=1, near=(1.4, 4.6), far=(-1.8, 5.2), hair='#8a8078', **dict(CREW, shadow=True))
+        for n in range(5):
+            x = 3.2 + 2.1 * n
+            M.seat(p, x, 0, -1, '#3f6f96')
+            up = n in (0, 2, 3)
+            M.man(p, x, .1, 5.6, top='#e4eaf2', sit=True, face=-1, near=(x - .5, 6.4 + .15 * math.sin(f.t * 6 + n)) if up and k > .4 else (x - 1.3, 2.8), far=(x - 1.1, 2.7), hair=('#2a1a14', '#8a5a34', '#c89a50', '#4a3a30', '#6a4a34')[n], long=n in (1, 3), nod=-6 if up else 0, wear='shirt', legs='#1c2a4a', tie='#1c2a4a')
+    f.bloom(.5, 198)
+    say(f, 4.0, 8.4, 'CAPTAIN, STOP.', k, GOLD, size=66, tail=(-.5, -1))
+    f.big(f.i, 'PRACTICE', 140, 115, WHITE, delay=.1) if t < 1.05 else None
+
+
+@shot('air9')
+def s_air9(f, t):
+    f.view(0, 4.0, 82 + 2 * t, 590)
+    wash(f, '#0e3436', '#4a9a94', '#164a4a', y=(-4, 4, 13))
+    with f.world() as p:
+        floor(p, 0, '#1f5a58', '#a0e8dc')
+        p.line([(0, 14), (0, 10.4)], '#d8ece8', .22)
+        p.poly(curve([(-3.0, 9.4), (-1.6, 10.5), (1.6, 10.5), (3.0, 9.4), (0, 9.1)], 6), '#e8f6f2', edge='#2f6a68', ew=.08)
+        p.poly([(-2.6, 9.4), (2.6, 9.4), (5.2, 0), (-5.2, 0)], '#f4fff8', .16)
+        p.box(-3.4, 2.3, 3.4, 2.7, '#d8ece8', edge='#2f6a68', ew=.05)
+        p.box(-.3, 0, .3, 2.3, '#8ab8b4')
+        p.poly(curve([(-3.2, 2.7), (-2.6, 3.4), (0, 3.6), (2.4, 3.3), (3.2, 2.7)], 6), '#3f9a92', edge='#1f5a58', ew=.06)
+        for n, (x, s) in enumerate(((-6.6, 1), (-4.2, 1), (4.2, -1), (6.6, -1))):
+            M.man(p, x, 0, 6.1, top=('#5fc0b4', '#3f9a92', '#5fc0b4', '#8ad8cc')[n], legs='#2f7a74', wear='scrubs', hair=('#2a1a14', '#8a5a34', '#c89a50', '#4a3a30')[n], long=n == 3, face=s, near=(x + 1.4 * s, 3.9 if n in (1, 2) else 3.2), far=(x + 1.2 * s, 3.4))
+            p.poly(curve([(x - .52, 5.55), (x - .50, 6.1), (x, 6.32), (x + .50, 6.1), (x + .52, 5.55)], 5), '#3f9a92')
+        for n, tone in enumerate(('#7dffb0', '#ffd25a', '#ff5a45')):
+            k = f.k(f.i, 1.5 + .22 * n, .2)
+            M.lamp(p, -2.6 + 2.6 * n, 7.4, .70, tone, k)
+    f.bloom(.6, 188)
+
+
+@shot('air10')
+def s_air10(f, t):
+    f.view(0, 0, 92 + 1.5 * t, 555)
+    wash(f, '#0a1a20', '#1f4a54', '#0c2028', y=(-6, 0, 6))
+    d = (f.q[f.i][1] - f.q[f.i][0]) / 3
+    with f.world() as p:
+        for n, (big, word, tone) in enumerate((('C', 'CONCERNED', '#7dffb0'), ('U', 'UNCOMFORTABLE', '#ffd25a'), ('S', 'SAFETY ISSUE', '#ff5a45'))):
+            k = f.k(f.i, d * n + .15, .2)
+            x = -6.4 + 6.4 * n
+            y = -.9 + .55 * n
+            p.lamp(x, y + .7, 5.5, tone, .5 * k)
+            p.box(x - 2.8, y - 3.0, x + 2.8, y + 3.6, mix_hex('#12303a', tone, .12 * k), edge=mix_hex('#2f5a66', tone, k), ew=.14, r=.3)
+            p.disc(x, y + 1.0, 1.75, mix_hex('#1c3a44', tone, k), edge='#0a1a20', ew=.10)
+            M.words(p, big, x, y - .02, 2.7, '#0a1a20', .35 + .65 * k)
+            M.words(p, word, x, y - 2.25, 1.0, mix_hex('#4a7a88', '#ffffff', k), fit=5.0)
+    f.bloom(.7, 180)
+
+
+@shot('air11')
+def s_air11(f, t):
+    f.view(0, 0, 96 + 2 * t, 555)
+    wash(f, '#1c1420', '#6a4a60', '#2a1c2c', (0, 1, 9, (1, .85, .6), .35), (-6, 0, 6))
+    k = f.k(f.i, 1.3, .8)
+    a0 = math.radians(mix(205, 78, k))
+    with f.world() as p:
+        p.box(-9.6, -4.2, 9.6, 4.6, '#c99a64', edge='#5a3a20', ew=.16, r=.4)
+        p.box(-9.1, -3.7, 9.1, 4.1, None, edge='#8a5a34', ew=.06, r=.3)
+        for n in range(23):
+            a = math.radians(214 - 248 * n / 22)
+            lit = a >= a0 - .02
+            p.line([(2.75 * math.cos(a), .1 + 2.75 * math.sin(a)), (3.3 * math.cos(a), .1 + 3.3 * math.sin(a))], '#ffd25a' if lit else '#6a4428', .17)
+        p.disc(.12, -.05, 2.35, '#000000', .35)
+        p.disc(0, .1, 2.3, p.shade(-2, 2, 2, -2, [(0, '#f4ead4'), (1, '#a89878')]), edge='#4a3220', ew=.10)
+        p.disc(0, .1, 1.7, '#e4d6b8', edge='#a89878', ew=.05)
+        p.line([(1.0 * math.cos(a0), .1 + 1.0 * math.sin(a0)), (2.05 * math.cos(a0), .1 + 2.05 * math.sin(a0))], '#c22b3c', .26)
+        for q in np.arange(-3.2, 3.6, .55):
+            for s in (-1, 1):
+                p.line([(s * 5.2, q), (s * 8.6, q)], '#5a3a20', .16)
+    f.bloom(.5, 198)
+    f.label('HINT', -3.9, -2.6, 70, WHITE, .9)
+    f.label('SAY IT', .6, 3.62, 78, GOLD, f.k(f.i, 1.9, .2))
+    f.label('SHOUT', 3.9, -2.6, 70, WHITE, .9)
+
+
+# --- the machine at your job --------------------------------------------------------------------------------------------------------------------------------
+def office(p, f, tone='#c4d0d8', low='#8a9cb0', dusk=0.):
+    p.box(-30, 0, 30, 14, p.shade(0, 13, 0, 0, [(0, mix_hex(tone, '#3a3a60', dusk)), (1, mix_hex('#bfcad4', '#6a6088', dusk))]))
+    for x in np.arange(-26, 30, 6.4):
+        p.box(x, 3.4, x + 5.2, 10.4, p.shade(0, 10.4, 0, 3.4, [(0, mix_hex('#8fbcd8', '#4a3a70', dusk)), (1, mix_hex('#c4dae2', '#e8875a', dusk))]), edge=low, ew=.12)
+        for n in range(4):                                                    # the city outside
+            h = 1.4 + 1.6 * abs(math.sin(x * 3 + n * 2.1))
+            p.box(x + .2 + 1.25 * n, 3.46, x + 1.25 + 1.25 * n, 3.46 + h, mix_hex('#a4b8c8', '#2c2850', dusk))
+    floor(p, 0, mix_hex('#8fa0b0', '#3a3658', dusk), '#dfe8f0')
+
+
+def laptop(p, x, y, face=1):
+    with p.at(x, y, 0, 1, sx=face):
+        p.line([(-.75, .05), (.55, .05)], '#5a6474', .12)
+        p.line([(.55, .08), (.95, 1.05)], '#5a6474', .12)
+        p.lamp(.2, .7, 1.3, (.7, .9, 1), .35)
+
+
+@shot('you1')
+def s_you1(f, t):
+    f.view(0, 4.0, 84 + 3 * t, 590)
+    f.sky([(-4, '#8fa0b0'), (12, '#c4d0d8')])
+    with f.world() as p:
+        office(p, f)
+        for n in range(4):
+            x = -9.4 + 6.0 * n
+            M.desk(p, x + 1.8, 0, 4.0, 2.5, '#d8b890')
+            laptop(p, x + 1.9, 2.5)
+            M.seat(p, x - .4, 0, 1, '#4a5a72')
+            M.man(p, x - .4, .1, 5.6, top=('#5a78b0', M.YOU, '#a85a8a', '#5f9a8a')[n], hair=('#8a5a34', M.HAIR, '#2a1a14', '#c89a50')[n], long=n in (0, 2), sit=True, near=(x + 1.3, 2.85), far=(x + 1.1, 2.75), nod=5)
+        k = .5 + .5 * math.sin(f.t * 3)                                        # only its outline hangs over the desks
+        p.box(-7.4, 5.9, 7.4, 9.9, '#86aebf', .16 + .10 * k, edge='#ff5a45', ew=.09, r=.2)
+        for n in range(30):
+            p.disc(-6.6 + 13.2 * n / 29, 7.4, .13, M.heat(n + 1), .35 + .45 * k)
+            p.line([(-6.6 + 13.2 * n / 29, 6.4), (-6.6 + 13.2 * n / 29, 6.9)], '#ffffff', .10, .35 + .3 * k)
+    f.bloom(.4, 214)
+
+
+@shot('you2')
+def s_you2(f, t):
+    f.view(0, 0, 96 + 5 * t, 555)
+    wash(f, '#2a1c34', '#8a5a7a', '#3a2846', (0, 0, 9, (1, .8, .6), .35), (-6, 0, 7))
+    with f.world() as p:
+        M.man(p, 5.4, -7.0, 11.0, face=-1, near=(4.4, 2.6), far=(4.9, -1.6), nod=-4, shadow=False)
+        for n in range(5):                                                     # words that travel to your ear
+            u = (f.t * .55 + n / 5) % 1
+            p.c.new_path()
+            p.c.arc(-9.5, 2.6, 2.0 + 12 * u, -.42, .42)
+            p._fill(None, 1 - u, ('#8fe6ff', '#ffd25a', '#ff8a6a')[n % 3], .28 * (1 - .4 * u))
+        p.poly(curve([(-13, -1.2), (-13, 6.2), (-9.2, 5.0), (-8.4, 2.4), (-9.2, .2)], 6), '#c8a0c0', edge='#3a2846', ew=.12)
+    f.bloom(.5, 196)
+    f.big(f.i, 'LISTEN', 150, 130, GOLD, delay=.2)
+
+
+def quote(f, x, y, text, k, tone, size=104, tail=(-1, -1), turn=-2):
+    say(f, x, y, text, k, tone, (.10, .06, .16), size, tail, turn=turn)
+
+
+@shot('you3')
+def s_you3(f, t):
+    f.view(0, 0, 92 + 3 * t, 560)
+    wash(f, '#1c2a3a', '#5a7a94', '#2a3e52', y=(-6, 0, 7))
+    k = f.k(f.i, .45, .3)
+    with f.world() as p:
+        floor(p, -2.8, '#34506a', '#a8d0ec')
+        p.poly([(-1.4, -2.8), (3.4, -2.8), (3.4, -2.8 + .95 * k), (-1.4, -2.8 + .95 * k)], '#8e78a8', edge='#241338', ew=.06)      # one harmless little step
+        p.line([(-1.4, -2.8 + .95 * k), (3.4, -2.8 + .95 * k)], M.heat(1), .14, k)
+        M.man(p, -4.0, -2.8, 6.4, near=(-2.6, .6), step=.25, nod=8)
+        M.words(p, '1', 1.0, -2.68, .8, '#fff3d4', k)
+        p.lamp(1.0, -1.4, 4.0, M.heat(1), .5 * k)
+    f.bloom(.55, 188)
+    quote(f, 1.6, 2.7, 'IT\'S JUST/A SMALL THING.', f.k(f.i, .0, .2), '#8fe6ff', tail=(1.0, -1))
+
+
+@shot('you4')
+def s_you4(f, t):
+    f.view(0, 3.8, 84 + 3 * t, 590)
+    f.sky([(-4, '#2c5a48'), (12, '#8ac0a0')])
+    with f.world() as p:
+        p.box(-30, 0, 30, 14, p.shade(0, 13, 0, 0, [(0, '#3a7a62'), (1, '#7ab898')]))
+        rays(p, 0, 4, 18, '#ffffff', .07, 16, f.t * .08)
+        floor(p, 0, '#2c5a48', '#d0f4e0')
+        for n in range(6):                                                      # arm in arm for the photo
+            x = -6.5 + 2.6 * n
+            M.man(p, x, 0, 6.0 + .3 * math.sin(n * 2), top=('#5a78b0', '#e0a83a', '#a85a8a', '#c86a4a', '#f4f6fa', '#4a9a8a')[n], hair=('#8a5a34', '#2a1a14', '#c89a50')[n % 3], long=n in (1, 4), near=(x + 1.6, 4.75), far=(x - 1.6, 4.75), face=1 if n < 3 else -1, shadow=False)
+        p.poly([(-1.2, 7.0), (-1.2, 8.8), (1.2, 8.8), (1.2, 7.0), (.2, 6.3), (-.2, 6.3)], '#ffd25a', edge='#6a4310', ew=.08)
+        M.words(p, '1', 0, 7.35, 1.2, '#6a4310')
+    f.veil('#ffffff', .5 * math.exp(-9 * abs(t - .75)))
+    f.bloom(.5, 200)
+    quote(f, -7.0, 8.0, 'IT\'S FOR/THE TEAM.', f.k(f.i, .0, .2), '#ffd25a', 96, (.9, -1))
+
+
+@shot('you5')
+def s_you5(f, t):
+    f.view(0, 4.2, 88 + 3 * t, 590)
+    f.sky([(-4, '#3a3658'), (12, '#3a3a60')])
+    with f.world() as p:
+        office(p, f, dusk=1.)
+        bob = .18 * math.sin(f.t * 2.4)
+        M.man(p, -4.4, 0, 6.5, top='#5a3a5a', legs='#241a34', wear='suit', tie='#d8b04a', hair='#c8c4bc', near=(-3.0, 5.4 + bob * .3), far=(-3.8, 3.0))
+        p.line([(-2.95, 5.5 + bob * .3), (-2.4, 7.0 + bob)], '#fffaf0', .05)
+        p.lamp(-2.2, 8.2 + bob, 3.6, (1, .5, .45), .4)                             # the weight is a balloon
+        p.poly(curve([(-4.6, 7.4 + bob), (-4.1, 9.5 + bob), (-.4, 9.5 + bob), (.1, 7.4 + bob), (-2.2, 6.9 + bob)], 7), p.shade(-4, 9, 0, 7, [(0, '#8a8698'), (1, '#4a4658')]), edge='#201a2c', ew=.07)
+        M.words(p, 'BLAME', -2.25, 7.75 + bob, 1.25, '#ffd9b0', fit=3.6)
+        p.poly(curve([(-3.9, 8.6 + bob), (-3.5, 9.15 + bob), (-2.9, 9.2 + bob)], 5, False), '#ffffff', .4)
+        M.man(p, 3.4, 0, 6.0, face=-1, near=(2.3, 3.8), far=(2.7, 2.9), nod=-4)
+        M.toggle(p, 6.9, 3.3, 1.1, .2)
+        M.lamp(p, 6.9, 5.3, .45, '#ff2f4a', .5 + .5 * math.sin(f.t * 7))
+    f.bloom(.6, 186)
+    quote(f, 2.9, 8.2, 'I\'LL TAKE/THE BLAME.', f.k(f.i, .35, .2), '#ff9a8a', 90, (-1.2, -.8))
+
+
+@shot('you6')
+def s_you6(f, t):
+    f.view(0, .1, 62 + 1 * t, 535)
+    wash(f, '#241a3a', '#6a5a9a', '#33264e', y=(-8, 0, 8))
+    with f.world() as p:
+        for n in range(12):                                                       # a video call full of thumbs up
+            x, y = -10.8 + 7.2 * (n % 4), 5.0 - 4.7 * (n // 4)
+            you = n == 6
+            p.box(x - 3.4, y - 2.15, x + 3.4, y + 2.15, ('#3f6f96', '#5f9a8a', '#a86a5a', '#7a6ab0')[(n * 3) % 4] if not you else '#c8963a', edge='#ffd25a' if you else '#1c1430', ew=.18 if you else .10, r=.25)
+            with p.clip([(x - 3.3, y - 2.05), (x + 3.3, y - 2.05), (x + 3.3, y + 2.05), (x - 3.3, y + 2.05)]):
+                M.man(p, x - .5, y - 5.3, 7.4, top=('#5a78b0', '#e4eaf2', '#4a4a52', '#c86a4a')[n % 4] if not you else M.YOU, hair=('#8a5a34', '#2a1a14', '#c89a50', '#4a3a30', '#8a8078')[n % 5] if not you else M.HAIR, long=n % 3 == 1, shadow=False, face=1 if n % 2 == 0 else -1, nod=0 if not you else 12)
+                if not you:
+                    k = f.k(f.i, .35 + .07 * n, .18)
+                    with p.at(x + 2.1, y - .9 - 1.5 * (1 - k), 0, .85):
+                        p.box(-.75, -.75, .55, .45, '#ffd25a', edge='#8a6414', ew=.06, r=.2)
+                        p.line([(-.35, .3), (.05, 1.25)], '#8a6414', .56)
+                        p.line([(-.35, .3), (.05, 1.25)], '#ffd25a', .44)
+    f.bloom(.5, 196)
+    f.label('?', 6.0, .5, 120, WHITE, f.k(f.i, 1.4, .2))
+
+
+@shot('you7')
+def s_you7(f, t):
+    k = f.k(f.i, 1.25, .55)
+    f.view(0, mix(4.0, .4, k), mix(94, 82, k), 580)
+    f.sky([(-30, '#120a20'), (0, '#8fa0b0'), (12, '#c4d0d8')])
+    with f.world() as p:
+        office(p, f)
+        p.box(-30, -14, 30, -.5, p.shade(0, 0, 0, -9, [(0, '#3a2450'), (1, '#120a20')]))
+        hole = 3.9 * k
+        for n in range(8):                                                         # under the carpet: stairs
+            x, y = -9.0 + 2.25 * n, -7.0 + .82 * n
+            p.box(x, y - 6, x + 2.3, y, '#4a2f66', edge='#170c26', ew=.05)
+            p.line([(x, y), (x + 2.3, y)], M.heat(3 + 2 * n), .12)
+        for s in (-1, 1):
+            p.box(s * hole if s > 0 else -30, -.5, 30 if s > 0 else s * hole, 0, '#8fa0b0')
+            p.box(s * hole if s > 0 else -30, -.95, 30 if s > 0 else s * hole, -.5, '#5a6a7a')
+        if k > 0:
+            p.lamp(0, -3.4, 7, (1, .6, .35), .5 * k)
+        M.desk(p, 6.4, 0, 4.0, 2.5, '#d8b890')
+        laptop(p, 6.3, 2.5)
+        M.man(p, 0, -1.25 * k, 5.9, nod=26 * f.k(f.i, 1.1, .3), near=(1.1, 3.7 - 1.25 * k), far=(-1.1, 3.5 - 1.25 * k))
+        if k > 0:
+            p.box(-1.6, -1.25 * k - .24, 1.6, -1.25 * k, '#8e78a8', edge='#170c26', ew=.05)
+    f.bloom(.5, 200)
+    f.big(f.i, 'LOOK DOWN', 150, 130, GOLD, delay=1.2)
+
+
+@shot('you8')
+def s_you8(f, t):
+    x, y = M.on_step(10)
+    f.view(x + .9, y + 4.2, 118 + 4 * t, 580)
+    f.sky([(-60, '#07040d'), (60, '#120a20')])
+    f.art(M.shaft())
+    M.stairs(f, 10, .25 + .75 * f.k(f.i, .6, .7), levers=False)
+    with f.world() as p:
+        M.man(p, x - 2.4, y - M.RISE, 5.9, near=(x - .7, y + 3.0), face=1, nod=-4)
+    f.bloom(.8, 172)
+
+
+@shot('you9')
+def s_you9(f, t):
+    f.view(9.4, 5.1, 96 + 3 * t, 520)
+    f.sky([(-30, '#120a1c'), (50, '#1c1230')])
+    M.front(f, 0)
+    k = f.k(f.i, .7, .7)
+    with f.world() as p:
+        x = 9.0                                                                   # a line of tape, before the first switch is touched
+        for w, tone in ((.62, '#8a1a2c'), (.5, '#ff4a56')):
+            p.line([(x, 10.6), (x, mix(10.6, 1.2, k))], tone, w, round_=False)
+        for q in np.arange(1.6, 10.6, 1.1):
+            if q > mix(10.6, 1.2, k):
+                p.line([(x - .22, q), (x + .22, q + .4)], '#ffffff', .12)
+        M.palm(p, x + .1, mix(10.4, 1.4, k), -24, .95, 'press', sleeve=M.YOU, flip=1, arm=14)
+    f.bloom(.5, 194)
+    f.label('MY LAST ONE', 13.6, 9.3, 88, WHITE, f.k(f.i, 1.3, .2))
+
+
+@shot('you10')
+def s_you10(f, t):
+    f.view(0, 4.1, 104 + 2 * t, 590)
+    f.sky([(-4, '#8fa0b0'), (12, '#c4d0d8')])
+    with f.world() as p:
+        office(p, f)
+        p.lamp(-3, 5, 7, (1, .85, .5), .4)
+        M.man(p, -4.4, 0, 6.3, near=(-3.0, 4.5 + .1 * math.sin(f.t * 5)), far=(-4.9, 2.9), nod=-4)
+        M.man(p, 6.6, 0, 6.4, top='#5a3a5a', legs='#241a34', wear='suit', tie='#d8b04a', hair='#c8c4bc', face=-1, near=(5.8, 3.0), far=(6.3, 2.9))
+    f.bloom(.4, 212)
+    say(f, .9, 6.6, 'I\'M NOT COMFORTABLE/WITH THIS.', f.k(f.i, 1.35, .2), GOLD, size=88, tail=(-1.3, -.7))
+
+
+@shot('you11')
+def s_you11(f, t):
+    k = f.k(f.i, 1.7, .4)
+    f.view(0, 4.1, 116 + 3 * t, 590)
+    f.sky([(-4, '#8fa0b0'), (12, '#c4d0d8')])
+    with f.world() as p:
+        office(p, f)
+        p.lamp(0, 4.5, 8, (.5, 1, .7), .5 * k)
+        M.man(p, -2.7, 0, 6.2, near=(-1.4, 4.3), far=(-2.9, 2.9))
+        M.man(p, 2.7, 0, 6.2, top='#5a78b0', hair='#8a5a34', long=True, face=-1, near=(1.5, mix(3.2, 4.4, k)), far=(2.6, 2.9), nod=mix(10, -4, k) + 6 * k * math.sin(f.t * 7))
+    f.bloom(.4, 210)
+    say(f, -4.8, 7.3, 'ARE YOU?', f.k(f.i, 1.3, .2), GOLD, size=96, tail=(1.0, -1))
+    say(f, 4.6, 7.1, 'NOT REALLY.', f.k(f.i, 2.0, .2), M.MINT, size=84, tail=(-1.0, -1))
+
+
+# --- the last switch ---------------------------------------------------------------------------------------------------------------------------------------------
+def gallery(p, f, dark=0.):
+    p.box(-30, 0, 30, 15, p.shade(0, 14, 0, 0, [(0, mix_hex('#3a3050', '#14101f', dark)), (1, mix_hex('#7a6a8c', '#2c2440', dark))]))
+    for x in (-15, -8.6, 8.6, 15):
+        p.box(x - 1.9, 4.2, x + 1.9, 8.8, mix_hex('#e8dcc4', '#3a3248', dark), edge=mix_hex('#c99a64', '#4a3a50', dark), ew=.20)
+        p.disc(x, 6.6, .95, mix_hex('#a88ab0', '#2c2440', dark))
+        p.box(x - 1.2, 4.7, x + 1.2, 5.3, mix_hex('#a88ab0', '#2c2440', dark))
+    floor(p, 0, mix_hex('#8a6a5a', '#2a2036', dark), mix_hex('#e0c0a0', '#5a4a70', dark))
+
+
+def exhibit(p, f, lit=0., s=1.7):
+    p.box(-4.0, 0, 4.0, 2.6, '#f0e6d4', edge='#8a7a6a', ew=.08)
+    M.words(p, 'SHOCK GENERATOR, 1961', 0, 1.15, .56, '#201633', fit=6.4)
+    M.small_machine(p, 0, 2.6, s, lit)
+    p.box(-4.0, 2.6, 4.0, 7.2, '#cfeeff', .10, edge='#e6f7ff', ew=.08)
+    p.poly([(-3.4, 2.7), (-2.5, 2.7), (-.6, 7.1), (-1.5, 7.1)], '#ffffff', .10)
+
+
+@shot('end1')
+def s_end1(f, t):
+    f.view(0, 4.2, mix(70, 90, ss(t / 4)), 590)
+    f.sky([(-4, '#3a3050'), (14, '#3a3050')])
+    with f.world() as p:
+        gallery(p, f)
+        p.poly([(-1.2, 15), (1.2, 15), (5.4, 0), (-5.4, 0)], '#ffe9b8', .22)
+        p.lamp(0, 5, 8, (1, .9, .65), .4)
+        exhibit(p, f)
+        M.man(p, -6.4 + .4 * ss(t / 2), 0, 5.8, top='#5f9a8a', hair='#8a5a34', long=True, near=(-5.3, 3.5), nod=4)
+        M.man(p, 6.5, 0, 6.1, top='#c86a4a', hair='#2a1a14', face=-1, near=(5.4, 4.6), nod=4)
+        M.man(p, 8.2, 0, 4.2, top='#e0a83a', hair='#c89a50', face=-1, near=(7.3, 3.2), nod=-8)
+    f.bloom(.5, 200)
+    f.big(f.i, 'AKRON, OHIO', 145, 115, WHITE, delay=1.5)
+
+
+@shot('end2')
+def s_end2(f, t):
+    f.view(mix(20, 28, ss(t / 2.2)), 6.4, 66 + 3 * t, 545)
+    f.sky([(-30, '#0a0812'), (50, '#0a0812')])
+    M.front(f, 0, needle=0)
+    f.veil('#0a0818', .42)
+    with f.world() as p:
+        p.lamp(28, 9, 14, (.7, .85, 1), .22)
+    f.bloom(.5, 190)
+    f.label('SHOCKS GIVEN: 0', f.cx, 11.6, 120, M.ICE, f.k(f.i, .35, .25))
+
+
+@shot('end3')
+def s_end3(f, t):
+    f.view(0, 4.4, 76 + 4 * t, 590)
+    f.sky([(-4, '#14101f'), (14, '#14101f')])
+    with f.world() as p:
+        gallery(p, f, 1.)
+        p.poly([(9, 15), (13, 15), (2.5, 0), (-6.5, 0)], '#8fb8ff', .16)                # moonlight in the empty room
+        p.lamp(-1, 3.6, 7, (.55, .7, 1), .35)
+        exhibit(p, f)
+        p.poly([(-4.0, 0), (4.0, 0), (1.0, -3.0), (-8.0, -3.0)], '#05040a', .5)
+    motes(f, 30, 8, (.7, .85, 1), .35)
+    f.bloom(.6, 178)
+
+
+@shot('end4')
+def s_end4(f, t):
+    f.view(0, 4.6, 124 + 4 * t, 600)
+    wash(f, '#0c0a14', '#33304a', '#0c0a14', y=(-4, 4, 12))
+    with f.world() as p:
+        p.poly([(-4.2, 13), (-3.4, 13), (-1.0, 0), (-6.6, 0)], '#dfe8ff', .16)
+        p.lamp(-3.6, 5, 5, (.8, .88, 1), .30)
+        coatman(p, -3.8, -.4, 6.8, near=(-2.2, 4.5), far=(-4.4, 2.4))
+        with p.at(.9, 4.85, 3):                                                             # all he had
+            p.box(-2.9, -2.5, 3.3, 2.6, '#000000', .35)
+            p.box(-3.0, -2.4, 3.2, 2.7, '#fffaf0', edge='#b8ac94', ew=.05)
+            for n, s in enumerate(('PLEASE CONTINUE', 'THE EXPERIMENT REQUIRES IT', 'IT IS ESSENTIAL', 'YOU HAVE NO OTHER CHOICE')):
+                k = f.k(f.i, .35 + .22 * n, .2)
+                y = 1.65 - 1.12 * n
+                p.disc(-2.35, y + .22, .36, '#201633' if n < 3 else '#b81f36', k)
+                M.words(p, str(n + 1), -2.35, y + .0, .58, '#fff3d4', k)
+                M.words(p, s, -1.75, y + .0, .60, '#201633' if n < 3 else '#b81f36', k, align='l', fit=4.6)
+    f.bloom(.5, 198)
+
+
+@shot('end5')
+def s_end5(f, t):
+    f.view(0, 4.2, 106 + 3 * t, 590)
+    wash(f, '#0c0a14', '#33304a', '#0c0a14', y=(-4, 4, 12))
+    with f.world() as p:
+        floor(p, -.6, '#2a2640', '#6a6490')
+        p.lamp(5.6, 4.6, 6, (1, .2, .28), .45 + .2 * math.sin(f.t * 4))
+        coatman(p, -4.6, -.6, 6.9, near=(-5.3, 2.8), far=(-3.9, 2.8), nod=-3)
+        M.toggle(p, 5.6, 4.0, 2.1, .0)
+        M.lamp(p, 5.6, 7.9, .75, '#ff2f4a', .35 + .3 * math.sin(f.t * 4))
+        k = f.k(f.i, .4, .6)
+        p.line([(-3.2, 4.0), (mix(-3.2, 3.9, k), 4.0)], '#fffaf0', .07, .8, dash=[.35, .3])      # the distance he never crossed
+        for x in (-3.2, mix(-3.2, 3.9, k)):
+            p.line([(x, 3.65), (x, 4.35)], '#fffaf0', .08)
+    f.bloom(.6, 186)
+
+
+@shot('end6')
+def s_end6(f, t):
+    k = ss((t - .2) / 1.2)
+    away = ss((t - 2.6) / 1.6)                                                            # and then you take it back
+    f.view(mix(5.4, 3.4, k), 5.6, 150 + 5 * t, 560)
+    f.sky([(-30, '#0a0812'), (50, '#0a0812')])
+    M.front(f, 0)
+    f.veil('#0a0818', .50 - .18 * away)
+    with f.world() as p:
+        p.lamp(1.5, 6.2, 4.6, (1, .78, .45), .55 * (1 - away))
+        p.lamp(1.5, 6.2, 9, (.45, 1, .65), .55 * away)
+        M.palm(p, 2.05 + 4.6 * away, mix(3.4, 5.35, k) - 2.2 * away, 122, 1.35, 'press' if away < .35 else 'open', sleeve=M.YOU, arm=12, flip=-1)
+    f.bloom(.7, 184)
+    if away > 0:
+        f.hud('SWITCHES PRESSED', '0', 'SO FAR', colour=M.MINT, a=away)
+
+
+# --- cover and sound ---------------------------------------------------------------------------------------------------------------------------------------------------
+def cover(f):
+    """The machine cut open: the red staircase inside, you at the last lever, the calm coat a few steps below."""
+    f.view(76.4, 36.2, 44, 560)
+    f.sky([(-60, '#07040d'), (60, '#1a0a20')])
+    f.art(M.shaft(), tone=(1.5, .62, .85))
+    M.stairs(f, 30, levers=False)
+    with f.world() as p:
+        x, y = M.on_step(29)
+        p.lamp(x + 3, y + 7, 24, (1, .12, .20), .62)
+        p.lamp(x + 3.4, y + 9, 9, (1, .55, .35), .55)
+        lx = x + 4.7
+        p.box(lx - 1.6, y + M.RISE, lx + 1.6, y + 6.0, '#e9e2cf', edge='#4c5a66', ew=.24, r=.3)
+        M.words(p, '450', lx, y + 2.1, 2.7, '#c22b3c', fit=2.8)
+        tip = (lx - 1.7, y + 10.0)
+        for w, tone in ((1.05, '#39434d'), (.78, '#dfe7ee')):
+            p.line([(lx, y + 5.6), tip], tone, w)
+        M.lamp(p, *tip, 1.15, '#ff2f4a', 1)
+        M.man(p, x - 1.4, y, 12.4, near=(tip[0] - .4, tip[1] - .3), far=(tip[0] - .6, tip[1] - 1.4), lean=6, nod=6, step=.28)
+        cx, cy = M.on_step(22)
+        coatman(p, cx, cy, 11.6, near=(cx + 3.4, cy + 7.2), far=(cx + 3.0, cy + 6.2))
+    f.bloom(.7, 172)
+    f.s.text('WOULD YOU', 500, 250, 232, WHITE, outline=.08, fit=850)
+    f.s.text('STOP?', 500, 510, 280, rgb3(M.CORAL), outline=.08, fit=850)
+
+
+def sound(m):
+    at = lambda k, d=0.: m.at(N(k), d)
+    m.score('machine', 0, at('job1'), .9)
+    for mood, a, b, energy in (('office', 'job1', 'job7', .6), ('machine', 'job7', 'pan6', .7), ('clock', 'pan6', 'st1', .6), ('clock', 'st1', 'co1', .9), ('dream', 'co1', 'sw1', .6), ('fire', 'sw1', 're1', .8),
+                               ('deep', 're1', 'br1', .6), ('space', 'br1', 'ch1', .6), ('tide', 'ch1', 'tv1', .7), ('carnival', 'tv1', 'tv9', .9), ('noir', 'tv9', 'fa1', .6), ('deep', 'fa1', 'fa2', .8), ('space', 'fa3', 'ar1', .4),
+                               ('time', 'ar1', 'ar8', .8), ('earth', 'ar8', 'do1', .9), ('night', 'do1', 'do6', .7), ('earth', 'do6', 'or1', .7), ('machine', 'or1', 'or4', .8), ('deep', 'or6', 'ru1', .7), ('office', 'ru1', 'ru4', .8),
+                               ('time', 'ru5', 'ru9', .6), ('dream', 'ru10', 'nu1', .6), ('night', 'nu1', 'nu6', .7), ('earth', 'nu6', 'tw1', .6), ('clock', 'tw1', 'air1', .7), ('tide', 'air1', 'air6', .8), ('deep', 'air6', 'air8', .3),
+                               ('office', 'air8', 'you1', .7), ('machine', 'you1', 'you7', .7), ('earth', 'you7', 'end1', .8), ('dream', 'end1', None, .55)):
+        m.score(mood, at(a), at(b) if b else None, energy)
+    fx = m.fx
+
+    def moan(d, f):
+        """A short, dull voice behind a wall."""
+        x = m.horn(1.4, f)[:int(d * 48000)].copy()
+        x[-1500:] *= np.linspace(1, 0, 1500)
+        return x
+    seen = None
+    for i in range(1, len(LINES)):                                                        # a soft cut under every new place
+        if SHOT[i] is not seen:
+            fx(m.whoosh(.45, 400, 3600), m.at(i) - .28, .16, (-1) ** i * .3)
+        seen = SHOT[i]
+    click = lambda k, d=0., g=.9, pan=0.: (fx(m.knock(240), at(k, d), g, pan), fx(m.tick(1500), at(k, d + .02), g * .6, pan))
+    slam = lambda k, d=0., g=.9, low=38: (fx(m.boom(2.0, low), at(k, d), g), fx(m.knock(90), at(k, d), g))
+    lampon = lambda k, d=0., note=74, g=.3, pan=0.: fx(m.ping(note, 1.0), at(k, d), g, pan)
+    buzz = lambda k, d, long=.35, g=.6: fx(m.alarm(long, 118), at(k, d), g)
+    step = lambda k, n, d=.2, gap=.36, g=.35: [fx(m.knock(105 + 14 * (j % 2)), at(k, d + gap * j), g, (-1) ** j * .2) for j in range(n)]
+    scream = lambda k, d=0., long=.7, g=.4: fx(moan(long, 233) * np.linspace(1, .5, int(long * 48000)), at(k, d), g, .5)
+    # the last switch
+    fx(m.boom(2.6, 34), 0, 1.)
+    buzz('open1', .0, .9, .35)
+    scream('open1', 1.3, .8, .35)
+    click('open2', .45, 1.1)
+    slam('open2', .5, .8)
+    fx(m.crowd(3.4), at('open3'), .25)
+    for n in range(30):
+        fx(m.tick(700 + 60 * n), at('open4', .08 + .045 * n), .30, n / 15 - 1)
+    slam('open4', 1.42, .8)
+    fx(m.whoosh(.6, 900, 5000), at('open5', .1), .3)
+    slam('open5', 1.45, .5, 50)
+    for n in range(3):
+        lampon('open6', .15 + .3 * n, 69 + 3 * n, .2)
+    fx(m.crack(), at('open6', 1.36), .8)
+    slam('open6', 1.4, .8)
+    step('open7', 8, .7, .22, .3)
+    for n in range(3):
+        fx(m.clank(170), at('open8', .1 + 1.14 * n), .45, -.5)
+    fx(m.groan(1.8, 80, 58), at('open8', .2), .6)
+    fx(m.clank(110), at('open9', .25), .9)
+    fx(m.whoosh(1.5, 160, 2600), at('open9', .2), .8)
+    slam('open9', 1.3, .9, 36)
+    # the job
+    fx(m.whoosh(.5, 1500, 6000), at('job1', .1), .3)
+    fx(m.whoosh(.7, 2200, 7000), at('job1', 1.9), .22)
+    fx(m.bell(2.4, 392), at('job2', .2), .3)
+    step('job2', 7, .3, .42, .22)
+    for n in range(4):
+        fx(m.whoosh(.2, 2000, 7000), at('job3', .15 + .1 * n), .25)
+    for n in range(2):
+        fx(m.ping(88 + 3 * n, .5), at('job3', .9 + .2 * n), .25)
+    slam('job3', 1.72, .5, 60)
+    fx(m.boom(1.6, 48), at('job4', .3), .5)
+    step('job5', 4, .1, .32, .3)
+    fx(m.whoosh(.4, 1500, 6000), at('job6', .15), .3)
+    fx(m.whoosh(.3, 1800, 6500), at('job6', 1.75), .3)
+    lampon('job6', 1.95, 79)
+    fx(m.whoosh(.3, 1800, 6500), at('job7', .6), .4)
+    slam('job7', .85, .9)
+    for d in (.35, .75):
+        fx(m.clank(380), at('job8', d), .4, .4)
+    fx(m.knock(130), at('job9', .3), .6)
+    fx(m.rumble(2.4, 80), at('job9', .2), .4)
+    # the panel
+    for n in range(3):
+        click('pan1', 1.35 + .62 * n, .9, -.4 + .3 * n)
+        lampon('pan1', 1.4 + .62 * n, 72 + 2 * n, .2)
+    fx(m.whoosh(1.7, 200, 3400), at('pan2', .2), .5)
+    fx(m.boom(1.8, 40), at('pan2', 1.6), .7)
+    for n in range(3):
+        slam('pan3', 1.5 + .42 * n, .45, 44)
+    buzz('pan4', 1.76, .28, 1.)
+    fx(m.crack(), at('pan4', 1.76), .4)
+    for n in range(3):
+        buzz('pan5', .25 + .75 * n, .2, .5)
+        click('pan5', 1.3 + .4 * n, .6)
+    for n in range(3):
+        fx(m.knock(420), at('pan6', 1.5 + .45 * n), .3)
+    lampon('pan7', .2, 86, .5)
+    fx(m.whoosh(1.0, 200, 2600), at('pan8', .1), .5)
+    for n in range(26):
+        fx(m.tick(620 + 26 * n), at('pan8', .2 + .046 * n), .35, (n % 5 - 2) * .3)
+    slam('pan8', 1.0, 1.)
+    # the climb
+    fx(m.whoosh(1.2, 160, 2400), at('st1', .15), .6)
+    fx(m.groan(1.6, 70, 52), at('st1', .5), .5)
+    step('st2', 2, .95, .4, .6)
+    fx(m.whoosh(.4, 200, 1800, False), at('st3', .05), .6)
+    slam('st3', .42, 1.2, 32)
+    slam('st3', 1.55, .6, 56)
+    for n in range(3):
+        fx(m.knock(130 + 14 * n), at('st4', .5 + .8 * n), .7)
+        lampon('st4', .6 + .8 * n, 72 + 3 * n, .3)
+    fx(moan(.35, 98), at('st5', 1.1), .5, .4)
+    fx(moan(.6, 139), at('st6', .8), .6, .4)
+    slam('st6', .8, .4)
+    for n in range(8):
+        lampon('st7', .28 + .13 * n, 69 + n, .25, -.6 + .15 * n)
+    for n in range(8):
+        fx(m.tick(1500 - 110 * n), at('st8', .88 + .15 * n), .5, .6 - .15 * n)
+        fx(m.ping(66 - n, .6), at('st8', .88 + .15 * n), .22, .6 - .15 * n)
+    fx(m.boom(2.2, 40), at('st9', .4), .8)
+    # four sentences
+    for n in range(4):
+        fx(m.tick(1100), at('co1', 1.25 + .35 * n), .5)
+    lampon('co2', .75, 74, .3)
+    fx(m.whoosh(.8, 300, 3000), at('co3', .4), .4)
+    for n, q in enumerate((62, 69, 74, 81)):
+        fx(m.note('harp', q, 2.0), at('co3', .55 + .16 * n), .35)
+    fx(m.whoosh(1.0, 500, 3000), at('co4', .4), .3)
+    for n, q in enumerate((67, 71, 74, 79)):
+        fx(m.note('harp', q, 1.8), at('co5', .4 + .2 * n), .30)
+    for n in range(4):
+        fx(m.ping(76 + 2 * n, .5), at('co6', .45 + .45 * n), .25)
+    fx(m.whoosh(1.2, 300, 3400), at('co7', .1), .5)
+    lampon('co7', .95, 84, .4)
+    fx(m.rumble(2.2, 80), at('co8', .4), .6)
+    # the hand
+    for k in ('sw1', 'sw4', 'sw5'):
+        fx(m.heart(), at(k, .1), .9)
+    for n in range(14):
+        fx(m.knock(320 + 40 * (n % 4)), at('sw2', 1.0 + .10 * n), .4, (n % 5 - 2) * .35)
+    step('sw3', 4, .1, .36, .35)
+    lampon('sw3', .6, 79, .25)
+    for n in range(8):
+        fx(m.tick(2100), at('sw4', .2 + .14 * n), .4, -.4)
+    fx(m.boom(1.4, 46), at('sw5', .1), .6)
+    click('sw6', 1.65, 1.3)
+    buzz('sw6', 1.7, .5, .8)
+    slam('sw6', 1.68, 1.)
+    fx(m.groan(2.2, 88, 54), at('sw7', .3), .9)
+    # responsibility
+    fx(m.boom(1.6, 48), at('re1', .8), .5)
+    fx(m.whoosh(.35, 200, 1800, False), at('re2', .1), .5)
+    slam('re2', .45, 1.3, 32)
+    fx(m.clank(150), at('re2', .46), .8)
+    fx(m.clank(240), at('re3', .5), .6)
+    fx(m.groan(1.6, 74, 60), at('re3', .5), .5)
+    fx(m.clank(190), at('re3', 2.0), .5, -.5)
+    for n, q in enumerate((72, 76, 79, 84)):
+        fx(m.note('harp', q, 1.8), at('re4', .5 + .22 * n), .3)
+    fx(m.whoosh(1.6, 300, 2600), at('br1', .2), .35)
+    for n in range(5):
+        fx(m.ping(82 + (n % 3) * 3, .4), at('br1', .4 + .5 * n), .16, (n % 3 - 1) * .5)
+    click('br2', 1.05, .8, -.5)
+    buzz('br2', 1.12, .3, .8)
+    lampon('br3', .1, 76, .3, -.5)
+    slam('br3', 1.2, .6, 46)
+    for n in range(2):
+        click('br4', .72 + 1.5 * n, .7, -.6)
+        fx(m.ping(84, .8), at('br4', 1.6 + 1.5 * n), .5, .6)
+    fx(m.ping(84, .8), at('br5', .5), .4, .3)
+    fx(m.ping(79, 1.2), at('br5', 1.3), .4, .7)
+    for n in range(6):
+        fx(m.clank(520 + 60 * n), at('br6', 1.1 + .16 * n), .14, n * .2 - .5)
+    slam('br7', 1.22, .9, 50)
+    fx(m.rumble(2.0, 70), at('ch1', .3), .9)
+    fx(m.crack(), at('ch1', .45), .35)
+    click('ch2', 2.2, .8, .4)
+    fx(m.whoosh(1.2, 300, 3800), at('ch3', .1), .5)
+    slam('ch3', 1.3, .7)
+    for k in ('ch4', 'ch5', 'ch6'):
+        fx(m.whoosh(.5, 500, 3400), at(k, .6), .4)
+        fx(m.knock(200), at(k, .95), .5)
+    fx(m.note('harp', 81, 2.4), at('ch6', 1.2), .35)
+    # the game show
+    fx(m.tick(700), at('tv1', 2.0), 1.)
+    fx(m.whoosh(.3, 5000, 300, False), at('tv1', 2.02), .4)
+    for k, d in (('tv2', 3.2), ('tv4', 3.), ('tv6', 3.)):
+        fx(m.crowd(d), at(k), .55)
+    for n, q in enumerate((72, 76, 79, 84, 88)):
+        fx(m.note('box', q, .8), at('tv2', .2 + .11 * n), .30)
+    buzz('tv3', .1, .5, .9)
+    buzz('tv3', 1.0, .35, .6)
+    for n in range(12):
+        fx(m.knock(300 + 50 * (n % 3)), at('tv4', .1 + .17 * n), .22, (n % 3 - 1) * .6)
+    fx(m.boom(1.6, 44), at('tv5', .05), .6)
+    lampon('tv5', 1.6, 81, .4)
+    for n in range(20):
+        fx(m.tick(900 + 50 * n), at('tv6', .5 + .045 * n), .35)
+    slam('tv6', 1.45, .9)
+    for n in range(10):
+        click('tv7', .52 + .16 * n, .35, n / 5 - 1)
+        fx(m.ping(67 + 2 * n, .3), at('tv7', .52 + .16 * n), .2, n / 5 - 1)
+    for n in range(10):
+        fx(m.knock(160 + 10 * n), at('tv8', .12 + .09 * n), .45, n / 5 - 1)
+    slam('tv8', 1.1, .8)
+    fx(m.clank(210), at('tv9', .3), .4)
+    fx(m.groan(1.0, 90, 70), at('tv10', 1.5), .4)
+    lampon('tv10', 2.2, 77, .3)
+    # the box, the archive
+    slam('fa1', 1.5, 1.2, 32)
+    fx(m.crack(), at('fa1', 1.5), .8)
+    fx(m.whoosh(1.2, 200, 4200), at('fa1', 1.5), .8)
+    fx(m.boom(3.0, 30), at('fa2', .3), .6)
+    lampon('fa3', .06, 74, .4, -.5)
+    fx(m.tick(1500), at('fa3', .7), .6)
+    buzz('fa3', 1.3, .9, .5)
+    fx(m.whoosh(.7, 2600, 500, False), at('fa4', .1), .3, -.4)
+    scream('fa4', .3, .5, .2)
+    step('fa5', 9, .1, .38, .28)
+    lampon('fa5', 1.25, 81, .3, .2)
+    for n in range(12):
+        fx(m.tick(1900), at('fa6', .4 + .1 * n), .35, -.5)
+    fx(m.heart(), at('fa6', 1.2), .8)
+    fx(m.groan(2.4, 60, 46), at('ar1', .3), .7)
+    slam('ar1', 2.95, .6, 46)
+    fx(m.rush(2.6, 1500, 5000), at('ar2', .1), .12)
+    for n in range(9):
+        fx(m.tick(1300), at('ar2', .2 + .3 * n), .2)
+    fx(m.whoosh(.4, 1500, 6000), at('ar3', .4), .5)
+    for n in range(24):
+        fx(m.knock(230 + 12 * (n % 6)), at('ar3', 1.05 + .10 * n), .35, (n % 5 - 2) * .3)
+    for n in range(4):
+        lampon('ar4', .65 + .33 * n, 74 + (n % 2) * 3, .25, n * .4 - .6)
+    step('ar5', 12, 1.4, .13, .25)
+    lampon('ar5', 2.5, 84, .4, -.5)
+    fx(m.clank(200), at('ar6', .1), .4)
+    fx(m.whoosh(1.4, 200, 2200), at('ar6', .3), .35)
+    for d in (.3, 1.9):
+        fx(m.whoosh(.35, 300, 1800), at('ar7', d), .5)
+        fx(m.clank(170), at('ar7', d + .3), .7)
+    for n in range(21):
+        fx(m.clank(150 + 9 * n), at('ar8', .06 + .045 * n), .28, (n % 7 - 3) * .25)
+    fx(m.whoosh(1.2, 200, 4200), at('ar9', .1), .6)
+    slam('ar9', .7, 1.)
+    fx(m.bell(2.6, 523), at('ar9', .75), .3)
+    # the door
+    fx(m.rush(2.4, 200, 900), at('do1'), .15)
+    for n in range(8):
+        fx(m.tick(1200 + 60 * n), at('do2', .12 + .12 * n), .3, (n % 4 - 1.5) * .5)
+    scream('do3', .1, 1.1, .5)
+    slam('do3', 1.22, .7, 52)
+    fx(m.whoosh(1.4, 2600, 200, False), at('do4', .1), .6)
+    fx(m.groan(.7, 120, 90), at('do4', 1.2), .5)
+    fx(m.bell(2.4, 659), at('do4', 1.4), .4)
+    fx(moan(.3, 98), at('do5', .1), .3, .5)
+    fx(moan(.4, 117), at('do5', .6), .3, .5)
+    fx(m.boom(3.0, 32), at('do6'), 1.2)
+    fx(m.bell(3.0, 523), at('do6', .02), .5)
+    fx(m.heart(), at('do7', .1), .8)
+    fx(m.whoosh(1.0, 300, 2600), at('do8', .05), .4)
+    fx(m.bell(2.2, 784), at('do8', .3), .3)
+    step('do9', 5, .1, .32, .4)
+    fx(m.clank(120), at('do9', 1.3), .5, -.4)
+    step('do10', 12, .3, .2, .3)
+    fx(m.boom(1.8, 40), at('do10', 1.0), .6)
+    fx(m.bell(2.4, 659), at('do11', .7), .3, -.4)
+    # the order
+    fx(m.rumble(2.6, 90), at('or1'), .8)
+    fx(m.groan(.5, 160, 130), at('or2', 2.2), .8)
+    for d in (.85, 3.2):
+        slam('or3', d, .6, 50)
+    fx(m.rumble(2.0, 70), at('or4', .1), 1.)
+    for d in (.22, .54, .84):
+        slam('or5', d, 1.3, 32)
+        fx(m.clank(100), at('or5', d), .8)
+    fx(m.groan(1.0, 96, 128), at('or6', .35), .8)
+    fx(m.bell(2.4, 587), at('or6', .9), .35)
+    step('or7', 7, .2, .42, .3)
+    fx(m.rush(3.0, 600, 2800), at('or7'), .10)
+    for n in range(6):
+        fx(m.whoosh(.25, 1600, 6000), at('ru1', .1 + .14 * n), .25)
+    for n in range(24):
+        fx(m.tick(800 + 30 * n), at('ru2', 1.42 + .05 * n), .3, (n % 7 - 3) * .25)
+    for n in range(3):
+        fx(m.knock(180), at('ru3', .45 + .72 * n), .6, n * .4 - .6)
+        fx(m.ping(76 - 3 * n, .5), at('ru3', .47 + .72 * n), .25)
+    for n in range(3):
+        fx(m.rush(.5, 400, 1600), at('ru4', .05 + .16 * n), .3, n * .3 - .4)
+    slam('ru5', .02, 1.5, 30)
+    for n in range(3):
+        fx(m.knock(260), at('ru6', .08 + .7 * n), .8, n * .5 - .5)
+    fx(m.whoosh(.7, 300, 2600), at('ru7', .1), .3)
+    fx(m.whoosh(.8, 900, 5200), at('ru8', .25), .6)
+    slam('ru8', .85, .8)
+    for n in range(9):
+        fx(m.bell(.3, 1250 if n % 2 else 1480), at('ru9', .05 + .11 * n), .35, .4)
+    for n, q in enumerate((79, 76, 72, 67)):
+        fx(m.note('box', q, 1.6), at('ru10', .15 + .34 * n), .35)
+    for n in range(7):
+        fx(m.clank(420 + 30 * n), at('ru11', 1.95 + .06 * n), .22, n * .3 - .9)
+    fx(m.note('harp', 76, 2.0), at('ru12', .3), .3)
+    # the phone, the table
+    for n in range(2):
+        for j in range(8):
+            fx(m.bell(.35, 1175 if j % 2 else 1397), at('nu1', .05 + 1.3 * n + .09 * j), .32, .3)
+    fx(m.clank(360), at('nu2', .05), .4)
+    for n in range(7):
+        fx(moan(.14, 150 + 22 * (n % 3)), at('nu2', .3 + .26 * n), .2, -.5)
+    fx(m.knock(300), at('nu3', .15), .5, -.4)
+    slam('nu3', .55, .8)
+    step('nu4', 12, .5, .18, .25)
+    fx(m.boom(1.6, 44), at('nu4', .5), .6)
+    slam('nu5', .12, .5, 60)
+    slam('nu5', 1.92, .8, 50)
+    for n in range(12):
+        fx(m.tick(1500), at('nu6', .1 + .1 * n), .3, -.5)
+    lampon('nu7', 1.45, 79, .3, .3)
+    for n in range(18):
+        fx(m.knock(240 + 8 * n), at('nu8', .06 + .03 * n), .25, (n % 6 - 2.5) * .3)
+    lampon('nu8', .7, 86, .4)
+    for n, q in enumerate((67, 71, 74)):
+        fx(m.note('harp', q, 2.2), at('nu9', 1.3 + .22 * n), .35)
+    fx(m.boom(1.8, 42), at('tw1', .1), .5)
+    fx(m.knock(150), at('tw2', 1.5), .4)
+    fx(m.groan(.45, 170, 140), at('tw3', .1), .7, -.4)
+    fx(m.groan(.45, 160, 130), at('tw3', 1.3), .7, -.1)
+    for n in range(18):
+        fx(m.groan(.25, 190 - 4 * n, 150), at('tw4', .3 + .075 * n), .35, (n % 5 - 2) * .35)
+    slam('tw4', 1.6, .6)
+    fx(m.whoosh(.6, 400, 2800), at('tw5', 1.2), .35)
+    fx(m.whoosh(.6, 400, 2800), at('tw5', 1.7), .35)
+    fx(m.bell(2.6, 587), at('tw6', 1.3), .4)
+    # the plane
+    fx(m.rush(at('air6', .5) - at('air2'), 90, 700), at('air2'), .20)
+    fx(m.tick(1900), at('air3', .9), .5, .4)
+    for n in range(3):
+        fx(m.ping(83, .4), at('air4', .5 + .9 * n), .35, -.3)
+    fx(m.whoosh(1.4, 1800, 400, False), at('air5', .05), .35)
+    fx(m.whoosh(1.6, 900, 80, False), at('air6', .2), .8)
+    fx(m.boom(3.4, 28), at('air6', 1.0), .5)
+    for n in range(3):
+        fx(m.ping(72 - 4 * n, .7), at('air7', .3 + .5 * n), .30 / (1 + n), .2 * n)
+    lampon('air8', 1.1, 81, .4)
+    for n in range(3):
+        lampon('air9', 1.5 + .22 * n, 74 + 4 * n, .35, n * .5 - .5)
+    third = (m.q[N('air10')][1] - m.q[N('air10')][0]) / 3
+    for n in range(3):
+        fx(m.boom(1.2, 46 + 6 * n), at('air10', .15 + third * n), .7, n * .5 - .5)
+        lampon('air10', .16 + third * n, 74 + 4 * n, .4, n * .5 - .5)
+    for n in range(12):
+        fx(m.tick(1700), at('air11', 1.3 + .065 * n), .35)
+    # at work, and the end
+    for n in range(16):
+        fx(m.tick(2300), at('you1', .1 + .13 * n + .03 * (n % 3)), .16, (n % 4 - 1.5) * .5)
+    fx(m.whoosh(1.0, 300, 2400), at('you2', .1), .4, -.5)
+    for n, k in enumerate(('you3', 'you4', 'you5', 'you6')):
+        fx(m.boom(1.2, 52 - 4 * n), at(k), .6)
+    fx(m.knock(130), at('you3', .5), .6)
+    fx(m.tick(3000), at('you4', .74), .9)
+    for n in range(11):
+        fx(m.tick(1000 + 70 * n), at('you6', .38 + .07 * n), .4, (n % 4 - 1.5) * .5)
+    fx(m.groan(.9, 90, 60), at('you7', 1.25), .8)
+    slam('you7', 1.7, .6, 40)
+    fx(m.bell(2.6, 659), at('you8', .7), .4)
+    fx(m.whoosh(.7, 1800, 6500), at('you9', .7), .5)
+    slam('you9', 1.4, .5, 60)
+    lampon('you10', 1.35, 76, .3)
+    lampon('you11', 1.3, 76, .3, -.4)
+    lampon('you11', 2.0, 83, .35, .4)
+    fx(m.crowd(3.0), at('end1'), .18)
+    step('end1', 3, .2, .5, .3)
+    fx(m.boom(2.4, 34), at('end2', .35), .6)
+    fx(m.rush(2.4, 200, 800), at('end3'), .12)
+    for n in range(4):
+        fx(m.tick(1100), at('end4', .4 + .22 * n), .4)
+    fx(m.boom(2.0, 38), at('end5', .4), .6)
+    fx(m.heart(), at('end6', .2), .9)
+    fx(m.heart(), at('end6', 1.5), .7)
+    fx(m.bell(3.2, 523), at('end6', 3.0), .4)

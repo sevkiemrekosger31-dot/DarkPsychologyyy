@@ -67,7 +67,7 @@ def man(p, x, y, h=5.8, top=YOU, legs='#3b3552', skin=SKIN, hair=HAIR, face=1, s
     """
     if h <= 0 or a <= 0:
         return
-    turn = math.radians(lean * face)
+    turn = math.radians(-lean * face)                             # a positive lean goes forward
     up = -.20 if sit else 0.
 
     def local(q):
@@ -76,7 +76,7 @@ def man(p, x, y, h=5.8, top=YOU, legs='#3b3552', skin=SKIN, hair=HAIR, face=1, s
     lit, dim, deep = tint(top, 1.10), tint(top, .74), tint(top, .50)
     if shadow and not sit:
         p.disc(x, y + .02, h * .19, '#000000', .28 * a, squash=.16)
-    with p.at(x, y, lean * face, h, sx=h * face):
+    with p.at(x, y, -lean * face, h, sx=h * face):
         neck, sx, sy = .835 + up, .0, .775 + up
 
         def arm(target, tone, edge, b, off):
@@ -545,7 +545,7 @@ def small_machine(p, x, y, s=1., lit=0., face=1):
             p.lamp(-1.46 + 2.92 * lit, .5, .9, heat(lit * 30), .5)
 
 
-def scene(f, cam, lit=0., you=True, coat=True, him=1, shout=0., light=1., coat_x=-9.5, you_x=1.0, reach=None, red=0., nod=0., coat_near=None, lampsway=1.5, learner_light=1.):
+def scene(f, cam, lit=0., you=True, coat=True, him=1, shout=0., light=1., coat_x=-9.5, you_x=1.0, reach=None, red=0., nod=0., coat_near=None, lampsway=1.5, learner_light=1., table=True):
     """The laboratory with everybody in place. him: 0 nobody, 1 in the chair."""
     f.view(*cam)
     f.sky([(-20, '#120a1c'), (30, '#1c1230')])
@@ -554,8 +554,9 @@ def scene(f, cam, lit=0., you=True, coat=True, him=1, shout=0., light=1., coat_x
         if him:
             strapped(p, 15.4, 0, -1, shout, f.t)
             p.lamp(15.4, 6, 7, (1, .25, .2) if red > 0 else (.8, 1, .9), (.12 if red == 0 else .55 * red) * learner_light)
-        desk(p, 4.2, 0, 6.2)
-        small_machine(p, 4.6, 2.45, 1.0, lit)
+        if table:
+            desk(p, 4.2, 0, 6.2)
+            small_machine(p, 4.6, 2.45, 1.0, lit)
         if you:
             seat(p, you_x, 0, 1)
             man(p, you_x, .1, 5.7, top=YOU, sit=True, near=reach or (3.0, 3.0), far=(2.8, 2.7), nod=nod, lean=2 + 1.2 * math.sin(f.t * 1.3))
