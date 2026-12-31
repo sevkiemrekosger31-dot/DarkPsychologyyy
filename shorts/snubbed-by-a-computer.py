@@ -1,4 +1,4 @@
-"""A cheerful 16-bit game world, sawn open below the player's feet: when nobody throws you the ball, four tanks drain under the lawn.
+"""Somebody goes quiet, and the tank in your chest runs dry. Then a cheerful 16-bit ball game, sawn open below the player's feet: four tanks drain under the lawn.
 
 Everything is drawn in real pixels on a small canvas and enlarged without smoothing. Units are game pixels: you stand at x = 0, the lawn is y = 0, y grows downwards.
 Other levels: kitchen x = 1000, bars x = 2000, alarm room x = 3000, the wall of studies x = 4000, the cliff x = 5000, the new friends x = 6000.
@@ -15,10 +15,10 @@ ID = 'snubbed-by-a-computer'
 TOPIC = 'Ostracism and the Cyberball game'
 KIND = 'why you do this'
 OBJECT = 'a lawn with four tanks underneath'
-TITLE = 'Being Ignored Hurts, Even When It Is Only a Computer'
-ABOUT = ('In the Cyberball game two other players stop throwing you the ball. Within minutes people report less belonging, control, self-esteem and meaning, and being told '
-         'that the others are only a computer did not lower the distress. A review of 120 studies found a large effect at first and a smaller one later. '
-         'The tanks under the lawn are a picture, not anatomy. If silence is part of a relationship that scares you, help exists: in the US, 1-800-799-7233.')
+TITLE = 'Why the Silent Treatment Hurts So Much'
+ABOUT = ('They did not yell, they just stopped answering. Psychologists study that feeling with a ball game: two other players stop throwing to you, and within minutes people '
+         'report less belonging, control, self-esteem and meaning. In one experiment, being told that the other two were only a computer did not lower the distress. '
+         'A ball game is not a relationship, and the tanks are a picture, not anatomy. If silence is part of a relationship that scares you, help exists: in the US, 1-800-799-7233.')
 TAGS = ['Dark Psychology', 'Silent Treatment', 'Ostracism', 'Social Psychology', 'Being Ignored']
 SOURCES = [
     ('Distress was no lower when participants were told they were merely playing with a computer; one or two tosses near the start, then none (Williams, 2007, on Zadro and others, 2004)', 'https://www.hendrix.edu/uploadedFiles/Academics/Faculty_Resources/2016_FFC/Williams%20(2007).pdf'),
@@ -26,21 +26,19 @@ SOURCES = [
     ('120 Cyberball studies: a large effect at the first measure, a smaller one at the last; most games have three players', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC4449005'),
 ]
 LINES = [
-    ('A computer can *snub* you.|And it still *stings.*', None, .28),
-    ('The game is simple.|Three players, one *ball.*', None, .22),
-    ('You get it *once.* Maybe twice.', None, .26),
+    ("They didn't yell.|They just *stopped* answering you.", None, .24),
+    ('No insult. No slammed door.|Nothing to *point* at.', None, .28),
+    ('Psychologists turned that silence|into a *ball game.*', None, .24),
+    ('You get the ball *once.*|Maybe twice.', None, .26),
     ('Then the other two|only throw to each *other.*', None, .30),
-    ('Nobody is *rude.*|Nobody says a *word.*', None, .28),
-    ('Now dig *under* your feet.', None, .50),
+    ('Now look *under* your feet.', None, .34),
     ('Belonging. Control. Self-esteem.|*Meaning.* All of it drains.', None, .30),
-    ('So researchers told people the *truth:*|you are playing a *computer.*', None, .28),
+    ("Some players were told the *truth:*|it's only a *computer.*", None, .28),
     ('It hurt about as *much.*', None, .34),
-    ('The alarm inside you never asks *who.*|It only counts the *throws.*', None, .30),
-    ("That's why the *silent treatment* bites.|There is nothing to *point* at.", None, .30),
-    ('Across *120 studies,* the sting was big.|Then it started to *fade.*', 'Across a hundred and twenty studies, the sting was big. Then it started to fade.', .28),
-    ('So do not *chase* the ball.', None, .36),
-    ('Say it once: I *noticed.*|Then go where people *throw back.*', None, .28),
-    ("And no, you're not too *sensitive.*", None, .08),
+    ('The alarm in you never asks *who.*|It only counts the *silence.*', None, .30),
+    ('So say it *once:* I noticed.|Then stop *chasing.*', None, .28),
+    ('Go where people *throw back.*', None, .34),
+    ('You were never too *sensitive.*', None, .08),
 ]
 NIGHT_, PAPER_, RED_, YEL, BLU, PUR = '#1c1a3a', '#fff7e0', '#ff4b4b', '#ffd23f', '#3a78ff', '#a457ff'
 TANKS = (('BELONG', '#ff5c8a'), ('CONTROL', '#4fc3ff'), ('ESTEEM', '#ffc93c'), ('MEANING', '#7ce05a'))
@@ -241,8 +239,8 @@ def sky(c, t, gloom=0., x0=0.):
     mid = c.ox + c.w / 2
     far = lambda x, k: mid + (x + x0 - mid) * k + mid * 0
     sx = mid + 48
-    c.disc(sx, -112, 15, blend('#fff0a0', '#aab0cc', gloom))
-    c.disc(sx, -112, 12, blend('#ffe04a', '#c5cae0', gloom))
+    c.disc(sx + 10, -100, 15, blend('#fff0a0', '#aab0cc', gloom))
+    c.disc(sx + 10, -100, 12, blend('#ffe04a', '#c5cae0', gloom))
     white, shade = blend('#ffffff', '#a9b2cf', gloom), blend('#d3ecff', '#8b95b8', gloom)
     for n, (x, y, s) in enumerate(((-70, -108, 1.), (10, -128, .8), (90, -92, 1.2), (150, -118, .9))):
         u = c.ox - 40 + ((x + t * (3 + n) - c.ox * .25) % (c.w + 90))
@@ -316,17 +314,6 @@ def plant(c, t, level, heat=0., drip=True, y=12, names=True, only=4):
             c.disc(s * 80, y + 6, 3, RED_)
 
 
-def hud(c, me, them):
-    """The score of the throws, in the upper corners like in a game."""
-    y = 17
-    c.box(4, y, 74, 17, NIGHT_)
-    c.box(102, y, 74, 17, NIGHT_)
-    c.text('YOU', 9, y + 5, 1, YEL, align='l')
-    c.text(f'{me:02d}', 74, y + 2, 2, '#ffffff', align='r')
-    c.text('CPU', 107, y + 5, 1, '#9fc4ff', align='l')
-    c.text(f'{them:02d}', 172, y + 2, 2, '#ffffff', align='r')
-
-
 def rally(t, T=.86):
     """The two others play over your head: (ball position, whose hands are up, number of throws)."""
     k, u = divmod(t / T, 1)
@@ -349,9 +336,118 @@ def others(c, t, cpu=0., still=False, y=0, ghost=False):
     return bx, by, n
 
 
+# --- you, close up ---------------------------------------------------------------------------------
+class Twice:
+    """Draws on the same canvas, but s times as large around one point."""
+
+    def __init__(self, c, x, y, s):
+        self.c, self.x, self.y, self.s = c, x, y, s
+
+    def box(self, x, y, w, h, tone):
+        self.c.box(self.x + x * self.s, self.y + y * self.s, w * self.s, h * self.s, tone)
+
+    def line(self, x0, y0, x1, y1, tone, t=1):
+        self.c.line(self.x + x0 * self.s, self.y + y0 * self.s, self.x + x1 * self.s, self.y + y1 * self.s, tone, t * self.s)
+
+
+def doorway(c, t, y, gone=0.):
+    """Night at home. The other one has turned away and stands in the lit door."""
+    c.box(c.ox, c.oy, c.w, c.h, '#232c5e')
+    c.dither(c.ox, c.oy, c.w, c.h, '#2c3873', 1)
+    for k in range(7):                                                             # light from the door on the wall
+        c.dither(118 - k * 7, y - 96 - k * 4, 70 + k * 7, 160 + k * 8, '#3d4a8c', 2 if k > 2 else 1)
+    c.box(126, y - 88, 60, 400, '#1c1a3a')
+    c.box(130, y - 84, 60, 400, '#ffcf6b')
+    c.dither(130, y - 84, 60, 60, '#ffe7a0', 0)
+    c.box(130, y + 62, 60, 300, '#d8923f')
+    z = Twice(c, 153 + 3 * gone, y + 62 - 3 * gone, 2)
+    player(z, 0, 0, '#5b6f8f', '#5b6f8f', t * 9 * (gone > 0), (-3, 9), (3, 9), skin='#c98a62', hair='#2a2036', face=1)
+    z.box(-8, -37, 16, 14, '#1c1a3a')                                              # from behind: only hair
+    z.box(-7, -36, 14, 12, '#2f2440')
+    z.box(-5, -34, 3, 5, '#4b3a63')
+
+
+def close(c, x, y, t, level, deep=54, glow=1.):
+    """You, from the chest up, looking after them. The chest is sawn open: the tank behind it runs dry. y: the shoulders."""
+    out, skin, dark = '#1c1a3a', '#e8b088', '#c07f5e'
+    shirt, shade, light = YEL, '#d99a1f', '#fff0a0'
+    for r, tone in ((22, out), (19, shirt)):                                       # shoulders and arms
+        for k in (-1, 1):
+            c.disc(x + k * 38, y + 20, r, tone)
+            c.box(x + k * 38 - r, y + 20, 2 * r + 1, 300, tone)
+        c.box(x - 38, y + 20 - r, 77, 320, tone)
+    c.box(x + 45, y + 24, 12, 300, shade)
+    c.dither(x + 38, y + 8, 14, 300, shade, 0)
+    c.box(x - 54, y + 18, 4, 60, light)
+    for k in (-1, 1):
+        c.box(x + k * 37 - 1, y + 42, 2, 300, out)
+    c.box(x - 13, y - 12, 26, 18, out)                                             # neck
+    c.box(x - 10, y - 12, 20, 15, dark)
+    hy = y - 10
+    c.box(x - 28, hy - 42, 56, 36, out)                                            # head
+    c.box(x - 24, hy - 42, 48, 41, out)
+    c.box(x - 25, hy - 42, 50, 33, skin)
+    c.box(x - 21, hy - 42, 42, 38, skin)
+    c.box(x - 21, hy - 8, 42, 4, dark)
+    c.dither(x - 25, hy - 13, 50, 5, dark, 0)
+    c.box(x - 25, hy - 36, 13, 24, '#7a3a2a')                                      # hair at the back, an ear
+    c.box(x - 21, hy - 12, 7, 5, '#7a3a2a')
+    c.box(x - 12, hy - 29, 9, 14, out)
+    c.box(x - 11, hy - 28, 8, 12, dark)
+    c.box(x - 9, hy - 26, 4, 7, '#a7664a')
+    c.disc(x - 1, hy - 40, 28, out)                                                # cap, cut flat below
+    c.disc(x - 1, hy - 40, 25, RED_)
+    c.box(x - 25, hy - 34, 50, 22, skin)
+    c.dither(x - 25, hy - 13, 50, 5, dark, 0)
+    c.box(x - 28, hy - 34, 3, 26, out)
+    c.box(x + 25, hy - 34, 3, 26, out)
+    c.box(x - 25, hy - 36, 13, 24, '#7a3a2a')
+    c.box(x - 12, hy - 29, 9, 14, out)
+    c.box(x - 11, hy - 28, 8, 12, dark)
+    c.box(x - 9, hy - 26, 4, 7, '#a7664a')
+    c.box(x - 29, hy - 43, 78, 9, out)
+    c.box(x - 26, hy - 41, 50, 5, '#c42a3a')
+    c.box(x + 20, hy - 41, 26, 5, RED_)
+    c.box(x - 17, hy - 59, 9, 5, '#ff9a8a')
+    c.box(x - 34, y + 10, 68, deep + 6, out)                                       # the opening
+    c.box(x - 31, y + 13, 62, deep, '#b9bde0')
+    c.box(x - 28, y + 16, 56, deep - 6, '#1b1838')
+    c.dither(x - 28, y + 16, 56, deep - 6, '#2b2552', 1)
+    bottom, h = y + 10 + deep, (deep - 6) * cl(level)
+    beat = .5 + .5 * math.sin(t * 9)
+    if glow > 0:
+        c.dither(x - 28, y + 16, 56, deep - 6, blend('#5c1f3a', '#c42a4a', beat * glow), 1)
+    if h > 1:
+        w = math.sin(t * 7)
+        c.box(x - 28, bottom - h, 56, h, '#ff5c8a')
+        c.box(x - 28 + (28 if w > 0 else 0), bottom - h - 2, 28, 2, '#ff5c8a')
+        c.box(x - 28, bottom - h, 56, 2, '#ffc0d2')
+        c.dither(x - 28, bottom - h * .5, 56, h * .5, '#d9376a', 0)
+        for k in range(4):
+            u = (t * .7 + k / 4) % 1
+            if h > 9:
+                c.box(x - 20 + k * 13, bottom - 3 - (h - 7) * u, 3, 3, '#ffc0d2')
+    for k in range(5):                                                             # the scale of the gauge
+        c.box(x - 28, y + 19 + k * (deep - 12) / 4, 8 if k % 2 == 0 else 5, 2, '#8d92bd')
+    for a in (-1, 1):
+        for b in (0, 1):
+            c.box(x + a * 30 - 1, y + 13 + b * (deep - 2), 2, 2, '#5a588c')
+    if glow > 0:                                                                   # the alarm lamp
+        c.disc(x + 20, y + 24, 6, out)
+        c.disc(x + 20, y + 24, 4, RED_ if beat > .4 else '#7a2436')
+
+
+def leave(f, c, t, level, y=154, gone=0., deep=54, glow=1.):
+    doorway(c, t, y, gone)
+    close(c, 66, y, t, level, deep, glow)
+    for k in range(3):                                                             # it runs out through the bottom of the frame
+        u = (t * 1.6 + k / 3) % 1
+        c.box(58 + 6 * k, y + deep + 14 + 60 * u * u, 3, 5, '#ff5c8a')
+
+
 # --- other levels --------------------------------------------------------------------------------------
-def kitchen(c, t, poke):
-    """Two at a table at night, one says nothing."""
+def kitchen(c, t, poke, say=None, out=0.):
+    """Two at a table at night, one says nothing. say: your one sentence."""
     X = 1000
     c.box(X - 200, -300, 400, 320, '#2b3a6b')
     c.dither(X - 200, -300, 400, 320, '#32437a', 1)
@@ -359,16 +455,16 @@ def kitchen(c, t, poke):
     for k in range(12):
         c.box(X - 200 + k * 36 + (0 if 1 else 0), 0, 1, 300, '#54382c')
     c.box(X - 200, 0, 400, 3, '#8d6650')
-    c.box(X - 74, -104, 42, 46, '#ffffff')                                        # window with a moon
-    c.box(X - 71, -101, 36, 40, '#141a3c')
-    c.disc(X - 48, -86, 7, '#fff0b0')
-    c.disc(X - 45, -88, 6, '#141a3c')
-    c.box(X - 54, -101, 2, 40, '#ffffff')
-    c.disc(X + 52, -88, 15, '#1c1a3a')                                            # the clock is the loudest thing here
-    c.disc(X + 52, -88, 13, PAPER_)
+    c.box(X - 64, -104, 42, 46, '#ffffff')                                        # window with a moon
+    c.box(X - 61, -101, 36, 40, '#141a3c')
+    c.disc(X - 38, -86, 7, '#fff0b0')
+    c.disc(X - 35, -88, 6, '#141a3c')
+    c.box(X - 44, -101, 2, 40, '#ffffff')
+    c.disc(X + 46, -88, 15, '#1c1a3a')                                            # the clock is the loudest thing here
+    c.disc(X + 46, -88, 13, PAPER_)
     a = t * 4
-    c.line(X + 52, -88, X + 52 + 9 * math.sin(a), -88 - 9 * math.cos(a), RED_, 1)
-    c.line(X + 52, -88, X + 52 + 5, -91, NIGHT_, 2)
+    c.line(X + 46, -88, X + 46 + 9 * math.sin(a), -88 - 9 * math.cos(a), RED_, 1)
+    c.line(X + 46, -88, X + 46 + 5, -91, NIGHT_, 2)
     c.box(X - 1, -140, 2, 46, '#1c1a3a')                                          # lamp
     c.poly([(X - 14, -84), (X + 14, -84), (X + 7, -95), (X - 7, -95)], YEL)
     for k in range(6):
@@ -384,11 +480,12 @@ def kitchen(c, t, poke):
     for k in range(2):
         c.box(X - 11 + k * 20, -32 - (t * 6 + k * 3) % 5, 1, 3, '#c5cde8')
     k = int(t * 2.4) % 4                                                           # an empty speech bubble
-    c.box(X + 26, -66, 42, 20, '#1c1a3a')
-    c.box(X + 28, -64, 38, 16, '#ffffff')
-    c.poly([(X + 40, -48), (X + 48, -48), (X + 46, -42)], '#ffffff')
-    for n in range(k):
-        c.box(X + 36 + n * 9, -57, 4, 4, '#8d92bd')
+    if not say:
+        c.box(X + 26, -66, 42, 20, '#1c1a3a')
+        c.box(X + 28, -64, 38, 16, '#ffffff')
+        c.poly([(X + 40, -48), (X + 48, -48), (X + 46, -42)], '#ffffff')
+        for n in range(k):
+            c.box(X + 36 + n * 9, -57, 4, 4, '#8d92bd')
     if poke:                                                                       # you point, and there is nothing there
         x, y = X + 3 + 2 * math.sin(t * 7), -54
         for j in range(16):
@@ -396,6 +493,12 @@ def kitchen(c, t, poke):
                 an = 2 * math.pi * j / 16
                 c.box(X + 3 + 15 * math.cos(an) - 1, -56 + 12 * math.sin(an), 3, 2, '#ffffff')
         c.text('?', X + 3, -61, 2, YEL, NIGHT_)
+    if say and out > 0:
+        c.box(X - 62, -72, 72 * out, 22, '#1c1a3a')
+        c.box(X - 60, -70, 68 * out, 18, '#ffffff')
+        if out > .9:
+            c.poly([(X - 50, -53), (X - 40, -53), (X - 47, -44)], '#ffffff')
+            c.text(say, X - 26, -65, 1, NIGHT_)
 
 
 def bars(c, t, u):
@@ -414,8 +517,9 @@ def bars(c, t, u):
         c.dither(x + 8, 32 - h, 15, h - 2, '#c42a3a', 0)
         c.box(x - 29, 26 - h, 58, 8, '#1c1a3a')
         c.box(x - 27, 28 - h, 54, 4, '#ffd9c8')
-        c.box(x - 28, 38, 56, 13, '#1c1a3a')
-        c.text(name, x, 41, 1, '#ffffff')
+        if h > 26:
+            c.box(x - 25, 13, 50, 13, '#1c1a3a')
+            c.text(name, x, 16, 1, '#ffffff')
         if n:
             player(c, x, 26 - h, '#c9cbe0', tone, 0, (-5, 7), (5, 7), cpu=1)
         else:
@@ -441,7 +545,7 @@ def alarm(c, t, count):
     c.box(X - 200, 22, 400, 3, '#8d4a6a')
     c.box(X - 78, -96, 88, 52, '#1c1a3a')                                          # the only thing that is counted
     c.box(X - 75, -93, 82, 46, '#0f2a1c')
-    c.text('THROWS', X - 34, -89, 1, '#5cff9a')
+    c.text('REPLIES', X - 34, -89, 1, '#5cff9a')
     c.text('TO YOU', X - 34, -79, 1, '#5cff9a')
     c.text('00', X - 34, -67, 2, RED_ if int(t * 4) % 2 else '#ff9a8a')
     c.box(X + 18, -96, 64, 52, '#1c1a3a')                                          # the window to WHO is painted over
@@ -545,8 +649,6 @@ def show(f, c):
             if callable(text):
                 continue
             o.text(text, 90, y, s, tone, NIGHT_, low=low)
-        for me, them in f.score:
-            hud(o, me, them)
         layer = o.big()
         m = (layer != 1).any(2)
         f.img[m] = layer[m]
@@ -554,52 +656,61 @@ def show(f, c):
     f.x = None
 
 
+def quiet(f, k=1.):
+    headline(f, 'THEY WENT', 19, '#ffffff', '#cfd8ff', 3, k=k)
+    headline(f, 'QUIET', 44, '#ffffff', '#ff8fae', 4, k=k)
+
+
 def draw(f):
     i, t, q = f.i, f.t, f.q
-    f.over, f.score = [], []
+    f.over = []
     k_ = lambda late, d=.16: cl((t - late) / d)
-    if i in (0, 14):
-        c = Px(0, 20, 6 if i == 0 else mix(7.4, 6, ss(f.since(14) / 1.1)))
-        sky(c, t)
-        lawn(c, t)
-        plant(c, t, [.30, .44, .22, .36], .4, names=i == 0 or f.since(14) > .95)
-        nod = int(t * 2.4) % 2
-        player(c, 0, 0, YEL, RED_, 0, (-3, 9), (3, 9), head=1 + nod)
-        bx, by, n = others(c, t if i == 0 else t - f.total + 40 * .86, 1.)
-        show_tag(c, t)
-        if i == 0 or f.since(14) > .95:
-            headline(f, 'LEFT OUT', 44, '#ffffff', '#ffd23f', 3, k=1 if i == 0 else k_(q[14][0] + .95))
-        if i == 0:
-            f.score = [(2, 11 + n)]
-        else:
-            f.score = [(2, 11)] if f.since(14) > .95 else []
+    if i == 0:                                                                     # you, close up, while the tank in your chest runs dry
+        u = cl(t / q[0][1])
+        c = Px(90, 160, 6)
+        leave(f, c, t, mix(.80, .10, eo(u)), gone=ss((t - cue(q, 0)) / 2.4))
+        quiet(f)
+        show(f, c)
+    elif i == 12:
+        c = Px(90, 160, 6)
+        v = f.since(12)
+        leave(f, c, t, mix(.10, .80, ss(v / 1.3)), glow=1 - ss(v / .8))
+        headline(f, 'NOT TOO', 19, '#ffffff', '#ffd23f', 3, k=k_(q[12][0] + .05))
+        headline(f, 'MUCH', 44, '#ffffff', '#ffd23f', 4, k=k_(q[12][0] + .3))
         show(f, c)
     elif i == 1:
         late = cue(q, 1)
-        c = Px(0, 16, mix(6.4, 6.0, f.k(1, 0, 1.4)))
+        k = ss((t - late + .2) / .4)
+        c = Px(1000 + mix(4, 0, k), -34, mix(9.0, 8.4, k) + .1 * f.since(1))
+        kitchen(c, t, t > late - .1)
+        headline(f, 'NOT A WORD', 38, '#ffffff', '#9fc4ff', 3, k=k_(q[1][0] + .1)) if t < late - .1 else headline(f, 'NO PROOF', 38, '#ffffff', '#ffd23f', k=k_(late - .1))
+        show(f, c)
+    elif i == 2:
+        late = cue(q, 2)
+        c = Px(0, -22, mix(8.0, 7.7, f.k(2, 0, 1.4)))
         sky(c, t)
         lawn(c, t)
-        for n, (x, tone, cap, d) in enumerate(((-58, BLU, BLU, .05), (58, PUR, PUR, .22), (0, YEL, RED_, .4))):
-            u = cl(f.since(1, d) / .34)
+        for n, (x, tone, cap, d) in enumerate(((-58, BLU, BLU, .0), (58, PUR, PUR, .2), (0, YEL, RED_, .4))):
+            u = cl(f.since(2, d) / .30)
             if u > 0:
-                y = -70 * (1 - u) ** 2 * 2 if u < 1 else 0
-                hop = 0 if u < 1 else -abs(5 * math.sin((t - q[1][0]) * 6 + n))
+                y = -140 * (1 - u) ** 2 if u < 1 else 0
+                hop = 0 if u < 1 else -abs(5 * math.sin((t - q[2][0]) * 6 + n))
                 player(c, x, y + hop, tone, cap, 0, (-4, 6 if u >= 1 else -12), (4, 6 if u >= 1 else -12), face=-1 if x > 0 else 1, skin=('#c98a62', '#f0cba8', '#e8b088')[n])
-                if u >= 1:
-                    c.text(('P1', 'P2', 'YOU')[n], x, -54 + hop, 1, '#ffffff', NIGHT_)
+                if u >= 1 and x == 0:
+                    c.text('YOU', x, -52 + hop, 1, YEL, NIGHT_)
         v = t - late
         if v > -.2:
             y = -140 + 71 * eo(cl((v + .2) / .4)) + 3 * math.sin(t * 6)
-            ball(c, 0, y - 3, t, 7)
-        headline(f, '3 PLAYERS' if v < -.1 else '1 BALL', 44, k=k_(q[1][0] + .1) if v < -.1 else k_(late - .1))
+            ball(c, 0, y - 3, t, 8)
+        headline(f, '3 PLAYERS' if v < -.1 else '1 BALL', 38, k=k_(q[2][0] + .1) if v < -.1 else k_(late - .1))
         show(f, c)
-    elif i == 2:
-        a, b = q[2][0], q[2][1]
+    elif i == 3:
+        a, b = q[3][0], q[3][1]
         one, two = a + .55, b - .35
-        c = Px(0, 6, 7.4)
+        c = Px(0, -24, 8.1)
         sky(c, t)
         lawn(c, t)
-        L, R, me = (-58, -34), (58, -34), (0, -44)
+        L, R, me = (-54, -34), (54, -34), (0, -44)
         if t < one:
             p = toss(cl((t - a + .1) / (one - a + .1)), L, me, 26)
         elif t < one + .14:
@@ -613,8 +724,8 @@ def draw(f):
             p = me
         got = min(abs(t - one), abs(t - two)) < .28 or t > two
         jump = 5 * max(0, 1 - min(abs(t - one), abs(t - two)) / .22)
-        player(c, -58, 0, BLU, BLU, 0, (-1, -12) if t < a + .2 else (-5, 8), (1, -12) if t < a + .2 else (5, 8), skin='#c98a62')
-        player(c, 58, 0, PUR, PUR, 0, (-5, 8), (5, 8), skin='#f0cba8', face=-1)
+        player(c, -54, 0, BLU, BLU, 0, (-1, -12) if t < a + .2 else (-5, 8), (1, -12) if t < a + .2 else (5, 8), skin='#c98a62')
+        player(c, 54, 0, PUR, PUR, 0, (-5, 8), (5, 8), skin='#f0cba8', face=-1)
         player(c, 0, -jump, YEL, RED_, 0, (3, -15) if got else (-5, 7), (-3, -15) if got else (5, 7))
         ball(c, p[0], p[1] - jump, t)
         for h in (one, two):
@@ -624,47 +735,24 @@ def draw(f):
                     an = 2 * math.pi * n / 10
                     c.box(46 * v * math.cos(an) - 1, -48 + 46 * v * math.sin(an), 3, 3, YEL if n % 2 else '#ffffff')
         n = int(t > one) + int(t > two)
-        f.score = [(n, 2)]
-        headline(f, 'YOUR TURN!' if n == 0 else '+1', 44, k=1 if n == 0 else k_(one if n == 1 else two, .12))
-        show(f, c)
-    elif i == 3:
-        late = cue(q, 3)
-        bx, by = rally(t)[0]
-        far = ss((t - late) / .5)
-        c = Px(mix(bx * .45, 0, far), mix(-14, 6, far), mix(8.6, 6.8, far))
-        sky(c, t, .25 * far)
-        lawn(c, t, .2 * far)
-        look = 1 if bx > 0 else -1
-        reach = by < -58 and abs(bx) < 22
-        player(c, 0, -3 if reach else 0, YEL, RED_, 0, (2 * look, -14) if reach else (-5, 8), (2 * look, -14) if reach else (5, 8), face=look)
-        n = others(c, t)[2]
-        f.score = [(2, 3 + n - int(q[3][0] / .86))]
-        headline(f, 'OVER YOU' if t < late else 'AND AGAIN', 44, k=k_(q[3][0] + .1) if t < late else k_(late))
+        headline(f, 'YOUR TURN!' if n == 0 else 'ONCE' if n == 1 else 'TWICE', 38, k=1 if n == 0 else k_(one if n == 1 else two, .12))
         show(f, c)
     elif i == 4:
         late = cue(q, 4)
-        c = Px(0, 8, mix(6.8, 6.2, f.k(4, 0, 1.8)))
-        g = mix(.25, .85, f.k(4, 0, 1.6))
-        sky(c, t, g)
-        lawn(c, t, g * .55)
-        player(c, 0, 0, YEL, RED_, 0, (-3, 9), (3, 9), head=2)
-        n = others(c, t)[2]
-        for m, x in enumerate((-58, 58)):                                              # bubbles with nothing in them
-            if t > late - .1 + .12 * m:
-                c.box(x - 17, -76, 34, 17, NIGHT_)
-                c.box(x - 15, -74, 30, 13, '#ffffff')
-                c.poly([(x - 4, -61), (x + 4, -61), (x, -54)], '#ffffff')
-                for d in range(int(t * 3 + m) % 4):
-                    c.box(x - 10 + d * 8, -69, 4, 4, '#8d92bd')
-        for m in range(7):                                                              # a dry leaf drifts by
-            u = (t * .35 + m / 7) % 1
-            c.box(-100 + 210 * u, -20 - 40 * abs(math.sin(u * 5 + m)), 3, 2, '#d08a54')
-        f.score = [(2, 5 + n - int(q[3][0] / .86))]
-        headline(f, 'SO POLITE' if t < late - .1 else 'SO QUIET', 44, '#ffffff', '#9fc4ff', k=k_(q[4][0] + .05) if t < late - .1 else k_(late - .1))
+        bx, by = rally(t)[0]
+        far = ss((t - late) / .5)
+        c = Px(mix(bx * .45, 0, far), -24, mix(9.4, 7.8, far))
+        sky(c, t, .45 * far)
+        lawn(c, t, .3 * far)
+        look = 1 if bx > 0 else -1
+        reach = by < -58 and abs(bx) < 22
+        player(c, 0, -3 if reach else 0, YEL, RED_, 0, (2 * look, -14) if reach else (-5, 8), (2 * look, -14) if reach else (5, 8), face=look, head=0 if reach else 2 * far)
+        others(c, t)
+        headline(f, 'OVER YOU' if t < late else 'AND AGAIN', 38, k=k_(q[4][0] + .1) if t < late else k_(late))
         show(f, c)
     elif i == 5:
-        u = cl(f.since(5, .25) / 1.0)
-        c = Px(0, mix(4, 36, ss(u)), mix(6.4, 6.0, u))
+        u = cl(f.since(5, .2) / .9)
+        c = Px(0, mix(-20, 36, ss(u)), mix(7.6, 6.0, ss(u)))
         sky(c, t, .6)
         lawn(c, t, .3)
         shake = int(3 * math.sin(t * 60) * (0 < u < 1))
@@ -682,7 +770,7 @@ def draw(f):
                     c.box(-88 + 176 * a, 6 + h - 34 * b, 3, 3, ('#b4703c', '#96572c', '#3fae3a')[int(3 * b)])
         player(c, shake, 0, YEL, RED_, 0, (-3, 9), (3, 9), head=2)
         others(c, t)
-        headline(f, 'DIG', 34, k=k_(q[5][0] + .05), s=4)
+        headline(f, 'DIG', 30, k=k_(q[5][0] + .05), s=4)
         show(f, c)
     elif i == 6:
         starts = [q[6][0] + v * (cue(q, 6) - q[6][0]) for v in (.0, .30, .58)] + [cue(q, 6) + .02]
@@ -697,13 +785,13 @@ def draw(f):
         player(c, 0, 0, YEL, RED_, 0, (-3, 9), (3, 9), head=2)
         others(c, t)
         name = ('BELONGING', 'CONTROL', 'ESTEEM', 'MEANING')[max(0, n - 1)]
-        headline(f, name, 40, '#ffffff', TANKS[max(0, n - 1)][1], k=k_(starts[max(0, n - 1)], .12))
+        headline(f, name, 30, '#ffffff', TANKS[max(0, n - 1)][1], k=k_(starts[max(0, n - 1)], .12))
         show(f, c)
     elif i == 7:
         late = cue(q, 7)
-        flip = t > late + .25
-        glitch = late - .15 < t < late + .30
-        c = Px(0, 2, mix(6.2, 7.2, ss((t - late + .2) / .5)))
+        flip = t > late + .55
+        glitch = late + .15 < t < late + .60
+        c = Px(0, mix(-20, -24, ss((t - late) / .5)), mix(7.3, 7.8, ss((t - late) / .5)))
         sky(c, t, .6)
         lawn(c, t, .3)
         player(c, 0, 0, YEL, RED_, 0, (-5, -9) if flip else (-3, 9), (5, -9) if flip else (3, 9), head=0 if flip else 2)
@@ -718,45 +806,38 @@ def draw(f):
             for m in range(5):
                 y = int((t * 900 + m * 61) % c.h)
                 c.a[y:y + 5] = np.roll(c.a[y:y + 5], 14, 1)
-        headline(f, 'THE TRUTH' if t < late else 'JUST CODE', 44, '#ffffff', '#ffd23f' if t < late else '#5cff9a', k=k_(q[7][0] + .1) if t < late else k_(late + .1))
+        headline(f, 'THE TRUTH' if t < late + .2 else 'JUST CODE', 38, '#ffffff', '#ffd23f' if t < late + .2 else '#5cff9a', k=k_(q[7][0] + .1) if t < late + .2 else k_(late + .2))
         show(f, c)
     elif i == 8:
-        c = Px(2000, -8, mix(5.9, 6.3, f.k(8, 0, 1.6)))
+        c = Px(2000, -20, mix(7.1, 7.4, f.k(8, 0, 1.6)))
         bars(c, t, cl(f.since(8, .02) / .8))
-        headline(f, 'SAME PAIN', 34, '#ffffff', '#ff8a7a', k=k_(q[8][0] + .65))
+        headline(f, 'SAME PAIN', 30, '#ffffff', '#ff8a7a', k=k_(q[8][0] + .65))
         show(f, c)
     elif i == 9:
         late = cue(q, 9)
         k = ss((t - late + .2) / .4)
-        c = Px(3000 + mix(26, -4, k), mix(-34, -28, k), mix(8.2, 6.6, k))
+        c = Px(3000 + mix(36, -3, k), mix(-20, -26, k), mix(8.4, 7.6, k))
         alarm(c, t, t > late - .1)
-        headline(f, 'WHO? NO IDEA' if t < late - .1 else '0 THROWS', 38, '#ffffff', '#ff8a7a', k=k_(q[9][0] + .1) if t < late - .1 else k_(late - .1))
+        headline(f, 'WHO? NO IDEA' if t < late - .1 else '0 REPLIES', 34, '#ffffff', '#ff8a7a', k=k_(q[9][0] + .1) if t < late - .1 else k_(late - .1))
         show(f, c)
     elif i == 10:
         late = cue(q, 10)
-        k = ss((t - late + .2) / .4)
-        c = Px(1000 + mix(8, 0, k), mix(-34, -30, k), mix(6.6, 7.2, k) + .1 * f.since(10))
-        kitchen(c, t, t > late - .1)
-        headline(f, '...', 30, '#ffffff', '#9fc4ff', 4, k=k_(q[10][0] + .1)) if t < late - .1 else headline(f, 'NO PROOF', 38, '#ffffff', '#ffd23f', k=k_(late - .1))
-        show(f, c)
-    elif i == 11:
-        late = cue(q, 11)
-        n = int(120 * cl((t - q[11][0] - .1) / 1.1))
-        c = Px(4000, -10, mix(6.0, 6.3, f.k(11, 0, 3)))
-        wall(c, t, n, cl((t - late) / 1.0))
-        headline(f, '120 STUDIES' if t < late else 'IT FADES', 40, '#ffffff', '#ffd23f' if t < late else '#7ce05a', k=k_(q[11][0] + .1) if t < late else k_(late))
-        show(f, c)
-    elif i == 12:
-        a, b = q[12]
-        hold = a + .62 * (b - a)
+        if t < late:                                                                         # back at the table: one sentence, once
+            c = Px(996, -36, 9.0 - .1 * f.since(10))
+            kitchen(c, t, False, 'I NOTICED.', eo(cl((t - q[10][0] - .45) / .16)))
+            headline(f, 'SAY IT ONCE', 38, k=k_(q[10][0] + .05), s=3)
+            show(f, c)
+            return
+        a, b = late, q[10][1]
+        hold = a + .55 * (b - a)
         u = cl((t - a + .1) / (hold - a + .1))
-        x = 5000 + mix(-78, 4, u)
+        x = 5000 + mix(-60, 4, u)
         v = max(0., t - a + .1)
-        bx, by = 5000 + mix(-46, 24, cl(v / (hold - a) * 1.15)), -6 - abs(12 * math.sin(v * 7)) * (1 - cl(v / (hold - a) * 1.15))
+        bx, by = 5000 + mix(-30, 24, cl(v / (hold - a) * 1.15)), -6 - abs(12 * math.sin(v * 7)) * (1 - cl(v / (hold - a) * 1.15))
         fall = max(0., t - a + .1 - (hold - a) / 1.15)
         if fall > 0:
             bx, by = 5024 + 26 * fall, -6 + 150 * fall * fall
-        c = Px(5000 + mix(-30, 6, ss(u)), 8, mix(6.4, 7.4, ss(u)))
+        c = Px(5000 + mix(-20, 8, ss(u)), -12, mix(8.0, 8.8, ss(u)))
         sky(c, t, 0, 0)
         cliff(c, t, x, fall)
         if by < 84:
@@ -767,80 +848,46 @@ def draw(f):
             for m in range(4):
                 w = cl((t - hold) / .4)
                 c.box(x - 10 - 9 * m * w, -3 - 5 * w * (m % 2), 4, 3, '#e6d2b0')
-        headline(f, 'LET IT GO', 40, k=k_(hold, .14))
+        headline(f, 'LET IT GO', 38, k=k_(hold, .14))
         show(f, c)
     else:
-        late = cue(q, 13)
-        if t < late:
-            c = Px(-24, 0, 8.2)
-            sky(c, t, .2)
-            lawn(c, t, .1)
-            player(c, 0, 0, YEL, RED_, 0, (-5, 8), (6, -10))
-            others(c, t, 1.)
-            w = eo(cl((t - q[13][0] - .35) / .16))
-            if w > 0:
-                c.box(-74, -84, 72 * w, 26, NIGHT_)
-                c.box(-72, -82, 68 * w, 22, '#ffffff')
-                if w > .9:
-                    c.poly([(-20, -61), (-10, -61), (-7, -50)], '#ffffff')
-                    c.text('I NOTICED.', -38, -75, 1, NIGHT_)
-            headline(f, 'SAY IT ONCE', 20, k=k_(q[13][0] + .05), s=2)
-            show(f, c)
+        late = q[11][0]
+        u = cl((t - late + .1) / .6)
+        v = max(0., t - late - .4)
+        c = Px(6000, 24, mix(6.5, 6.1, u))
+        sky(c, t, 0, 0)
+        lawn(c, t, 0, 5600, 6400)
+        c.ox -= 6000                                                                  # the same room under the lawn, full again
+        plant(c, t, [mix(.25, .95, ss((v + .2) / .9))] * 4, 0, False)
+        c.ox += 6000
+        x = 6000 + mix(-110, 0, eo(u))
+        friends = ((5942, '#ff8a3c', '#ff8a3c', '#8d5a3c', 1), (6058, '#20c4b0', '#20c4b0', '#f0cba8', -1))
+        if v > 0:
+            k, w = divmod(v / .52, 1)
+            path = [((5942, -34), (6000, -44)), ((6000, -44), (6058, -34)), ((6058, -34), (6000, -44)), ((6000, -44), (5942, -34))][int(k) % 4]
+            p = toss(w, *path, 24)
+            mine = (path[1][0] == 6000 and w > .6) or (path[0][0] == 6000 and w < .3)
         else:
-            u = cl((t - late + .1) / .75)
-            v = max(0., t - late - .55)
-            c = Px(6000, 18, mix(6.6, 6.0, u))
-            sky(c, t, 0, 0)
-            lawn(c, t, 0, 5600, 6400)
-            c.ox -= 6000                                                                  # the same room under the lawn, full again
-            plant(c, t, [mix(.25, .95, ss((v + .2) / .9))] * 4, 0, False)
-            c.ox += 6000
-            x = 6000 + mix(-110, 0, eo(u))
-            friends = ((5942, '#ff8a3c', '#ff8a3c', '#8d5a3c', 1), (6058, '#20c4b0', '#20c4b0', '#f0cba8', -1))
-            up = [False, False]
-            if v > 0:
-                k, w = divmod(v / .52, 1)
-                path = [((5942, -34), (6000, -44)), ((6000, -44), (6058, -34)), ((6058, -34), (6000, -44)), ((6000, -44), (5942, -34))][int(k) % 4]
-                p = toss(w, *path, 24)
-                mine = (path[1][0] == 6000 and w > .6) or (path[0][0] == 6000 and w < .3)
-            else:
-                p, mine = (5942, -34), False
-            for n, (fx, tone, cap, skin, face) in enumerate(friends):
-                hop = -abs(4 * math.sin(t * 7 + n))
-                near = abs(p[0] - fx) < 20
-                player(c, fx, hop, tone, cap, 0, (-2, -13) if near else (-7, -8), (2, -13) if near else (7, -8), skin=skin, face=face)
-            player(c, x, -3 if mine else 0, YEL, RED_, t * 14 * (u < 1), (3, -15) if mine else (-6, -6 if u >= 1 else 6), (-3, -15) if mine else (6, -6 if u >= 1 else 6))
-            ball(c, *p, t)
-            headline(f, 'THEY THROW', 40, '#ffffff', '#7ce05a', k=k_(late + .1))
-            show(f, c)
-
-
-def show_tag(c, t):
-    """Small names over the heads."""
-    c.text('YOU', 0, -52, 1, YEL, NIGHT_)
-    for x in (-58, 58):
-        c.text('CPU', x, -59, 1, '#9fc4ff', NIGHT_)
+            p, mine = (5942, -34), False
+        for n, (fx, tone, cap, skin, face) in enumerate(friends):
+            hop = -abs(4 * math.sin(t * 7 + n))
+            near = abs(p[0] - fx) < 20
+            player(c, fx, hop, tone, cap, 0, (-2, -13) if near else (-7, -8), (2, -13) if near else (7, -8), skin=skin, face=face)
+        player(c, x, -3 if mine else 0, YEL, RED_, t * 14 * (u < 1), (3, -15) if mine else (-6, -6 if u >= 1 else 6), (-3, -15) if mine else (6, -6 if u >= 1 else 6))
+        ball(c, *p, t)
+        headline(f, 'YOUR TURN', 34, '#ffffff', '#7ce05a', k=k_(late + .1))
+        show(f, c)
 
 
 def cover(f):
-    f.over, f.score, f.t = [], [], 1.0
-    c = Px(0, -22, 8.4)
-    sky(c, 1.0)
-    lawn(c, 1.0)
-    c.ox += 0
-    plant(c, 1.0, [.16, .30, .08, .22], .9, names=False)
-    player(c, 0, 0, YEL, RED_, 0, (-3, 9), (3, 9), head=2)
-    for x, tone, face in ((-46, BLU, 1), (46, PUR, -1)):
-        player(c, x, 0, tone, tone, 0, (-1, -13), (1, -13), cpu=1, face=face)
-    for n in range(6):
-        p = toss(.14 + .115 * n, (-46, -34), (46, -34), 22)
-        c.box(p[0] - 1, p[1] - 1, 3, 3, '#ffffff')
-    ball(c, *toss(.80, (-46, -34), (46, -34), 22), 1.0, 7)
+    f.over, f.t = [], 1.0
+    c = Px(90, 160, 6)
+    leave(f, c, 1.0, .22, y=176, deep=96)
     f.img = c.big()
     o = Px(90, 160, 6)
     o.a[:] = 1
-    o.text('LEFT', 90, 32, 5, '#ffffff', NIGHT_, low='#cfe0ff')
-    o.text('OUT', 90, 73, 5, YEL, NIGHT_, low='#ff9a3c')
+    o.text('THEY WENT', 90, 32, 3, '#ffffff', NIGHT_, low='#cfd8ff')
+    o.text('QUIET', 90, 60, 5, '#ffffff', NIGHT_, low='#ff8fae')
     layer = o.big()
     m = (layer != 1).any(2)
     f.img[m] = layer[m]
@@ -869,7 +916,7 @@ def sound(m):
     beat, k = .125, 0
     while k * beat < m.seconds:                                                         # a little tune: it changes key when the ball stops coming
         t = k * beat
-        low = q[3][0] < t < q[12][0]
+        low = t < q[2][0] or q[4][0] < t < q[11][0]
         bar = (sad if low else happy)[k // 16 % 4]
         if not (low and k % 2):
             m.put(m.music, chip(bar[k % 8] + (0 if low else 12), .14, .25 if low else .5), t, .16 if low else .15, (k % 3 - 1) * .3)
@@ -880,33 +927,37 @@ def sound(m):
         k += 1
     throw = lambda t, g=.6, pan=0.: m.fx(sweep(64, 81, .22), t, g, pan)
     catch = lambda t, g=.6: (m.fx(chip(84, .09), t, g), m.fx(chip(91, .16), t + .07, g))
-    for t0 in (.10, .96, 1.82):
-        throw(t0, .5, -.4 if t0 != .96 else .4)
-        m.fx(m.knock(240), t0 + .72, .4)
+    m.fx(m.boom(1.8, 38), 0, .7)
+    m.fx(sweep(74, 45, 1.6, .25), .05, .5, -.2)                                     # the tank runs out
+    m.fx(m.rush(1.5, 400, 2200), .05, .4, -.2)
+    for k in range(3):
+        m.fx(m.knock(150), cue(q, 0) + .25 + .32 * k, .45, .6)                      # steps, away from you
+    for k in range(int((q[1][1] - at(1)) / .5)):
+        m.fx(m.tick(1400 if k % 2 else 1900), at(1) + .1 + .5 * k, .8, .5)
+    m.fx(chip(55, .3, .25, 6), cue(q, 1) - .05, .5)
     for n in range(3):
-        m.fx(sweep(50, 74, .16), at(1) + .05 + .17 * n, .6, (-.5, .5, 0)[n])
-        m.fx(m.knock(160), at(1) + .38 + .17 * n, .6)
-    m.fx(chip(88, .3), cue(q, 1) + .05, .7)
-    one, two = q[2][0] + .55, q[2][1] - .35
-    throw(at(2), .5, -.4)
+        m.fx(sweep(50, 74, .16), at(2) + .03 + .2 * n, .6, (-.5, .5, 0)[n])
+        m.fx(m.knock(160), at(2) + .30 + .2 * n, .6)
+    m.fx(chip(88, .3), cue(q, 2) + .05, .7)
+    one, two = q[3][0] + .55, q[3][1] - .35
+    throw(at(3), .5, -.4)
     catch(one, .9)
     throw(one + .2, .4, .4)
     catch(two, .9)
-    t = math.ceil(q[3][0] / .86) * .86
+    t = math.ceil(q[4][0] / .86) * .86
     while t < q[5][0]:
         throw(t + .1, .45, .5 * (-1) ** int(round(t / .86)))
         t += .86
-    m.fx(m.rush(.9, 200, 1200), at(4), .3)
     for k in range(9):
-        m.fx(m.rush(.09, 400, 3000), at(5) + .25 + k * .11, .7)
-        m.fx(m.knock(100 + 12 * (k % 3)), at(5) + .25 + k * .11, .6)
-    m.fx(m.boom(1.8, 40), at(5) + 1.25, .9)
+        m.fx(m.rush(.09, 400, 3000), at(5) + .2 + k * .10, .7)
+        m.fx(m.knock(100 + 12 * (k % 3)), at(5) + .2 + k * .10, .6)
+    m.fx(m.boom(1.8, 40), at(5) + 1.1, .9)
     first = cue(q, 6)
     for n, v in enumerate((.0, .30, .58, None)):
         t = first + .02 if v is None else at(6) + v * (first - at(6))
         m.fx(sweep(76 - 3 * n, 52 - 3 * n, .8, .25), t, .55, n * .4 - .6)
         m.fx(m.rush(.8, 500, 2600), t, .35, n * .4 - .6)
-    late = cue(q, 7)
+    late = cue(q, 7) + .3
     for k in range(4):
         m.fx(m.knock(300), at(7) + .1 + .16 * k, .3, -.4)
     for k in range(6):
@@ -920,25 +971,19 @@ def sound(m):
         m.fx(chip(81 if k % 2 else 76, .17, .5, 3), late - .1 + k * .2, .55, .4)
         if k % 2:
             m.fx(m.knock(140), late - .1 + k * .2, .5, -.2)
-    for k in range(int((q[10][1] - at(10)) / .5)):
-        m.fx(m.tick(1400 if k % 2 else 1900), at(10) + .1 + .5 * k, .8, .5)
-    m.fx(chip(55, .3, .25, 6), cue(q, 10) - .05, .5)
-    for k in range(20):
-        m.fx(chip(72 + k // 2, .05), at(11) + .1 + k * .055, .3, k / 10 - 1)
-    m.fx(sweep(79, 60, 1.0, .25), cue(q, 11), .5)
-    hold = q[12][0] + .62 * (q[12][1] - q[12][0])
-    for k in range(6):
-        m.fx(m.knock(220), at(12) + k * (hold - at(12)) / 6, .35)
+    for k in range(2):
+        m.fx(chip(76 + 5 * k, .1), at(10) + .45 + .1 * k, .6)
+    late = cue(q, 10)
+    hold = late + .55 * (q[10][1] - late)
+    for k in range(3):
+        m.fx(m.knock(220), late + k * (hold - late) / 3, .4)
     m.fx(m.rush(.3, 1500, 7000), hold, .8)
     m.fx(sweep(84, 40, .7), hold + .02, .5, .4)
-    for k in range(2):
-        m.fx(chip(76 + 5 * k, .1), at(13) + .36 + .1 * k, .6)
-    late = cue(q, 13)
     k = 0
-    while late + .5 + k * .52 < q[13][1] + .3:
-        throw(late + .55 + k * .52, .35, (-.4, .4)[k % 2])
-        catch(late + 1.0 + k * .52, .5)
+    while at(11) + .4 + k * .52 < q[11][1] + .3:
+        throw(at(11) + .4 + k * .52, .35, (-.4, .4)[k % 2])
+        catch(at(11) + .85 + k * .52, .5)
         k += 1
     for n in range(4):
-        m.fx(chip((72, 76, 79, 84)[n], .2), late + .1 + .1 * n, .6)
-    m.fx(sweep(60, 69, .5, .25), at(14) + .1, .35)
+        m.fx(chip((72, 76, 79, 84)[n], .2), at(11) + .05 + .1 * n, .6)
+    m.fx(sweep(50, 74, 1.1, .25), at(12) + .05, .4)
