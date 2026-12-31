@@ -1,0 +1,36 @@
+{
+  "kind": "shorts",
+  "episode": "cloned-voice-phone",
+  "title": "Grandma Got a Call From You. You Never Called.",
+  "run_id": "52914081767",
+  "attempt": "1",
+  "code": "a1bb240f7755d512062da2b9cac7a5b6e08f8efb",
+  "duration_s": 36.83,
+  "quality": {
+    "id": "cloned-voice-phone",
+    "duration": 36.83,
+    "size": [
+      1080,
+      1920
+    ],
+    "frames": 2210,
+    "loudness": -14.2,
+    "peak": -1.4,
+    "moving": 0.986,
+    "darkest_contrast": 50.6,
+    "cover_bytes": 327781,
+    "voice_db": -19.1,
+    "bed_db": -27.7,
+    "passed": true,
+    "problems": []
+  },
+  "estimated_usd": 0,
+  "publication": {
+    "id": "MkJyiYy5cYo",
+    "title": "Grandma Got a Call From You. You Never Called.",
+    "privacy": "private",
+    "publish_at": "2027-01-01T13:00:00Z",
+    "uploaded_at": "2026-12-31T06:17:45Z",
+    "cover": "accepted"
+  }
+}
