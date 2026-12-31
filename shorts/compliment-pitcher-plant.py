@@ -16,9 +16,9 @@ TOPIC = 'Flattery that works although you see through it'
 KIND = 'inside the trick'
 OBJECT = 'a pitcher plant that feeds on compliments'
 TITLE = 'You Can Spot Fake Flattery. It Works Anyway.'
-ABOUT = ('Elaine Chan and Jaideep Sengupta (2010) gave students a store flyer that praised their fashion sense. Almost all saw the sales motive, yet their quick, gut-level view of the store '
-         'got warmer, and after three days more of them picked its coupon (80 percent against 54). These were small lab studies at one university in Hong Kong. '
-         'The plant is a picture, not a model of the brain.')
+ABOUT = ('You know they are buttering you up, and it feels nice anyway. Elaine Chan and Jaideep Sengupta (2010) gave students a store flyer that praised their fashion sense. '
+         'Almost all saw the sales motive, yet their quick, gut-level view of the store got warmer, and the warmth was still there days later. These were small lab studies at one '
+         'university in Hong Kong. The plant is a picture, not a model of the brain.')
 TAGS = ['Dark Psychology', 'Flattery', 'Persuasion', 'Marketing Psychology', 'Psychology Facts']
 SOURCES = [
     ('Flattering store leaflet; five seconds per answer against unlimited time; 54 percent chose the flattering store at once, 80 percent after three days; writing about a good trait of your own weakened it', 'https://bm.hkust.edu.hk/bizinsight/2010/03/insincere-flattery-works'),
@@ -26,21 +26,17 @@ SOURCES = [
     ('Pitcher plants secrete nectar at the rim, and the wet rim is slippery for insects', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC521129'),
 ]
 LINES = [
-    ('*Fake* compliments work on you.|Even when you *catch* them.', None, .28),
-    ('Meet the *pitcher plant.*|Sweet on top. *Slippery* at the rim.', None, .26),
-    ('The fly thinks it found|a free *restaurant.*', None, .28),
-    ('In an experiment, a store flyer gushed|about its readers\' great *taste.*', None, .26),
-    ('Nearly everyone saw through it.|They just want to *sell* me something.', None, .30),
+    ('That compliment was *fake.*|You still *liked* it.', None, .28),
+    ('It works like a *pitcher plant.*|Sweet on top. *Slippery* at the rim.', None, .28),
+    ("In one study, a store flyer gushed|about its readers' great *taste.*", None, .26),
+    ('Nearly everyone saw *through* it.|This thing just wants my *money.*', None, .30),
     ('Given time to think,|people stayed *cool.*', None, .24),
-    ('Given *five seconds,*|the answers came out much *warmer.*', None, .32),
-    ('So there are two of you in there.|One *judges.* One just likes the *nectar.*', None, .30),
-    ('Then, two coupons. The *flatterer,*|or some other store?', None, .26),
-    ('Right away, *fifty-four* percent|took the flatterer.', None, .26),
-    ('Three days later?|*Eighty.*', None, .36),
-    ('The doubt dried up.|The sweetness *stuck.*', None, .32),
-    ('One thing helped: first, write down|something *good* about yourself.', None, .30),
+    ('Given *five seconds,*|their answers came out much *warmer.*', None, .32),
+    ('There are two of you in there.|One *judges.* One just likes the *nectar.*', None, .32),
+    ('Days later, the doubt had *dried.*|The sweetness *stuck.*', None, .32),
+    ('What helped? First, write down|something *good* about yourself.', None, .30),
     ("A full fly|doesn't *land.*", None, .34),
-    ("But you're far too *smart*|for any of this. *Right?*", None, .08),
+    ('So when somebody praises you|right before they *ask...*', None, .08),
 ]
 PAPER, PAPER2, INK, LEAF, MOSS, DEEP, LIME, CRIM, WINE, HONEY, AMBER, ROSE, PLUM, FROST = '#eef0dc', '#d5dcbb', '#22301f', '#8fb04a', '#55792f', '#26472a', '#cfdc7a', '#bf2440', '#7a1430', '#f5b32a', '#c9780e', '#f0b7a8', '#5c3a78', '#9cc4d0'
 
@@ -478,24 +474,33 @@ def coupon(p, x, y, w, sweet, t, n=0):
 def draw(f):
     i, t, q = f.i, f.t, f.q
     late = cue(q, i) if '|' in LINES[i][0] else q[i][0]
-    if i in (0, 14):
-        s = f.since(i)
-        tt = t if i == 0 else t - f.total
-        if i == 0:
-            f.view(mix(-6, -5, ss(t / 3)), 46, mix(8.5, 9.1, ss(t / 3)))
-        else:
-            k = ss(s / 1.7)
-            f.view(mix(-20, -6, k), mix(72, 46, k), mix(16, 8.5, k))
-        plate(f, 'PLATE I.  THE COMPLIMENT')
-        plant(f, tt)
+    if i == 0:                                                                                      # right at the rim: you, and the thing you like
+        lean = ss((t - late + .2) / .8)
+        f.view(mix(-4.5, -3, lean), mix(71, 72, lean), mix(15.0, 16.6, lean))
+        plate(f)
+        plant(f, t)
         f.bloom(.22, 238)
-        if i == 0:
-            tendril(f, 0, 'SWEET TRAP', 295, 200, delay=-1)
-        else:
-            tendril(f, 14, 'TOO SMART?', 295, 200, delay=.15)
+        tendril(f, 0, 'YOU LIKED IT', 295, 200, delay=-1)
+    elif i == 10:                                                                                   # somebody hands you a sweet one, and then a note
+        ask = eo(cl((t - late - .05) / .4))
+        f.view(0, mix(36, 38, ask), mix(9.6, 9.0, ss(f.since(10) / 1.8)))
+        plate(f, 'PLATE VIII.  A FAVOR')
+        with f.world() as p:
+            p.lamp(-2, 40, 40, (1, .85, .4), .5 * (1 - ask))
+            fly(p, -33, 2, 62, t, 0, 1, ((.36, mix(.66, .50, ask)), (-.18, .42)), turn=-3 * ask)
+            fly(p, 34, 2, 62, t, 1, -1, ((.40, .70 + .02 * math.sin(t * 7)), (-.16, .44)), turn=3)
+            drop(p, 2, 44 + .8 * math.sin(t * 5), 10.5, 'GENIUS')
+            if ask > 0:
+                x = mix(66, 3, ask)
+                leafcard(p, x, 14, 48, 33, '', (), 5 - 9 * ask, HONEY)
+                word(p, 'ONE TINY', x - .5, 17, 10.5, INK, turn=5 - 9 * ask, fit=38)
+                word(p, 'FAVOR?', x + .5, 3.6, 13, CRIM, turn=5 - 9 * ask, fit=38)
+        f.bloom(.22, 238)
+        tendril(f, 10, 'SO KIND', 295, 200, tone=AMBER, delay=.1, end=late - .05)
+        tendril(f, 10, 'THE ASK', 295, 210, delay=late - q[10][0] + .1)
     elif i == 1:
-        k = ss((t - late + .15) / .7)
-        f.view(mix(-6, 0, k), mix(82, 66, k), mix(15.5, 18.5, k))
+        k = ss((t - late + .25) / .7)
+        f.view(mix(-6, 0, k), mix(45, 66, k), mix(8.7 + .2 * f.since(1), 18.5, k))
         plate(f)
         plant(f, t, folk=False)
         with f.world() as p:
@@ -503,33 +508,9 @@ def draw(f):
             x = mix(-20, -5, slip)
             fly(p, x, mix(71, 58, slip ** 2), 17, t, 0, 1, ((.36, mix(.6, 1.0, slip)), (-.30, mix(.5, .95, slip))), flap=slip > 0, turn=-75 * slip)
         f.bloom(.22, 238)
-        tendril(f, 1, 'SWEET', 270, 210, tone=AMBER, delay=.15, end=late - .05)
+        tendril(f, 1, 'SWEET TRAP', 285, 200, tone=AMBER, delay=.1, end=late - .1)
         tendril(f, 1, 'SLIPPERY', 270, 200, delay=late - q[1][0] + .1)
     elif i == 2:
-        k = f.k(2, 0, 2.2)
-        f.view(mix(-3, 0, k), mix(64, 66, k), mix(11.4, 12.6, k))
-        plate(f)
-        plant(f, t, folk=False, words_=False)
-        with f.world() as p:
-            p.line([(0, 72), (0, 66)], INK, 1.6)                                               # a table for one, on the collar
-            p.disc(0, 73.4, 10.5, INK, squash=.30)
-            p.disc(0, 74, 10, '#fbf8e6', edge=INK, ew=.5, squash=.30)
-            for n in range(8):
-                p.line([(-9 + n * 2.6, 72.8 - .1 * (n - 3.5) ** 2 * .3), (-9 + n * 2.6, 69 + .5 * (n % 2))], CRIM, 1.2, .8)
-            p.disc(2.4, 75, 4.2, '#ffffff', edge=INK, ew=.4, squash=.34)
-            drop(p, 2.4, 77.6 + .4 * math.sin(t * 4), 2.6)
-            fork = .06 * math.sin(t * 9)
-            fly(p, -15, 63.4, 24, t, 0, 1, ((.40, .66 + fork), (.24, .52)), sit=False)
-            p.line([(-15 + .40 * 24, 63.4 + (.66 + fork) * 24), (-15 + .40 * 24 + 3.4, 63.4 + (.66 + fork) * 24 + 2.6)], INK, .8)
-            p.poly([(-13.4, 81), (-10.4, 81), (-11, 74), (-13.2, 74)], '#fffdf0', edge=INK, ew=.35)
-            with p.at(15.5, 78, -6):
-                p.box(-6.4, -8, 6.4, 8, '#fbf8e6', edge=INK, ew=.6)
-                word(p, 'MENU', 0, 3.6, 3.8, CRIM)
-                word(p, 'FREE', 0, -1.2, 4.0, INK)
-                word(p, 'FREE', 0, -6, 4.0, INK)
-        f.bloom(.22, 238)
-        tendril(f, 2, 'FREE DINNER', 270, 190, tone=AMBER, delay=.12)
-    elif i == 3:
         k = ss((t - late + .15) / .6)
         f.view(0, mix(34, 40, k), mix(8.8, 10.4, k))
         plate(f, 'PLATE II.  THE FLYER')
@@ -548,8 +529,8 @@ def draw(f):
             for n, (x, y) in enumerate(((-38, 62), (40, 54), (-36, 22), (38, 86))):
                 drop(p, x, y + math.sin(t * 2 + n), 6.4 * k, WORDS[(n + 1) % 6], turn=8 * math.sin(t + n)) if k > 0 else None
         f.bloom(.22, 238)
-        tendril(f, 3, 'GREAT TASTE', 270, 190, tone=AMBER, delay=late - q[3][0])
-    elif i == 4:
+        tendril(f, 2, 'GREAT TASTE', 270, 190, tone=AMBER, delay=late - q[2][0])
+    elif i == 3:
         k = ss((t - late + .28) / .45)
         f.view(0, mix(32, 36, k), mix(9.4, 10.0, k))
         plate(f, 'PLATE II.  VERSO')
@@ -568,16 +549,16 @@ def draw(f):
                 x = -50 + n * 20
                 fly(p, x, -4 - 2 * (n % 2), 27, t, n, 1 if x < 0 else -1, ((.20, .44), (-.18, .42)) if k < .5 else ((.36, .96 + .02 * math.sin(t * 9 + n)), (-.18, .42)))
         f.bloom(.22, 238)
-        tendril(f, 4, 'CAUGHT IT', 265, 190, tone=MOSS, delay=.2, end=late - .05)
-        tendril(f, 4, 'NICE TRY', 265, 200, delay=late - q[4][0] + .15)
-    elif i in (5, 6):
-        warm = 0 if i == 5 else ss((t - late + .1) / .8)
+        tendril(f, 3, 'CAUGHT IT', 265, 190, tone=MOSS, delay=.2, end=late - .05)
+        tendril(f, 3, 'NICE TRY', 265, 200, delay=late - q[3][0] + .15)
+    elif i in (4, 5):
+        warm = 0 if i == 4 else ss((t - late + .1) / .8)
         f.view(0, 38, mix(8.8, 9.4, f.k(i, 0, 2.4)))
         plate(f, 'PLATE III.  TWO ANSWERS')
         with f.world() as p:
             if warm > 0:
                 p.lamp(0, 40, 90 * warm, (1, .45, .25), .55 * warm)
-            thermo(p, 33, 6, 74, mix(.12, .92, warm) if i == 6 else mix(.30, .12, f.k(5, .1, 1.2)), t)
+            thermo(p, 33, 6, 74, mix(.12, .92, warm) if i == 5 else mix(.30, .12, f.k(4, .1, 1.2)), t)
             x, y, r_ = -20, 65, 20                                                                       # the clock
             p.box(x - 3.4, y + r_, x + 3.4, y + r_ + 6, HONEY, edge=INK, ew=.7)
             p.disc(x + 1.2, y - 1.6, r_ + 1.4, INK, .3)
@@ -586,18 +567,18 @@ def draw(f):
             for n in range(12):
                 a = math.pi * n / 6
                 p.line([(x + (r_ - 5) * math.cos(a), y + (r_ - 5) * math.sin(a)), (x + (r_ - 2.2) * math.cos(a), y + (r_ - 2.2) * math.sin(a))], INK, 1.0 if n % 3 == 0 else .5)
-            if i == 5:
-                a = math.radians(90 - 14 * f.since(5))
+            if i == 4:
+                a = math.radians(90 - 14 * f.since(4))
                 p.line([(x, y), (x + 13 * math.cos(a), y + 13 * math.sin(a))], INK, 1.6)
-                a = math.radians(20 - 3 * f.since(5))
+                a = math.radians(20 - 3 * f.since(4))
                 p.line([(x, y), (x + 9 * math.cos(a), y + 9 * math.sin(a))], INK, 2.2)
             else:
-                left = max(0., 5 - (t - q[6][0]) * 5 / max(.5, late + .4 - q[6][0]))
+                left = max(0., 5 - (t - q[5][0]) * 5 / max(.5, late + .4 - q[5][0]))
                 sweep = 2 * math.pi * left / 12 * 2.4
                 p.poly([(x, y)] + [(x + 15.4 * math.cos(math.pi / 2 - v), y + 15.4 * math.sin(math.pi / 2 - v)) for v in np.linspace(0, sweep, 20)], CRIM, .75)
                 word(p, str(int(math.ceil(left))), x, y - 7, 19, INK if left > 0 else CRIM)
             p.disc(x, y, 1.6, INK)
-            if i == 5:                                                                                     # chin in hand
+            if i == 4:                                                                                     # chin in hand
                 fly(p, -20, 0, 38, t, 0, 1, ((.16, .74), (.20, .50)))
                 for n in range(3):
                     p.disc(-6 + n * 4.4, 36 + n * 2.6 + .5 * math.sin(t * 3 + n), 1.2 + .7 * n, '#fbf8e6', edge=INK, ew=.4)
@@ -608,13 +589,13 @@ def draw(f):
                     v = (t * .7 + n / 5) % 1
                     drop(p, -20 + 22 * math.sin(n * 2.5), 8 + 44 * v, 3.0 * (1 - .5 * v), a=warm * (1 - v))
         f.bloom(.22, 238)
-        if i == 5:
-            tendril(f, 5, 'MEH.', 265, 220, tone='#3f7f96', delay=late - q[5][0])
+        if i == 4:
+            tendril(f, 4, 'MEH.', 265, 220, tone='#3f7f96', delay=late - q[4][0])
         else:
-            tendril(f, 6, '5 SECONDS', 265, 200, delay=.1, end=late - .05)
-            tendril(f, 6, 'I LOVE IT', 265, 200, tone=AMBER, delay=late - q[6][0] + .15)
-    elif i == 7:
-        judge, late = late, late + .36 * (q[7][1] - late)
+            tendril(f, 5, '5 SECONDS', 265, 200, delay=.1, end=late - .05)
+            tendril(f, 5, 'I LOVE IT', 265, 200, tone=AMBER, delay=late - q[5][0] + .15)
+    elif i == 6:
+        judge, late = late, late + .36 * (q[6][1] - late)
         k = ss((t - late + .2) / .8)
         f.view(0, mix(47, 38, k), mix(10.2, 10.8, k))
         plate(f, dark=1)
@@ -651,60 +632,10 @@ def draw(f):
                     drop(p, 6 + n * 7, 34 - 17 * v, 1.9, a=1 - v ** 6)
                 word(p, 'MMM', 14, 21, 7.5, CRIM, k)
         f.bloom(.35, 225)
-        tendril(f, 7, 'THE JUDGE', 270, 185, tone='#3f7f96', delay=judge - q[7][0] - .35, end=late - .05)
-        tendril(f, 7, 'THE GUEST', 270, 185, tone=AMBER, delay=late - q[7][0] + .1)
-    elif i == 8:
-        f.view(0, 36, mix(8.6, 9.2, f.k(8, 0, 2.6)))
-        plate(f, 'PLATE IV.  THE CHOICE')
-        with f.world() as p:
-            p.line(curve([(-70, 92), (-30, 88), (0, 91), (34, 88), (70, 93)], 8, False), INK, 4.6)
-            p.line(curve([(-70, 92), (-30, 88), (0, 91), (34, 88), (70, 93)], 8, False), MOSS, 3.4)
-            a, b = eo(cl(f.since(8, .1) / .5)), eo(cl((t - late + .2) / .5))
-            coupon(p, -29, 54 + 60 * (1 - a), 52, True, t)
-            coupon(p, 30, 54 + 60 * (1 - b), 52, False, t, 2)
-            look = -1 if t < late else 1
-            fly(p, 0, -6, 38, t, 0, look, ((.36, .86), (-.24, .44)))
-            for n in range(4):
-                v = (t * .6 + n / 4) % 1
-                p.disc(-29 + 12 * math.sin(n * 2.3), 38 - 22 * v, 1.3 * (1 - v), HONEY, a, edge=INK, ew=.2)
-        f.bloom(.22, 238)
-        tendril(f, 8, 'YOU ICON!', 265, 190, tone=AMBER, delay=.25, end=late - .05)
-        tendril(f, 8, 'OR PLAIN?', 265, 190, tone=MOSS, delay=late - q[8][0])
-    elif i in (9, 10):
-        share = 54 if i == 9 else 80
-        u = cl(f.since(i, .0) / (1.8 if i == 9 else 1.1))
-        f.view(0, 28, mix(8.6, 9.0, f.k(i, 0, 2.2)))
-        plate(f, 'ONE HUNDRED FLIES')
-        with f.world() as p:
-            for x, tone, name, sub in ((-31, HONEY, share, 'FLATTERER'), (31, '#b9cf8a', 100 - share, 'OTHER')):
-                p.box(x - 29.4, -17, x + 29.4, 60, tone, .55, edge=INK, ew=.7, r=4)
-                p.box(x - 19, 61, x + 19, 71, tone, edge=INK, ew=.7, r=2)
-                word(p, sub, x, 63.2, 7.0, INK, fit=33)
-        if i == 9:
-            swarm(f, 54, t, u, 31)
-        else:                                                                                                       # those who were in doubt move over
-            r = np.random.default_rng(4)
-            order = r.permutation(100)
-            rows = [[], []]
-            for m in range(100):
-                rows[0 if order[m] < 54 else 1].append(m)
-            after = [[], []]
-            for m in range(100):
-                after[0 if order[m] < 80 else 1].append(m)
-            with f.world() as p:
-                for m in range(100):
-                    a, b = 0 if order[m] < 54 else 1, 0 if order[m] < 80 else 1
-                    row, c = divmod(rows[a].index(m), 9)
-                    x0, y0 = (-31, 31)[a] + (c - 4) * 6.0, 49 - row * 7.9
-                    row, c = divmod(after[b].index(m), 9)
-                    x1, y1 = (-31, 31)[b] + (c - 4) * 6.0, 49 - row * 7.9
-                    v = ss(cl(u * 1.7 - .7 * (m * 37 % 100) / 100))
-                    fly(p, mix(x0, x1, v), mix(y0, y1, v) + (16 * math.sin(math.pi * v) if a != b else 0) + .3 * math.sin(t * 5 + m), 9.8, t, m % 5, 1 if b == 0 else -1, flap=0 < v < 1)
-        f.bloom(.22, 238)
-        n = int(round(share * eo(u))) if i == 9 else int(round(mix(54, 80, eo(u))))
-        tendril(f, i, f'{n}%', 270, 235, tone=AMBER if i == 9 else CRIM, delay=.05)
-    elif i == 11:
-        dry = cl(f.since(11, .1) / max(.5, late - q[11][0]))
+        tendril(f, 6, 'THE JUDGE', 270, 185, tone='#3f7f96', delay=judge - q[6][0] - .35, end=late - .05)
+        tendril(f, 6, 'THE GUEST', 270, 185, tone=AMBER, delay=late - q[6][0] + .1)
+    elif i == 7:
+        dry = cl(f.since(7, .1) / max(.5, late - q[7][0]))
         k = ss((t - late + .1) / .4)
         f.view(0, mix(30, 28, k), mix(9.4, 10.6, k))
         plate(f, 'PLATE V.  DAY THREE')
@@ -735,14 +666,14 @@ def draw(f):
                 p.line([(23 + d, 0), (23 + d * .7, 1.4 + pull)], HONEY, 2.2)
                 p.line([(23 + d, 0), (23 + d * .7, 1.4 + pull)], '#fff0a8', .7)
         f.bloom(.25, 236)
-        tendril(f, 11, 'DOUBT: DRY', 265, 180, tone='#3f7f96', delay=.15, end=late - .05)
-        tendril(f, 11, 'STUCK', 265, 220, tone=AMBER, delay=late - q[11][0])
-    elif i == 12:
+        tendril(f, 7, 'DOUBT: DRY', 265, 180, tone='#3f7f96', delay=.15, end=late - .05)
+        tendril(f, 7, 'STUCK', 265, 220, tone=AMBER, delay=late - q[7][0])
+    elif i == 8:
         k = ss((t - late + .1) / .5)
         f.view(0, mix(36, 38, k), mix(9.4, 10.2, k))
         plate(f, 'PLATE VI.  THE ANTIDOTE')
         with f.world() as p:
-            with p.at(4, 42, -3):
+            with p.at(3, 42, -3):
                 p.box(-31, -40, 35, 37, INK, .3)
                 p.box(-33, -38, 33, 39, '#fbf8e6', edge=INK, ew=1.0)
                 for n in range(8):
@@ -751,7 +682,7 @@ def draw(f):
                 for n in range(9):
                     p.disc(-29.4, 34 - n * 8.4, 1.3, PAPER2, edge=INK, ew=.3)
                 rows = ('I SHOW UP', 'I MAKE THEM', 'LAUGH')
-                u = cl((t - q[12][0] - .5) / max(.6, q[12][1] - q[12][0] - .8)) * 3
+                u = cl((t - q[8][0] - .5) / max(.6, q[8][1] - q[8][0] - .8)) * 3
                 for n, text in enumerate(rows):
                     v = cl(u - n)
                     if v > 0:
@@ -766,10 +697,10 @@ def draw(f):
                 v = (t * .5 + n / 3) % 1
                 drop(p, -34 + 9 * math.sin(n * 2.6), 32 + 22 * v, 2.6, a=math.sin(math.pi * v) * k)
         f.bloom(.22, 238)
-        tendril(f, 12, 'WRITE FIRST', 265, 185, tone=MOSS, delay=.2, end=late - .05)
-        tendril(f, 12, 'FILL UP', 265, 210, tone=AMBER, delay=late - q[12][0])
+        tendril(f, 8, 'WRITE FIRST', 265, 185, tone=MOSS, delay=.2, end=late - .05)
+        tendril(f, 8, 'FILL UP', 265, 210, tone=AMBER, delay=late - q[8][0])
     else:
-        k = cl(f.since(13) / max(1.2, q[14][0] - q[13][0]))
+        k = cl(f.since(9) / max(1.2, q[10][0] - q[9][0]))
         f.view(mix(-10, 2, k), 44, 8.4)
         plate(f, 'PLATE VII.  PASSING BY')
         plant(f, t, folk=False, slide=False, ring=0)
@@ -783,7 +714,7 @@ def draw(f):
             fly(p, x, y, 40, t, 0, 1, ((.34, 1.02 + .04 * math.sin(t * 11)), (-.10, .44)), flap=1, wide=1.45, turn=-8)
             word(p, 'FULL', x + 1, y + 17, 5.4, '#fff6d0', turn=-8)
         f.bloom(.25, 236)
-        tendril(f, 13, 'NO, THANKS', 285, 195, tone=MOSS, delay=.1)
+        tendril(f, 9, 'NO, THANKS', 285, 195, tone=MOSS, delay=.1)
 
 
 def cover(f):
@@ -812,51 +743,39 @@ def sound(m):
     end = q[1][1] - .75
     m.fx(m.whoosh(.7, 300, 5000, False), end, .8)
     buzz(end, .7, .6, 240)
-    m.fx(m.bell(1.4, 1046), at(2) + .1, .45)
-    for k in range(4):
-        m.fx(m.clank(900), at(2) + .5 + .3 * k, .14)
-    m.fx(m.rush(.5, 1200, 7000), at(3) - .05, .6)
-    late = cue(q, 3)
+    m.fx(m.rush(.5, 1200, 7000), at(2) - .05, .6)
+    late = cue(q, 2)
     for k in range(5):
         plip(late + .1 * k, 79 + 3 * k, .4, k * .2 - .4)
-    late = cue(q, 4)
+    late = cue(q, 3)
     m.fx(m.rush(.35, 900, 7000), late - .25, .9)
     m.fx(m.knock(140), late + .05, .8)
     m.fx(m.clank(700), late + .1, .4)
     for k in range(5):
-        m.fx(m.tick(900), at(5) + .1 + .45 * k, .5)
-    m.fx(m.groan(.8, 140, 100), cue(q, 5), .4)
-    late = cue(q, 6)
+        m.fx(m.tick(900), at(4) + .1 + .45 * k, .5)
+    m.fx(m.groan(.8, 140, 100), cue(q, 4), .4)
+    late = cue(q, 5)
     for k in range(5):
-        m.fx(m.tick(1700), at(6) + (late + .3 - at(6)) * k / 5, .7)
+        m.fx(m.tick(1700), at(5) + (late + .3 - at(5)) * k / 5, .7)
     m.fx(m.whoosh(.8, 200, 5000), late - .1, .7)
     for k in range(4):
         plip(late + .15 + .1 * k, 72 + 4 * k, .45)
-    m.fx(m.knock(120), at(7) + .8, .9)
-    m.fx(m.knock(120), at(7) + 1.25, .9)
-    late = cue(q, 7) + .36 * (q[7][1] - cue(q, 7))
+    m.fx(m.knock(120), at(6) + .8, .9)
+    m.fx(m.knock(120), at(6) + 1.25, .9)
+    late = cue(q, 6) + .36 * (q[6][1] - cue(q, 6))
     m.fx(m.whoosh(.8, 150, 1500, False), late - .2, .6)
     m.fx(m.rush(1.2, 300, 1400), late + .2, .5)
-    m.fx(m.whoosh(.4, 400, 3000), at(8) + .05, .5, -.4)
-    plip(at(8) + .5, 86, .5, -.4)
-    m.fx(m.whoosh(.4, 400, 3000), cue(q, 8) - .2, .5, .4)
-    m.fx(m.knock(200), cue(q, 8) + .2, .5, .4)
-    buzz(at(9), 1.8, .6, 190, -.4)
-    buzz(at(9) + .1, 1.7, .5, 215, .4)
-    for k in range(18):
-        m.fx(m.tick(1500 + 30 * (k % 5)), at(9) + .2 + .09 * k, .3, (k % 5 - 2) * .2)
-    buzz(at(10), 1.1, .8, 230, 0)
-    m.fx(m.boom(2., 42), cue(q, 10), .8)
-    m.fx(m.rush(1.2, 2500, 8000), at(11) + .1, .5, -.3)
-    late = cue(q, 11)
+    m.fx(m.rush(1.2, 2500, 8000), at(7) + .1, .5, -.3)
+    late = cue(q, 7)
     for k in range(5):
         m.fx(m.groan(.25, 200, 280), late + .1 + .26 * k, .5, .3)
-    for k in range(int((q[12][1] - at(12) - .6) / .1)):
-        m.fx(m.rush(.08, 2600, 7000), at(12) + .5 + .1 * k, .26)
-    plip(cue(q, 12), 84, .4)
-    plip(cue(q, 12) + .15, 88, .4)
-    buzz(at(13), 1.6, .8, 165, -.2)
-    m.fx(m.bell(1.6, 784), cue(q, 13), .5)
-    m.fx(m.whoosh(.9, 250, 3500), at(14), .5)
-    for k in range(3):
-        plip(at(14) + .5 + .3 * k, 84 + 3 * k, .4)
+    for k in range(int((q[8][1] - at(8) - .6) / .1)):
+        m.fx(m.rush(.08, 2600, 7000), at(8) + .5 + .1 * k, .26)
+    plip(cue(q, 8), 84, .4)
+    plip(cue(q, 8) + .15, 88, .4)
+    buzz(at(9), 1.6, .8, 165, -.2)
+    m.fx(m.bell(1.6, 784), cue(q, 9), .5)
+    plip(at(10) + .1, 88, .5)
+    buzz(at(10) + .1, .8, .3, 205, -.3)
+    m.fx(m.whoosh(.4, 400, 3000), cue(q, 10) - .05, .6, .4)
+    m.fx(m.knock(150), cue(q, 10) + .3, .8)
