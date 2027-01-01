@@ -2635,7 +2635,7 @@ def coin(p, x, y, r=.5, a=1., word='$'):
 def s_wheel(f, i0):
     i = f.i
     if i in (N('pen1'), N('pen2'), N('pen3')):
-        f.view(*f.track([(N('pen1'), (0, 0, 54)), (N('pen2'), (-5.2, -3.4, 92)), (N('pen3'), (0, .2, 66))], 1.0), 540)
+        f.view(*f.track([(N('pen1'), (0, 0, 54)), (N('pen2'), (-3.4, 1.7, 90)), (N('pen3'), (0, .2, 66))], 1.0), 540)
         f.sky([(-12, '#2f6a4a'), (0, '#3f8a5c'), (12, '#2f6a4a')])
         with f.world() as p:
             r = np.random.default_rng(3)
@@ -2692,8 +2692,8 @@ def s_wheel(f, i0):
                     if k > 0:
                         s_ = (1, -1, 1)[n]
                         arm_out(p, s_ * 15, -7 + 2.5 * n, s_ * 7.4, (-3.4, -.6, 1.6)[n], A.LOOKS[(2, 4, 5)[n]][0], (34, 58, 12)[n], k, 1.15)
-        sx, sy = f.px(0, -5.6)
-        f.s.text('0:00' if four and f.since(i) > 1.7 else f'0:{max(1, 4 - int(f.since(i) * 2.2)) if four else secs:02d}', sx, sy + 20, 110, RED if four else WHITE, 1)
+        sx, sy = f.px(0, -2.3)
+        f.s.text('0:00' if four and f.since(i) > 1.7 else f'0:{max(1, 4 - int(f.since(i) * 2.2)) if four else secs:02d}', sx, sy + 20, 92, (.9, .15, .2) if four or secs < 4 else (.1, .16, .16), 1, outline=0, shadow=False)
         f.bloom(.45, 200)
         f.big(N('pen4'), 'THE LAST ONE WINS', 145, 110, WHITE, delay=1.6)
         f.big(N('pen5'), 'ONE MORE HAND', 145, 110, GOLD, delay=.7)
@@ -2763,15 +2763,15 @@ def s_wheel(f, i0):
             water(p, f.t, -40, 40, -1.4, -14, speed=3, amp=.18, streaks=80)
             out = f.k(i, .5, 1.4)
             p.box(-14.5, -.9, -9.2, .1, '#c9854a', edge=DARKWOOD, ew=.1)                          # an exit for the one with three coins
-            post(p, -13.4, .1, 'EXIT', '#1f8a74', CREAM, 5.6, .9)
-            someone(p, 4, mix(-5.6, -11.6, out), mix(-.2, .1, out) + 1.0 * math.sin(math.pi * out), 5.5, face=-1, step=.6 * math.sin(f.t * 8) * (0 < out < 1))
+            post(p, -12.8, .1, 'EXIT', '#1f8a74', CREAM, 6.4, .9)
+            someone(p, 4, mix(-5.6, -10.6, out), mix(-.2, .1, out) + 1.0 * math.sin(math.pi * out), 5.5, face=-1, step=.6 * math.sin(f.t * 8) * (0 < out < 1))
             A.boat(p, -4.2, -.25 + .1 * math.sin(f.t * 2), 1, f.t, 1, you=False, she=False, s=.62)
             for n in range(3):
                 coin(p, -5.3 + .9 * n, 6.2, .42)
             A.boat(p, 7.4, -.25 + .15 * math.sin(f.t * 2.4), 1.5 * math.sin(f.t * 1.8), f.t, 1.5, she=False)
             for n in range(70):                                                                      # and the one with hundreds
                 c, row = n % 14, n // 14
-                coin(p, 2.6 + .74 * c, 5.6 + .8 * row, .36, cl(f.since(i, .6) * 3 - n * .03))
+                coin(p, 3.0 + .74 * c, 5.3 + .74 * row, .36, cl(f.since(i, .6) * 3 - n * .03))
             for n in range(5):                                                                          # his coins tie him to the boat
                 p.disc(9.0 + .1 * n, 4.9 - .55 * n, .28, None, edge='#8a98a0', ew=.12, squash=1.3 if n % 2 else .7)
         f.bloom(.45, 195)
@@ -2807,7 +2807,7 @@ def s_page(f, i0):
             p.box(-30, 0, 30, 14, p.shade(0, 12, 0, 0, [(0, '#4a3f78'), (1, '#8a78b0')]))
             p.box(-30, -8, 30, 0, '#3a2a4a')
             p.box(-11.5, 5.4, -6.0, 10.4, '#1a2048', edge=CREAM, ew=.24)                       # a quiet evening
-            p.disc(-7.6, 9.0, .6, '#fdf0d8')
+            p.disc(-10.4, 9.3, .6, '#fdf0d8')
             p.line([(9.6, 0), (9.6, 7.2)], DARKWOOD, .18)
             p.poly([(8.3, 7.0), (10.9, 7.0), (10.3, 8.8), (8.9, 8.8)], '#ffe0a0', edge='#a8783a', ew=.06)
             p.lamp(9.6, 6.9, 7, (1, .82, .5), .5)
@@ -2835,13 +2835,13 @@ def s_page(f, i0):
             for n in range(3):
                 p.disc(-11.8 + .75 * n, 4.05, .22, (ALERT, GOLD, '#5fd08a')[n])
             x = mix(0, -6.2, k3)
-            game_box(p, x, -.2 + .1 * math.sin(f.t * 2), mix(1.25, 1.0, k3) * (.6 + .4 * eo(k2)))
+            game_box(p, x, -.2 + .1 * math.sin(f.t * 2), mix(1.6, 1.0, k3) * (.6 + .4 * eo(k2)))
             if i == N('gift2'):
                 q = f.k(i, 1.0, .3)
-                with p.at(6.7, 1.9, 8 + 2 * math.sin(f.t * 3)):
+                with p.at(7.9, 1.3, 8 + 2 * math.sin(f.t * 3)):
                     p.disc(0, 0, 1.75, ALERT, q)
                     ink(p, '14 BIDS', 0, -.45, 1.1, CREAM, q, fit=3)
-                with p.at(-7.4, -2.4, -6):
+                with p.at(-8.4, -2.4, -6):
                     p.box(-2.1, -.75, 2.1, .85, GOLD, q, r=.2)
                     ink(p, 'AUCTION', 0, -.4, 1.05, INK, q)
             else:
@@ -2864,7 +2864,7 @@ def s_page(f, i0):
         with f.world() as p:
             for n in range(100):
                 c, row = n % 20, n // 20
-                x, y = -11.9 + 1.25 * c, 2.4 - 1.45 * row
+                x, y = -12.1 + 1.27 * c, 3.0 - 1.75 * row
                 over = n < 42
                 k = cl(f.since(N('gift4'), .2) * 3.2 - n * .028)
                 hot = over * cl(f.since(N('gift4'), .9) * 3 - n * .05)
@@ -2872,9 +2872,9 @@ def s_page(f, i0):
                 off = five and n == 41
                 q = eo(f.k(N('gift5'), 1.3, .6)) if off else 0
                 if five and n in (5, 17, 26, 33, 41):
-                    p.disc(x, y + 1.2 * q, .74, None, f.k(i, .4 + .1 * (n % 5), .2), edge=GOLD, ew=.13)
+                    p.disc(x, y, .84, None, f.k(i, .4 + .1 * (n % 5), .2), edge=GOLD, ew=.13)
                 tone = mix_hex(tone if isinstance(tone, str) else '#ff3d4a', '#8fb8c8', q) if off else tone
-                p.box(x - .48, y - .48 + 1.2 * q * 0, x + .48, y + .48, tone, k, edge=INK, ew=.06, r=.12)
+                p.box(x - .54, y - .6, x + .54, y + .6, tone, k, edge=INK, ew=.06, r=.12)
                 if hot > .5 and not (off and q > .5):
                     p.poly([(x - .25, y - .2), (x + .25, y - .2), (x, y + .28)], CREAM, hot)
         f.bloom(.35, 215)
@@ -2992,10 +2992,10 @@ def s_stores(f, i0):
         night_river(f, 4)
         with f.world() as p:
             t = f.t
-            x1 = f.track([(N('sto1'), (9.5,)), (N('sto2'), (0.,)), (N('sto4'), (11.5,)), (N('sto5'), (10.5,))], 1.0)[0]
-            x2 = f.track([(N('sto1'), (-13.5,)), (N('sto2'), (-60.,)), (N('sto4'), (-13.5,)), (N('sto5'), (-12.0,))], 1.2)[0] + 1.2 * math.sin(t * 1.3)
+            x1 = f.track([(N('sto1'), (9.5,)), (N('sto2'), (0.,)), (N('sto4'), (6.5,)), (N('sto5'), (8.5,))], 1.0)[0]
+            x2 = f.track([(N('sto1'), (-13.5,)), (N('sto2'), (-60.,)), (N('sto4'), (-16.5,)), (N('sto5'), (-13.5,))], 1.2)[0] + 1.2 * math.sin(t * 1.3)
             k5 = f.k(N('sto5'), 1.5, .2)
-            flags = ('' if i < N('sto3') else '$4.2 BILLION' if i < N('sto4') else ('$5.5', '$5.9', '$6.1', '$6.4', '$6.6')[min(4, int(f.since(N('sto4')) * .8))] + ' BILLION', '' if i < N('sto4') else 'MORE')
+            flags = ('' if i < N('sto3') else '$4.2 BILLION' if i < N('sto4') else ('$5.5', '$5.9', '$6.1')[min(2, int(f.since(N('sto4')) * .9))] + ' BILLION' if f.since(N('sto5')) < 2.2 else 'HIGHER', '' if i < N('sto4') else 'MORE' if f.since(N('sto5')) < 2.6 else 'HIGHER')
             if i == N('sto2'):                                                            # the whole family he wants
                 for n in range(5):
                     k = eo(f.k(i, .5 + .25 * n, .35))
@@ -3038,7 +3038,7 @@ def s_stores(f, i0):
     else:
         seven = i == N('sto7')
         sink = f.k(N('sto7'), .5, 2.6)
-        f.view(*f.track([(N('sto6'), (0, 3.6, 56)), (N('sto7'), (0, 2.6, 50))], 1.0), 560)
+        f.view(*f.track([(N('sto6'), (1.6, 5.3, 48)), (N('sto7'), (0, 2.6, 50))], 1.0), 560)
         night_river(f, 1)
         with f.world() as p:
             y, tilt = .6 - 7.5 * sink, -13 * sink
@@ -3063,10 +3063,746 @@ def s_stores(f, i0):
         f.big(N('sto7'), 'BANKRUPT', 150, 150, RED, delay=1.8)
 
 
+# --- the street ------------------------------------------------------------------------------------------------------------------------------------
+def house(p, x, y, s, tone, roof, lit=1., door='#8a3a34', a=1., turn=0.):
+    with p.at(x, y, turn, s):
+        p.box(-3.4, 0, 3.4, 4.6, p.shade(-3.4, 0, 3.4, 0, [(0, shade(tone, 1.1)), (1, shade(tone, .84))]), a, edge=shade(tone, .45), ew=.1)
+        for v in np.arange(.6, 4.6, .6):
+            p.line([(-3.3, v), (3.3, v)], shade(tone, .74), .05, .7 * a)
+        p.box(1.7, 5.2, 2.6, 8.2, '#a8583c', a, edge='#5a2a1c', ew=.08)
+        p.poly([(-4.1, 4.5), (0, 8.0), (4.1, 4.5)], roof, a, edge=shade(roof, .5), ew=.1)
+        p.disc(0, 5.8, .62, mix_hex('#3a4a66', '#ffe0a0', lit), a, edge=CREAM, ew=.14)
+        for q in (-2.1, 2.1):
+            p.box(q - .85, 1.7, q + .85, 3.6, mix_hex('#3a4a66', '#ffe0a0', lit), a, edge=CREAM, ew=.16)
+            p.line([(q, 1.7), (q, 3.6)], CREAM, .1, a)
+        p.box(-.75, 0, .75, 2.9, door, a, edge=CREAM, ew=.14)
+        p.disc(.45, 1.4, .1, BRASS, a)
+
+
+def for_sale(p, x, y, word='FOR SALE', tone=ALERT, s=1., a=1.):
+    with p.at(x, y, 0, s):
+        p.line([(0, 0), (0, 4.6)], CREAM, .2, a)
+        p.line([(-.2, 4.3), (2.9, 4.3)], CREAM, .2, a)
+        p.box(.2, 2.3, 3.0, 4.0, tone, a, edge=CREAM, ew=.1)
+        ink(p, word, 1.6, 2.8, .85, CREAM, a, fit=2.5)
+
+
+STREET = [('#d8e4e0', '#4a5a7a'), ('#f0d8a8', '#8a4a3a'), ('#c8d8a8', '#4a6a5a'), ('#e8b8a0', '#5a4a6a'), ('#b8cce0', '#7a4a3a'), ('#f4ecd8', '#3f6a7a')]
+
+
+def couple(p, n, x, y, h=5., face=-1, a=1., **k):
+    someone(p, n, x - .5, y, h, face=face, a=a, **k)
+    someone(p, n + 3, x + .75, y, h * .95, face=face, a=a)
+
+
+def s_house(f, i0):
+    i = f.i
+    if i == N('hou1'):
+        f.view(mix(-5, 2, f.k(i, 0, 4)), 3.7, 54, 560)
+        f.sky([(-8, '#f4c8a0'), (1, '#ffe4b8'), (9, '#9fcfe8'), (20, '#5a9ad0')])
+        with f.world() as p:
+            p.poly([(-60, -4)] + [(x, 4.4 + 1.5 * math.sin(x * .2)) for x in np.arange(-60, 61, 2.)] + [(60, -4)], '#8fc0a0')
+            p.box(-60, -9, 60, .2, '#6aa868')
+            for n in range(7):
+                x = -31 + 10.4 * n
+                tone, roof = STREET[n % 6]
+                house(p, x, .2, 1., tone, roof)
+                p.box(x + 4.7, .2, x + 5.3, 3.2, '#6a4a34')
+                for d, q in ((-.9, 3.6), (.9, 3.9), (0, 4.9)):
+                    p.disc(x + 5 + d, q, 1.35, '#4f9a5c')
+            for_sale(p, 5.2, .1, s=.95)
+            p.box(-60, -2.4, 60, -.8, '#c8c0b4')
+            lv = -3.0 + 2.5 * f.k(i, 1.2, 2.2)                                          # it comes down the road
+            p.box(-60, -12, 60, -1.9, '#6a6a74')
+            water(p, f.t, -60, 60, lv, -12, speed=3.2, amp=.14, streaks=120, a=.93)
+            A.drift(p, f.t, -24, 24, lv, -6, 3, 9, seed=5)
+        f.bloom(.35, 222)
+        f.big(i, 'ONE SUNDAY', 160, 135, WHITE, delay=.1)
+    elif i == N('hou2'):
+        f.view(*[mix(u, v, f.k(i, 1.2, 1.1)) for u, v in zip((-5.5, 4.6, 84), (1.5, 4.0, 58))], 560)
+        f.sky([(-8, '#f4c8a0'), (1, '#ffe4b8'), (9, '#9fcfe8'), (20, '#5a9ad0')])
+        with f.world() as p:
+            p.box(-60, -9, 60, 0, '#6aa868')
+            p.poly([(-15, 7.2), (-7, 13.2), (1, 7.2)], '#8a4a3a', edge='#4a2418', ew=.16)          # the house is open on this side
+            p.box(-14, 0, 0, 7.3, '#f4e0b4', edge='#8a6a3a', ew=.3)
+            p.box(-13.7, .1, -.3, 7.0, p.shade(0, 7, 0, 0, [(0, '#fff6dc'), (1, '#ffe4a8')]))
+            p.lamp(-7, 5.6, 7, (1, .88, .55), .4)
+            for x in (-12.9, -10.5, -4.6, -2.2):                                                 # the nice kitchen
+                p.box(x - 1.05, 4.5, x + 1.05, 6.6, '#3f8f86', edge='#1a4a44', ew=.08)
+                p.disc(x + .7, 4.8, .1, BRASS)
+            p.box(-13.6, .1, -.5, 2.6, '#3f8f86', edge='#1a4a44', ew=.1)
+            p.box(-13.7, 2.5, -.4, 2.95, '#fffdf4', edge='#b8a888', ew=.07)
+            p.box(-8.9, .1, -6.1, 2.5, '#c8d0d4', edge='#4a565c', ew=.1)
+            p.box(-8.5, .5, -6.5, 1.8, '#2a343c')
+            p.poly([(-8.8, 6.6), (-6.2, 6.6), (-5.9, 4.9), (-9.1, 4.9)], '#c8d0d4', edge='#4a565c', ew=.08)
+            for q in (-8.2, -6.8):
+                p.disc(q, 3.1, .5, '#4a565c', squash=.4)
+            p.box(-3.7, 3.0, -2.9, 3.5, '#e8503a', r=.1)
+            for e in (-.3, 0, .3):
+                p.line([(-3.3, 3.5), (-3.3 + e, 4.3)], '#4f9a5c', .1)
+            guest(p, -4.6, .1, 5.5, top='#2f3a5a', tie=ALERT, coat=True, hair='#5a3018', face=1, near=(-3.0, 4.0))
+            for n in range(12):                                                                  # and everybody else
+                k = eo(f.k(i, 1.3 + .1 * n, .3))
+                if k < .05:
+                    continue
+                x = 2.2 + 2.25 * (n % 6) + 1.1 * (n // 6)
+                couple(p, n, x, -1.0 - 1.5 * (n // 6) + .1 * abs(math.sin(f.t * 3 + n)), 4.9, face=-1, a=k)
+        f.bloom(.35, 222)
+        f.big(i, '12 OTHER COUPLES', 150, 115, WHITE, delay=1.6)
+    elif i == N('hou3'):
+        f.view(0, 3.9, 84 + f.since(i), 560)
+        f.sky([(-6, '#1a1c3c'), (6, '#3a3a6a'), (14, '#1a1c3c')])
+        ring_ = math.sin(f.t * 40) * (math.sin(f.t * 3.2) > -.1)
+        with f.world() as p:
+            p.box(-30, 0, 30, 14, p.shade(0, 12, 0, 0, [(0, '#3a3f70'), (1, '#6a6a9a')]))
+            p.box(-30, -8, 30, 0, '#2a2440')
+            p.box(4.6, 5.2, 9.6, 9.6, '#0c1230', edge=CREAM, ew=.24)
+            p.disc(8.1, 8.2, .6, '#fdf0d8')
+            p.line([(7.1, 5.2), (7.1, 9.6)], CREAM, .14)
+            p.line([(0, 14), (0, 8.7)], '#1a1c3c', .09)
+            p.poly([(-1.3, 7.9), (1.3, 7.9), (.5, 8.9), (-.5, 8.9)], GOLD, edge='#8a5a14', ew=.08)
+            p.lamp(0, 7.4, 7.5, (1, .85, .5), .5)
+            A.chair(p, -4.6, 0, 1.)
+            A.chair(p, 4.6, 0, 1., -1)
+            guest(p, -4.4, .1, 5.9, top=YOU, sit=True, lean=9, near=(-2.3, 3.2), far=(-2.6, 3.1))
+            guest(p, 4.4, .1, 5.6, top='#e0a93e', hair='#3a2018', style='long', skin=A.SKIN2, face=-1, sit=True, lean=9, near=(2.4, 3.2), far=(2.7, 3.1))
+            p.box(-3.4, 2.45, 3.4, 2.8, '#c9854a', edge=DARKWOOD, ew=.08)
+            for q in (-2.8, 2.8):
+                p.line([(q, 2.5), (q, 0)], DARKWOOD, .2)
+            with p.at(0, 3.05 + .05 * ring_, 3 * ring_):
+                p.box(-.95, -.22, .95, .25, '#1c242c', edge='#0a0e12', ew=.06, r=.12)
+                p.box(-.8, .12, .8, .24, '#bff4ea')
+            p.lamp(0, 3.3, 2.6, (.6, 1, .9), .6)
+            for n in range(3):
+                u = (f.t * 1.6 + n / 3) % 1
+                for e in (-1, 1):
+                    p.line([(e * (1.2 + 1.3 * u) * math.cos(q), 3.2 + (1.2 + 1.3 * u) * math.sin(q)) for q in np.linspace(.15, .75, 8)], '#bff4ea', .1, 1 - u)
+            A.say(p, .3, 5.9, 'ONE MORE OFFER', f.k(i, 1.1, .3), .95, ALERT, CREAM, tail=(-.2, -1))
+        f.bloom(.5, 190)
+        f.big(i, 'UNTIL TONIGHT', 150, 125, RED, delay=2.9)
+    elif i == N('hou4'):
+        f.view(0, 4.6, 58 + 2 * f.since(i), 560)
+        f.sky([(-8, '#1a1440'), (4, '#3a2a6a'), (18, '#0c0a24')], .8)
+        with f.world() as p:
+            p.lamp(0, 10.2, 8, (1, .85, .7), .45)
+            A.face_clock(p, 0, 9.9, 2.5, .22 * (1 - .5 * f.k(i, 0, 2)), ALERT)                          # the moon keeps time
+            p.box(-40, -12, 40, 0, '#1f2f4a')
+            for s_, tone, roof, who in ((-1, '#8a90b0', '#2a2f50', YOU), (1, '#8a90b0', '#2a2f50', SHE)):
+                x = 9.4 * s_
+                p.box(x - 4.6, 0, x + 4.6, 6.6, tone, edge='#2a2f50', ew=.14)
+                p.poly([(x - 5.5, 6.5), (x, 10.8), (x + 5.5, 6.5)], roof, edge='#14183a', ew=.12)
+                p.box(x - 2.5, 1.4, x + 2.5, 5.9, '#ffd98a', edge=CREAM, ew=.24)
+                p.lamp(x, 3.6, 5.5, (1, .8, .45), .4)
+                with p.clip([(x - 2.4, 1.5), (x + 2.4, 1.5), (x + 2.4, 5.8), (x - 2.4, 5.8)]):
+                    guest(p, x - s_ * .2, -1.6, 6.6, top=who, hair='#33211c' if s_ < 0 else '#141018', style='short' if s_ < 0 else 'bun', skin=A.SKIN if s_ < 0 else A.SKIN2, face=-s_, near=(x - s_ * 1.3, 3.6), far=(x - s_ * 1.0, 3.3))
+            p.line([(-6.6, 4.3), (6.6, 4.3)], ALERT, .09, .55 + .45 * math.sin(f.t * 7), dash=[.6, .4])
+            water(p, f.t, -40, 40, -.9, -12, speed=5, amp=.2, streaks=80)
+        f.bloom(.55, 185)
+    elif i == N('hou5'):
+        k = f.k(i, 0, 3.0)
+        f.view(0, 0, mix(44, 17, k), 560)
+        f.sky([(-40, '#5f9f68'), (0, '#7fb878'), (40, '#5f9f68')])
+        with f.world() as p:
+            for row in range(-4, 5):
+                y = row * 7.6
+                p.box(-64, y - 3.9, 64, y - 2.6, '#8a8a94')
+                p.line([(-64, y - 3.25), (64, y - 3.25)], CREAM, .1, .8, dash=[1.2, 1])
+                for n in range(-9, 10):
+                    x = n * 6.4 + (3.2 if row % 2 else 0)
+                    if abs(x) * f.z > 1060 or abs(y) * f.z > 640:
+                        continue
+                    tone, roof = STREET[(n * 5 + row * 3) % 6]
+                    house(p, x, y - 2.4, .56, tone, roof, lit=1 if (n * 7 + row) % 3 else .2)
+                    sold = cl(f.since(i, .5) * 2.4 - ((n * 13 + row * 29) % 37) / 14)
+                    if sold > 0 and (n + row) % 2 == 0:
+                        p.box(x + .9, y - 2.3, x + 2.9, y - 1.2, ALERT, sold, edge=CREAM, ew=.07)
+                        ink(p, 'SOLD', x + 1.9, y - 2.1, .7, CREAM, sold)
+        f.bloom(.25, 228)
+        f.big(i, '14 MILLION SALES', 160, 125, WHITE, delay=1.3, back=True)
+    elif i == N('hou6'):
+        k = eo(f.k(i, 1.5, .8))
+        f.view(0, 0, 66 + f.since(i), 560)
+        f.sky([(-9, '#14304a'), (0, '#3f7a9a'), (9, '#14304a')])
+        with f.world() as p:
+            p.box(-30, -20, 30, -4.4, '#0f2236')
+            house(p, -5.4, -4.4, 1.08, '#f0d8a8', '#8a4a3a')
+            for n in range(13):                                                                          # the price, in thirteen slices
+                red = n == 12
+                y = -4.3 + .60 * n
+                q = k if red else cl(f.since(i, .2) * 3 - n * .1)
+                p.box(3.2, y + (1.6 * (1 - k) if red else 0), 8.4, y + .54 + (1.6 * (1 - k) if red else 0), ALERT if red else '#8fcf98', q, edge=INK, ew=.06)
+            p.line([(2.5, 2.9), (9.2, 2.9)], CREAM, .12, 1, dash=[.4, .3])
+            ink(p, 'REAL VALUE', 9.5, 2.55, .85, CREAM, align='l')
+            ink(p, '+8%', 9.5, 3.5, 1.35, ALERT, k, align='l', edge=CREAM, ew=.06)
+        f.bloom(.35, 218)
+        f.big(i, 'THE WINNERS PAID EXTRA', 150, 105, WHITE, delay=1.0)
+    elif i == N('hou7'):
+        f.view(0, 1.5, 52, 560)
+        f.sky([(-10, '#2a3a5a'), (1, '#8a90b0'), (10, '#5a6a94'), (20, '#2a3a5a')])
+        with f.world() as p:
+            for n in range(6):
+                x = -15.5 + 6.2 * n
+                bad = n in (1, 4)
+                k = eo(f.k(i, .7 + .4 * (n == 4), 1.5)) if bad else 0
+                for q in (-2, 2):
+                    p.line([(x + q * .7, 0), (x + q * .7, -8)], '#4a3424', .3, 1 - k * (q > 0))
+                tone, roof = STREET[n]
+                house(p, x + .6 * k, .1 - 4.6 * k, .70, tone, roof, lit=1 - k, turn=-17 * k)
+            p.box(-40, -.25, 40, .1, '#6a4a34', .0)
+            water(p, f.t, -40, 40, -2.2, -16, speed=2.4, amp=.2, streaks=90, a=.86)
+            k = f.k(i, 1.6, .4)
+            for x in (-9.3, 9.3):
+                post(p, x + 1.9, -2.4, 'LOAN', ALERT, CREAM, 1.2 + 3.4 * eo(k), .8)
+        f.bloom(.35, 215)
+        f.big(i, 'SOME WENT UNDER', 160, 125, RED, delay=1.3)
+    else:
+        f.view(mix(-1.5, 2.5, f.k(i, .8, 2.4)), 3.0, mix(74, 54, f.k(i, .8, 2.2)), 560)
+        f.sky([(-16, '#5a7ab0'), (1, '#ffd0a0'), (10, '#e88a8a'), (22, '#5a4a8a')])
+        with f.world() as p:
+            for k, (x0, top, tone) in enumerate(((18, -6, '#4a5a94'), (24, -2, '#3a4a80'))):
+                p.poly([(x0, -60), (x0 + 1, top - 3), (x0 + 5, top), (x0 + 12, top + 2), (x0 + 30, top + 1), (x0 + 30, -60)], tone)
+            A.falls(p, f.t, 14.5, -1.4, 40, out=7)
+            bob = .15 * math.sin(f.t * 1.8)
+            tl = 1.2 * math.sin(f.t * 1.4) - 2.5
+            with p.at(1.0, -.5 + bob, tl):                                                                 # the house is on a raft
+                p.box(-8.5, -.8, 8.5, .1, '#8a5a34', edge=DARKWOOD, ew=.12)
+                for q in np.arange(-8, 9, 1.5):
+                    p.disc(q, -.5, .52, '#a8703f', edge=DARKWOOD, ew=.07)
+                house(p, -3.4, .1, 1., '#f0d8a8', '#8a4a3a')
+                for_sale(p, 4.9, .1, 'SOLD', '#1f8a74', .95)
+                hop = .22 * abs(math.sin(f.t * 5))
+                guest(p, 2.4, .1 + hop, 4.9, top=YOU, near=(3.5, 5.6 + hop), far=(1.5, 2.6))
+                guest(p, 4.2, .1 + .2 * abs(math.cos(f.t * 5)), 4.7, top='#e0a93e', hair='#3a2018', style='long', skin=A.SKIN2, face=-1, near=(3.9, 5.4 + hop), far=(5.0, 2.6))
+                p.poly(curve([(3.4, 5.6), (3.4, 6.6), (3.6, 7.3), (3.9, 7.3), (4.1, 6.6), (4.1, 5.6)], 6), '#1f6a3f', edge='#0c2f1c', ew=.07)
+                p.box(3.42, 5.9, 4.08, 6.5, GOLD)
+                for n in range(16):
+                    u = (f.t * 1.1 + n * .0625) % 1
+                    an = 1.57 + .9 * math.sin(n * 2.3)
+                    p.disc(3.75 + 3.4 * u * math.cos(an), 7.4 + 4.0 * u * math.sin(an) - 3 * u * u, .13 + .07 * (n % 3), '#fff6d0', 1 - u)
+            water(p, f.t, -40, 14.5, -1.35, -18, speed=4.6, amp=.2, streaks=110)
+        f.rain(60, 2.0, .09, '#ffd25a', 12, -1, -10, 12, .9, seed=5, slant=.1)
+        f.bloom(.45, 200)
+
+
+# --- dry land ----------------------------------------------------------------------------------------------------------------------------------------
+def dog(p, x, y, t, s=1.):
+    with p.at(x, y, 0, s):
+        for n, q in enumerate((-.95, -.7, .65, .9)):
+            p.line([(q, .95), (q + .22 * math.sin(t * 9 + n * 1.6), .05)], '#8a5a34' if n % 2 else '#a8703f', .2)
+        p.poly(curve([(-1.2, 1.3), (-.8, 1.65), (.8, 1.65), (1.15, 1.4), (.9, .85), (-.9, .85)], 7), '#c08a4e', edge='#6a4424', ew=.05)
+        p.line(curve([(-1.1, 1.45), (-1.6, 1.9 + .2 * math.sin(t * 14)), (-1.75, 2.3)], 6, False), '#c08a4e', .17)
+        p.poly(curve([(.8, 1.7), (1.0, 2.35), (1.5, 2.4), (2.05, 1.95), (1.95, 1.7), (1.3, 1.5)], 6), '#c08a4e', edge='#6a4424', ew=.05)
+        p.poly(curve([(1.0, 2.3), (.75, 1.8), (1.0, 1.65), (1.2, 2.2)], 5), '#8a5a34')
+        p.disc(2.0, 1.95, .1, INK)
+        p.disc(1.5, 2.1, .07, INK)
+
+
+def note(p, x, y, s, turn, number, a=1., reason=0.):
+    with p.at(x, y, turn, s):
+        A.card(p, 0, 0, 7.4, 5.6, '#fffdf2', '#c9b68e', a=a)
+        ink(p, 'MY NUMBER', 0, 1.35, .95, '#8a8470', a)
+        ink(p, number, 0, -.85, 1.9, ALERT, a)
+        if reason > 0:
+            ink(p, 'BECAUSE A 20 IS WORTH 20', 0, -2.15, .72, INK, reason, fit=6.6)
+
+
+def s_out(f, i0):
+    i = f.i
+    if i == N('out1'):
+        f.view(mix(8, 6, f.k(i, 0, 2)), 2.6, 52, 560)
+        f.sky([(-40, '#0a1a3a'), (-6, '#1d4478'), (14, '#122a5c'), (34, '#060f2a')], .8)
+        gorge(f, 12)
+        night_hall(f, people=False)
+        with f.world() as p:
+            A.falls(p, f.t, 11.9, -.35, 62, out=10)
+            water(p, f.t, -66, 11.9, lambda x: -.05 * max(0, x - 2), -15, speed=6, amp=.26, streaks=90)
+            A.boat(p, 1.5 + .7 * math.sin(f.t * 1.3), .9 + .25 * math.sin(f.t * 2.4), -3 + 2 * math.sin(f.t * 1.9), f.t, 1.4)
+            for n, (x, y) in enumerate(((-8.6, 6.6), (4.4, 8.4), (16.5, 5.0))):                          # every sign points somewhere else
+                k = eo(f.k(i, .4 + .3 * n, .3))
+                with p.at(x, y, (-8, 6, 14)[n] + 3 * math.sin(f.t * 3 + n)):
+                    d = (1, -1, 1)[n]
+                    p.poly([(-d * 2.4, -.9), (d * 1.6, -.9), (d * 2.8, 0), (d * 1.6, .9), (-d * 2.4, .9)], '#1f8a74', k, edge=CREAM, ew=.12)
+                    ink(p, 'EXIT?', -d * .2, -.45, 1.15, CREAM, k)
+        f.bloom(.5, 185)
+    elif i == N('out2'):
+        f.view(0, 1.6, 50, 560)
+        f.sky([(-30, '#0a1a3a'), (-4, '#2a5a8a'), (14, '#16305c'), (30, '#060f2a')], .6)
+        lv = lambda x: -.02 * (x + 20) - .055 * max(0, x + 4) ** 1.35
+        with f.world() as p:
+            A.falls(p, f.t, 16.5, lv(16.5), 30, out=5)
+            water(p, f.t, -40, 16.5, lv, -30, speed=8, amp=.34, streaks=130, foam=2.2)
+            for n, (x, word) in enumerate(((-11.0, 'I CAN STOP.'), (.4, 'ANYTIME.'), (11.0, 'JUST ONE MORE.'))):
+                y = lv(x) + .75 + .2 * math.sin(f.t * 2.6 + n)
+                slope = math.degrees(math.atan2(lv(x + 2) - lv(x - 2), 4))
+                A.boat(p, x + .3 * math.sin(f.t * 2 + n), y, slope + 2 * math.sin(f.t * 2.3 + n), f.t + n * .4, 1.5, s=.66, looks=None if n == 1 else (n * 2 + 1, n + 5), number=(7, 12) if n == 1 else (31 + n, 44 + n))
+                A.say(p, x + .6, y + 5.5, word, f.k(i, .5 + .7 * n, .25), 1.05, tail=(.1, -1))
+                for q in range(4):
+                    A.splash(p, x + 4 - 1.8 * q, lv(x + 4 - 1.8 * q) + .2, f.t * 1.2 + .2 * q, 1.1, seed=q + 9 * n)
+        f.shake(3)
+        f.bloom(.5, 188)
+        f.big(i, 'TOO LATE HERE', 150, 125, RED, delay=.3)
+    elif i == N('out3'):
+        landscape(f, f.k(i, .1, 1.9), True)
+        f.big(i, 'UP HERE', 150, 145, GREEN, delay=1.5)
+    elif i in (N('out4'), N('out7')):
+        seven = i == N('out7')
+        f.view(*f.track([(N('out4'), (.2, 3.5, 90)), (N('out7'), (1.8, 3.6, 62))], .01), 560)
+        f.cx += .12 * f.since(i)
+        meadow(f)
+        with f.world() as p:
+            p.poly([(-40, -12), (-40, 1.1), (-8, .9), (4.2, .7), (5.4, -.6), (7, -1.3), (40, -1.5), (40, -12)], p.shade(0, 1, 0, -6, [(0, '#8fc070'), (.12, '#c9a870'), (1, '#6a5232')]))
+            grass(p, -28, 4.0, .8, 4)
+            water(p, f.t, 4.7, 40, -.35, -1.5, speed=1.3, amp=.06, streaks=30, a=.62, light='#9fead8', mid='#5fcfc0', deep='#4fb8a8', foam=.25)
+            if not seven:
+                p.box(2.7, -1, 3.2, 6.0, WOOD, edge=DARKWOOD, ew=.08)                                       # a post on dry land
+                n_ = '$' + '19'[:int(2.99 * f.k(i, 1.2, .9))]
+                note(p, 2.95, 4.7, .62, 1, n_)
+                p.disc(2.95, 6.2, .14, ALERT)
+                hx = .85 + .9 * f.k(i, 1.2, .9) + .1 * math.sin(f.t * 22)
+                guest(p, -1.4, .78, 6.1, top=YOU, near=(hx, 4.15), far=(-2.0, 3.4), lean=5)
+                p.line([(hx - .2, 4.5), (hx + .75, 4.05)], GOLD, .16)
+                A.boat(p, 12.6, .35 + .06 * math.sin(f.t * 2), .8 * math.sin(f.t), f.t, you=False, she=False, s=.8)
+            else:
+                x = -2.0 - 1.15 * f.since(i)                                                                # somebody else bids, you take the dog out
+                A.boat(p, 11.2, .55 + .06 * math.sin(f.t * 2), .8 * math.sin(f.t), f.t, you=False, she=False)
+                someone(p, 6, 10.3, .2, 5.9, sit=True, dress=False, face=-1, near=(8.5, 4.2), far=(8.8, 2.6))
+                note(p, 8.1, 4.7, .30, 6, '$19')
+                A.boat(p, 11.2, .55 + .06 * math.sin(f.t * 2), .8 * math.sin(f.t), f.t, you=False, she=False, a=.0001)
+                p.poly(curve([(3.9, .8), (5.1, 1.8), (6.4, 1.65), (16.2, 1.6), (18.4, 2.4), (16.6, .2), (12, -.3), (7, -.2)], 6), WOOD, .0)
+                guest(p, x, .82, 6.0, top=YOU, face=-1, step=.55 * math.sin(f.t * 5.2), near=(x - 1.5, 3.3), far=(x + .6, 3.2))
+                p.line([(x - 1.6, 3.3), (x - 3.4, 2.4)], ALERT, .08)
+                p.c.save()
+                p.c.translate(x - 4.9, 0)
+                p.c.scale(-1, 1)
+                dog(p, 0, .8, f.t, 1.0)
+                p.c.restore()
+                for n in range(3):
+                    u = (f.t * .5 + n / 3) % 1
+                    ink(p, '~', x - 1.0 - .8 * u, 7.3 + 1.3 * u, 1.3, INK, .8 * math.sin(math.pi * u), turn=20 * math.sin(n + f.t))
+        f.bloom(.3, 226)
+        f.big(N('out4'), '1. WRITE IT DOWN', 150, 120, WHITE, delay=.1)
+        f.big(N('out7'), '3. LET SOMEBODY ELSE BID', 150, 105, WHITE, delay=.1)
+    elif i == N('out5'):
+        f.view(0, 0, 100 + 3 * f.since(i), 540)
+        f.sky([(-6, '#c9a870'), (0, '#e8cc98'), (6, '#c9a870')])
+        with f.world() as p:
+            for n in range(9):
+                p.line([(-12, -5 + 1.25 * n), (12, -5 + 1.25 * n + .2 * math.sin(n))], '#b8945c', .06)
+            k = f.k(i, 1.1, 1.0)
+            note(p, 0, .1, 1.42, -2, '$19', 1, k)
+            x = mix(-4.2, 4.6, k)
+            p.line([(x, -2.3), (x + 2.4, .6)], GOLD, .46)
+            p.line([(x, -2.3), (x + .22, -2.02)], INK, .3)
+            p.disc(x + 2.9, .5, .75, A.SKIN, edge=shade(A.SKIN, .6), ew=.07)
+            p.line([(x + 3.3, .2), (x + 8, -3.4)], YOU, 1.5)
+        f.bloom(.25, 230)
+    elif i == N('out6'):
+        f.view(mix(-3.5, 3.0, f.k(i, 1.2, 1.1)), 4.6, 58, 560)
+        meadow(f)
+        with f.world() as p:
+            p.box(-60, -12, 60, 0, '#c9b68e', edge='#8a7a56', ew=.1)
+            for x0, tone, word in ((-8.2, ALERT, 'AUCTION'), (8.2, '#1f8a74', 'STORE')):
+                p.box(x0 - 5.0, 0, x0 + 5.0, 2.7, '#a8683a', edge=DARKWOOD, ew=.12)
+                p.box(x0 - 5.3, 2.5, x0 + 5.3, 2.95, '#c9854a', edge=DARKWOOD, ew=.08)
+                for q in (-4.9, 4.9):
+                    p.box(x0 + q - .15, 2.9, x0 + q + .15, 7.6, WOOD)
+                for n in range(8):
+                    q = x0 - 5.5 + 1.375 * n
+                    p.poly([(q, 8.9), (q + 1.375, 8.9), (q + 1.375 + .1, 7.3), (q + .69, 6.95), (q - .1, 7.3)], tone if n % 2 else CREAM, edge=shade(tone, .6), ew=.05)
+                p.box(x0 - 2.5, 8.9, x0 + 2.5, 10.4, tone, edge=CREAM, ew=.1, r=.15)
+                ink(p, word, x0, 9.2, 1.05, CREAM)
+                camera(p, x0 - .4, 3.95, .95, 0)
+            for n in range(4):                                                                          # here they fight for it
+                x = -14.6 + 2.1 * n if n < 2 else -5.0 + 2.1 * (n - 2)
+                top, skin, hair, style = A.LOOKS[n * 2]
+                A.held(p, x, -1.6, 5.4, 22 + 17 * n, top, .7 + .3 * math.sin(f.t * 5 + n * 2), face=1 if n < 2 else -1, skin=skin, hair=hair, style=style, r=.75)
+            k = eo(f.k(i, 1.9, .35))                                                                       # and here it has a price
+            with p.at(10.9, 4.3, -6 + 3 * math.sin(f.t * 2), .5 + .5 * k):
+                p.poly([(-1.7, 0), (-1.1, .85), (1.9, .85), (1.9, -.85), (-1.1, -.85)], GOLD, k, edge=DARKWOOD, ew=.09)
+                p.disc(-1.2, 0, .14, DARKWOOD, k)
+                ink(p, 'PRICE', .4, -.38, .95, INK, k)
+            x = mix(-1.6, 3.4, f.k(i, 1.0, 1.2))
+            guest(p, x, -1.9, 5.9, top=YOU, step=.5 * math.sin(f.t * 7) * (0 < f.k(i, 1.0, 1.2) < 1), near=(x + 1.5, 3.0), face=1)
+        f.bloom(.3, 226)
+        f.big(i, '2. LOOK NEXT DOOR', 130, 110, WHITE, delay=.1)
+    elif i == N('out8'):
+        f.view(0, 3.4, 62 + 2 * f.since(i), 560)
+        dim_hall(f, .5)
+        with f.world() as p:
+            p.lamp(0, 7.4, 7, (1, .4, .35), .4)
+            A.face_clock(p, 0, 7.1, 2.5, max(.02, .3 - .1 * f.since(i)), ALERT)
+            water(p, f.t, -40, 40, -1.4, -14, speed=6, amp=.3, streaks=90)
+            A.boat(p, 0, -.2 + .2 * math.sin(f.t * 3), 2 * math.sin(f.t * 2.3), f.t, 1.5, stroke=False, you=False, she=False)
+            for s_, tone, n, hair, style, skin in ((-1, SHE, 12, '#141018', 'bun', A.SKIN2), (1, YOU, 7, '#33211c', 'short', A.SKIN)):
+                A.held(p, 4.3 * s_, -.5 + .2 * math.sin(f.t * 3), 6.0, n, tone, .85 + .15 * math.sin(f.t * 6 + s_), face=-s_, hair=hair, style=style, skin=skin, sit=True)
+            A.boat(p, 0, -.2 + .2 * math.sin(f.t * 3), 2 * math.sin(f.t * 2.3), f.t, 1.5, you=False, she=False)
+            for n in range(5):
+                A.splash(p, 7 - 2.6 * n, -1.2, f.t + .2 * n, 1.1, seed=n)
+        f.bloom(.5, 188)
+    elif i == N('out9'):
+        gone = f.k(i, 1.0, .9)
+        f.view(mix(0, 1.4, gone), 3.9, mix(64, 78, f.k(i, .8, 2)), 560)
+        dim_hall(f, mix(.5, .15, gone))
+        with f.world() as p:
+            water(p, f.t, -40, 40, -1.4, -14, speed=mix(6, .8, gone), amp=mix(.25, .06, gone), streaks=70)
+            y = -.2 + .1 * math.sin(f.t * 2)
+            guest(p, -3.4, y - .35, 5.9, top=SHE, hair='#141018', style='bun', skin=A.SKIN2, sit=True, near=(-2.0, y + 2.6), a=1 - gone)
+            guest(p, 1.4, y - .35, 5.9, top=YOU, sit=True, near=(3.0, y + 2.4), far=(2.9, y + 2.2), lean=5)
+            A.boat(p, 0, y, 0, f.t, you=False, she=False)
+            p.lamp(5.4, y + 3.4, 4, (.7, 1, .75), .4)
+            A.bill(p, 5.5, y + 2.7, .72, 6 + 2 * math.sin(f.t * 2))
+            A.say(p, 2.0, 7.3, 'DO I WANT IT?', f.k(i, 1.9, .3), 1.0, tail=(-.2, -1))
+        f.bloom(.45, 195)
+        f.big(i, 'TAKE THE RIVAL AWAY', 130, 100, GOLD, delay=.9)
+    else:
+        f.view(0, 0, 74, 540)
+        f.sky([(-8, '#2a0f14'), (0, '#8a2a2a'), (8, '#2a0f14')])
+        t = f.since(i)
+        hit = abs(math.sin(t * 3.2)) ** .6
+        with f.world() as p:
+            A.rays(p, 0, .6, 18, f.t, '#ffb08a', .10)
+            for s_, tone, n in ((-1, SHE, 12), (1, YOU, 7)):                                               # two paddles used as swords
+                with p.at(s_ * 7.0, -5.8, s_ * mix(22, 36, hit)):
+                    p.line([(0, -2), (0, 7.8)], DARKWOOD, .62)
+                    p.line([(0, -2), (0, 7.8)], '#c98a4e', .42)
+                    p.line([(0, -4), (0, 1.0)], shade(tone, .6), 1.9)
+                    p.disc(0, 1.6, .85, A.SKIN if s_ > 0 else A.SKIN2, edge=shade(A.SKIN2, .6), ew=.08)
+                    with p.at(0, 9.1, -s_ * mix(22, 36, hit)):
+                        A.disc_paddle(p, 0, 0, 1.75, n, tone)
+            if hit > .9:
+                for n in range(14):
+                    an = n * .449 + f.t
+                    p.line([(1.2 * math.cos(an), 1.6 + 1.2 * math.sin(an)), (2.9 * math.cos(an), 1.6 + 2.9 * math.sin(an))], '#fff0c0', .14, .95)
+        f.shake(7 * (hit > .9))
+        f.bloom(.5, 190)
+        f.s.text('NOT BUYING', 380, 200, 120, WHITE, f.k(i, 1.0, .2), fit=560)
+        f.s.text('FIGHTING', 1540, 200, 140, RED, f.k(i, 2.1, .2), fit=560)
+
+
+def landscape(f, k, back=False):
+    """The same course as in the beginning, this time by day and uphill."""
+    bed = lambda x: 10 * (1 - ss((x + 70) / 60)) + 2.0 * (1 - ss((x + 20) / 60)) - 9 * ss((x - 20) / 26) - 3 * ss((x - 46) / 12)
+    x = mix(44, -57, k)
+    f.view(x, bed(x) + 3.0, mix(22, 42, k), 560)
+    f.sky([(-20, '#8fd0c0'), (6, '#ffe9c0'), (20, '#8fc8e8'), (44, '#3f8ac8')])
+    with f.world() as p:
+        p.disc(-46, 25, 2.4, '#fff4cc')
+        p.lamp(-46, 25, 11, (1, .95, .7), .4)
+        for row, (tone, amp, base) in enumerate((('#8fb8c8', 6, 10), ('#6aa8a0', 5, 6))):
+            p.poly([(-120, -40)] + [(q, base + amp * math.sin(q * .05 + row * 2) + 1.6 * math.sin(q * .17 + row) - .07 * (q + 50)) for q in np.arange(-120, 121, 3.)] + [(120, -40)], tone)
+        ground = [(q, bed(q) - 1.1) for q in np.linspace(-90, 58, 90)]
+        for n in range(36):
+            q = -88 + n * 4.0
+            h = 2.4 + 1.6 * math.sin(n * 2.7) ** 2
+            p.poly([(q - .9, bed(q) - .6), (q, bed(q) + h), (q + .9, bed(q) - .6)], ('#2f8a5f', '#3f9f68', '#267a50')[n % 3])
+        water(p, f.t, -90, 58, bed, -60, speed=5, amp=.14, streaks=170, foam=.8, n=160, light='#6fe0c8')
+        p.poly(ground + [(59, -60), (-90, -60)], p.shade(0, 12, 0, -30, [(0, '#b8a068'), (.3, '#8a6c44'), (1, '#4a3826')]))
+        for d in range(1, 9):
+            p.line([(q, v - 2.4 * d - .5 * math.sin(q * .21 + d * 2) - .08 * d * math.sin(q * .9 + d)) for q, v in ground], ('#c9b070', '#7a5c38', '#a88450')[d % 3], .2 + .1 * (d % 3), .5)
+        A.falls(p, f.t, 58, bed(58), 50, out=9)
+        for q, word in ((-61.5, '$1'), (-16, '$9'), (10, '$18')):
+            post(p, q, bed(q) - 1, word, CREAM, INK, 6.0, 1.0)
+        q = -54
+        p.box(q - 4.4, bed(q) - .2, q + 3.0, bed(q) + .35, '#c9854a', edge=DARKWOOD, ew=.08)                 # a landing stage at the very start
+        guest(p, q - 1.6, bed(q) + .35, 5.2, top=YOU, face=1, near=(q - .2, bed(q) + 5.7 + .3 * math.sin(f.t * 5)))
+        for e in (-1.3, -.5):                                                                                 # dry shoes
+            p.box(q + 1.6 + e, bed(q) + .35, q + 2.1 + e, bed(q) + .7, ALERT, r=.1)
+    f.bloom(.35, 222)
+
+
+# --- back to the twenty -----------------------------------------------------------------------------------------------------------------------------------
+def letter_page(f, i, who, tone, lines, big_, bg):
+    f.view(0, 0, 84 + 2.5 * f.since(i), 540)
+    f.sky([(-8, bg[0]), (0, bg[1]), (8, bg[0])])
+    with f.world() as p:
+        for n in range(8):
+            p.line([(-14, -5 + 1.5 * n), (14, -5 + 1.5 * n)], shade(bg[1], .88), .07)
+        with p.at(0, -.1, -2 if tone == YOU else 2):
+            A.card(p, 0, 0, 14.2, 7.8, '#fffdf2', '#c9b68e')
+            p.disc(-5.6, 2.5, .85, tone)
+            p.disc(-5.6, 2.5, .62, CREAM)
+            ink(p, '7' if tone == YOU else '12', -5.6, 2.08, .9, INK)
+            ink(p, who, -4.3, 2.1, 1.05, tone, align='l')
+            for n, line_ in enumerate(lines):
+                k = f.k(i, .7 + .75 * n, .5)
+                with p.clip([(-7, -4), (-7 + 14 * k, -4), (-7 + 14 * k, 4), (-7, 4)]):
+                    ink(p, line_, -6.2, .55 - 1.45 * n, 1.15, INK, align='l', fit=12.6)
+        p.line([(6.6, -3.4), (9.4, .6)], tone, .4)
+        p.line([(6.45, -3.6), (6.7, -3.25)], INK, .25)
+    f.bloom(.25, 230)
+    f.big(i, big_, 118, 92, tone if tone == YOU else '#8fa8ff', delay=.1)
+
+
+def s_end(f, i0):
+    i = f.i
+    if i == N('end1'):
+        f.view(mix(-1.5, 1.2, f.k(i, 0, 4)), 3.9, 70, 560)
+        f.sky([(-8, '#071f22'), (0, '#c9b68e'), (12, '#efe2c4')])
+        with f.world() as p:
+            p.box(-40, 0, 40, 16, p.shade(0, 14, 0, 0, [(0, '#d8c59c'), (1, '#f8ecd0')]))
+            for x in range(-38, 40, 4):
+                p.line([(x, 0), (x, 3)], '#c4ad7c', .08)
+            p.box(-40, 2.9, 40, 3.2, '#b8985a')
+            board(p, 0, 7.6, 15, 4.6)
+            ink(p, 'AFTERWARD', 0, 6.8, 2.2, CREAM, fit=13)
+            p.poly([(-16, 16), (-9, 16), (6, 0), (-6, 0)], '#fff6d8', .25)                                    # morning light
+            p.box(-40, -.9, 40, 0, '#a86a38', edge=DARKWOOD, ew=.08)
+            p.box(-40, -20, 40, -.9, '#3c2a20')
+            for s_, tone, hair, style, skin in ((-1, YOU, '#33211c', 'short', A.SKIN), (1, SHE, '#141018', 'bun', A.SKIN2)):
+                x = 6.2 * s_
+                A.chair(p, x, 0, 1., -s_, tone='#3f7f74')
+                guest(p, x, .1, 5.8, top=tone, hair=hair, style=style, skin=skin, sit=True, lean=12, face=-s_, near=(x - s_ * 2.0 + .12 * math.sin(f.t * 15 + s_), 3.0), far=(x - s_ * 1.5, 2.9))
+                p.box(min(x - s_ * 1.0, x - s_ * 4.4), 2.45, max(x - s_ * 1.0, x - s_ * 4.4), 2.75, '#b8743e', edge=DARKWOOD, ew=.05)
+                p.line([(x - s_ * 4.0, 2.5), (x - s_ * 4.0, 0)], DARKWOOD, .18)
+                p.box(x - s_ * 2.3 - .75, 2.75, x - s_ * 2.3 + .75, 2.87, CREAM)
+            for n, x in enumerate((-16.2, -11.6, 11.6, 16.2)):                                                 # everybody else has gone home
+                A.chair(p, x, 0, 1., 1 if n < 2 else -1, tone='#3f7f74')
+        f.bloom(.3, 222)
+    elif i == N('end2'):
+        letter_page(f, i, 'THE WINNER', YOU, ('"I PERSONALLY GOT', 'CAUGHT UP IN THE', 'COMPETITIVE BIDDING PROCESS."'), 'PAID $2,000', ('#8a5a3a', '#c98a5a'))
+    elif i == N('end3'):
+        letter_page(f, i, 'THE LOSER', SHE, ('"... I WAS NOT', 'THINKING CLEARLY."'), 'PAID $1,950', ('#2a3a5a', '#5a7098'))
+    elif i in (N('end4'), N('end5')):
+        k = f.k(N('end5'), .3, 1.6)
+        f.view(mix(0, 11.5, k), mix(3.0, 1.0, k), mix(112, 33, k), 560)
+        f.sky([(-40, '#0a1a3a'), (-6, '#1d4478'), (14, '#122a5c'), (34, '#060f2a')], .8)
+        gorge(f, 12)
+        night_hall(f, people=False)
+        with f.world() as p:
+            A.falls(p, f.t, 11.9, -.35, 62, out=10)
+            water(p, f.t, -66, 11.9, lambda x: -.05 * max(0, x - 2), -15, speed=6, amp=.24, streaks=90)
+            x, y = 0 + 1.5 * k, .9 + .2 * math.sin(f.t * 2.4)
+            for s_, tone, hair, style, skin, n in ((-1, SHE, '#141018', 'bun', A.SKIN2, 12), (1, YOU, '#33211c', 'short', A.SKIN, 7)):
+                sx = x + 3.1 * s_
+                guest(p, sx, y - .35, 5.9, top=tone, hair=hair, style=style, skin=skin, sit=True, lean=7, face=-s_, near=(sx - s_ * .5 + .5 * math.cos(f.t * 5 + s_), y + 1.9), far=(sx - s_ * .7, y + 2.9))
+            p.line([(x - 2.4, y + 4.1), (x + 2.4, y + 4.1)], ALERT, .11, .6 + .4 * math.sin(f.t * 6), dash=[.45, .3])
+            A.boat(p, x, y, -1 + 1.5 * math.sin(f.t * 1.9), f.t, you=False, she=False)
+            for s_, tone, n in ((-1, SHE, 12), (1, YOU, 7)):
+                ph = f.t * 5 + s_
+                sx = x + 3.1 * s_
+                A.paddle(p, (sx - s_ * .6 + .4 * math.cos(ph), y + 2.9), (sx + s_ * .8 + 1.2 * math.cos(ph), y - 1.4 + .6 * math.sin(ph)), n, tone, .95)
+            if k > .02:
+                q = f.k(N('end5'), 1.3, .3)
+                p.poly([(9.0, 6.5), (11.4, 6.5), (11.4, 7.6), (13.6, 5.7), (11.4, 3.8), (11.4, 4.9), (9.0, 4.9)], ALERT, q, edge=CREAM, ew=.14)
+        f.puffs(17, -26, 26, 20, 26, 7, FOAM, .20, .22, 2, seed=4)
+        f.bloom(.5, 185)
+        f.big(N('end4'), 'EYES ON THE RIVAL', 150, 110, WHITE, delay=.6)
+        f.big(N('end5'), 'NOT ON THE WATER', 150, 115, RED, delay=.9)
+    elif i == N('end6'):
+        f.view(mix(-1, 1, f.k(i, 0, 3)), 3.2, 64, 560)
+        f.sky([(-20, '#03191c'), (10, '#0b2b2c')])
+        f.art(A.hall_wall(False), 6.5)
+        with f.world() as p:
+            for x in (-13, 0, 13):
+                A.chandelier(p, x, 17.5, f.t)
+            step = f.k(i, 1.3, 1.2)
+            p.box(3.2, -.9, 20, .1, '#c9854a', edge=DARKWOOD, ew=.1)
+            post(p, 11.6, .1, '$18', CREAM, INK, 5.2)
+            p.lamp(8, 4, 8, (1, .9, .5), .45 * step)
+            water(p, f.t, -40, 40, -1.4, -14, speed=.9, amp=.07, streaks=60)
+            y = -.25 + .06 * math.sin(f.t * 2)
+            for s_, tone, hair, style, skin, x0, x1 in ((-1, SHE, '#141018', 'bun', A.SKIN2, -6.4, 5.6), (1, YOU, '#33211c', 'short', A.SKIN, -3.0, 8.6)):
+                u = cl(step * 1.5 - (.5 if s_ < 0 else 0))
+                x = mix(x0, x1, ss(u))
+                up = mix(y + .1, .1, ss(u)) + .9 * math.sin(math.pi * u)
+                guest(p, x, up, 5.9, top=tone, hair=hair, style=style, skin=skin, step=.55 * math.sin(f.t * 8) * (0 < u < 1), near=(x + .9, up + 2.6), far=(x - .6, up + 2.5))
+            A.boat(p, -5.4, y, .6 * math.sin(f.t), f.t, you=False, she=False, s=.94)
+            for n, (x, tone) in enumerate(((-7.8, SHE), (-5.0, YOU))):                                         # both paddles lie in the boat
+                A.paddle(p, (x - 1.4, y + 1.7), (x + 2.2, y + 1.9), (12, 7)[n], tone, .8)
+        f.bloom(.4, 200)
+        f.big(i, 'IT COULD HAVE ENDED', 150, 110, GREEN, delay=.9)
+    elif i == N('end7'):
+        f.view(mix(8.6, 9.6, f.k(i, 0, 4)), mix(2.6, 2.2, f.k(i, 0, 4)), mix(76, 100, f.k(i, .5, 3)), 560)
+        f.sky([(-40, '#0a1a3a'), (-6, '#1d4478'), (14, '#122a5c'), (34, '#060f2a')], .8)
+        gorge(f, 12)
+        night_hall(f, people=False)
+        k = eo(f.k(i, 1.6, .7))
+        with f.world() as p:
+            A.falls(p, f.t, 11.9, -.35, 62, out=10)
+            water(p, f.t, -66, 11.9, lambda x: -.05 * max(0, x - 2), -15, speed=6, amp=.24, streaks=90)
+            p.lamp(9.4, 3.4, 6, (1, .85, .55), .45 * k)
+            tl = -9 + 1.6 * math.sin(f.t * 1.9)
+            with p.at(9.2, 1.15 + .2 * math.sin(f.t * 2.1), tl):
+                mx, my = .2, 2.9 + .1 * math.sin(f.t * 3)
+                guest(p, -3.2, -.35, 5.9, top=SHE, hair='#141018', style='bun', skin=A.SKIN2, sit=True, lean=mix(0, 15, k), near=(mix(-2.0, mx, k), mix(2.2, my, k)), far=(-2.3, 1.7))
+                guest(p, 3.6, -.35, 5.9, top=YOU, sit=True, lean=mix(-6, 15, k), face=-1, near=(mix(2.9, mx, k), mix(4.9, my, k)), far=(mix(4.5, 2.5, k), mix(4.8, 1.7, k)))
+                if k > .9:
+                    p.disc(mx, my, .34, A.SKIN, edge=shade(A.SKIN2, .7), ew=.06)
+            A.boat(p, 9.2, 1.15 + .2 * math.sin(f.t * 2.1), tl, f.t, you=False, she=False)
+        f.puffs(17, -26, 26, 20, 26, 7, FOAM, .20, .22, 2, seed=4)
+        f.bloom(.5, 185)
+        f.big(i, 'THE SAME BOAT', 150, 130, GOLD, delay=2.3)
+    elif i == N('end8'):
+        k = f.k(i, 0, 3.6)
+        f.view(mix(1.0, 0, k), mix(3.4, .4, k), mix(54, 92, k), 560)
+        f.sky([(-10, '#051028'), (4, '#1a3a6a'), (16, '#0a1a3a')], .8)
+        with f.world() as p:
+            p.poly([(-30, -20), (-30, 20), (-9.5, 20), (-10.5, 9), (-9, 3), (-10, -2), (-9, -20)], p.shade(-20, 0, -9, 0, [(0, '#0a1426'), (1, '#1f3454')]))
+            for n in range(40):                                                                           # the end of the fall
+                u = (f.t * 1.6 + n * .137) % 1
+                x = -9.2 + 3.4 * ((n * .618) % 1)
+                p.line([(x, 20 - 22 * u), (x, 16.5 - 22 * u)], FOAM, .10 + .16 * ((n * .37) % 1), .45)
+            water(p, f.t, -30, 30, -1.4, -14, speed=.8, amp=.07, streaks=60, light='#5fb8c8', mid='#1f5a7a', deep='#071a30')
+            p.poly(curve([(-4.2, -3), (-3.5, -1.2), (-1.8, -.45), (.6, -.3), (2.8, -.55), (4.0, -1.4), (4.6, -3)], 8), '#3a4f68', edge='#16243a', ew=.12)
+            p.line(curve([(-3.3, -1.1), (-1.7, -.52), (.6, -.38), (2.7, -.64)], 8, False), '#8fb0c8', .1, .7)
+            p.lamp(.1, .3, 5.5, (.7, 1, .8), .5)
+            p.poly([(-6.5, 20), (4.5, 20), (3.0, -.3), (-2.8, -.3)], '#dff2ff', .08)
+            A.bill(p, .1, .55, .95, 7 + math.sin(f.t))
+            for n in range(4):                                                                              # what is left of the boat
+                x = 6.0 + 1.9 * n + .2 * math.sin(f.t + n)
+                with p.at(x, -1.25 + .1 * math.sin(f.t * 1.6 + n), (-14, 9, 24, -6)[n]):
+                    p.box(-1.1, -.16, 1.1, .2, WOOD, edge=DARKWOOD, ew=.07)
+            A.disc_paddle(p, -6.0 + .2 * math.sin(f.t), -1.2, .7, 7, YOU, 30)
+        f.puffs(-7.6, -1.4, 18, 4.5, 6, 2.4, FOAM, .22, .35, 1, seed=6)
+        f.bloom(.55, 182)
+        f.big(i, 'STILL $20', 160, 150, GREEN, delay=2.2)
+    else:
+        t = f.since(i)
+        f.view(mix(1.5, 0, f.k(i, 0, 4)), mix(4.6, 3.3, f.k(i, 1.6, 2.6)), mix(52, 64, f.k(i, 0, 5)), 560)
+        f.sky([(-20, '#03191c'), (10, '#0b2b2c')])
+        f.art(A.hall_wall(False))
+        with f.world() as p:
+            for x in (-19.5, -6.5, 6.5, 19.5):
+                A.chandelier(p, x, 17.5, f.t)
+            p.box(-60, -20, 60, -1.0, '#062427')
+            for x in np.arange(-40, 40, 2.4):
+                p.box(x, -.9, x + 2.3, 0, '#a86a38', edge=DARKWOOD, ew=.06)
+            A.rostrum(p, 7.0, 0, f.t, price='$1', face=-1, s=1.12)
+            A.bill(p, .9, 7.6, .95, 4 * math.sin(f.t * 1.5))
+            p.line([(.9, 8.6), (.9, 30)], '#f3e0b0', .09)
+            A.say(p, 9.6, 9.4, 'DO I HEAR $1?', f.k(i, 1.6, .3), 1.15, tail=(-.9, -1))
+            for n in range(5):
+                x = -13.4 + 3.3 * n
+                top, skin, hair, style = A.LOOKS[(n * 3 + 1) % 10]
+                A.chair(p, x, 0, 1.0)
+                up = eo(f.k(i, 2.7 + .22 * ((n * 2) % 5), .5))
+                A.held(p, x, .1, 5.6, 15 + 13 * n, top, up, skin=skin, hair=hair, style=style, sit=True, r=.75)
+            water(p, f.t, -40, 40, -1.5 + 1.75 * f.k(i, 1.2, 3.4), -14, speed=1.5, amp=.06, streaks=80, a=.82)
+            A.drift(p, f.t, -18, 18, -1.4, -5, 1.4, 9, seed=8)
+        f.bloom(.45, 192)
+
+
 SHOTS = [('open1', s_open), ('par1', s_party), ('run1', s_run), ('mot1', s_motive), ('low1', s_low), ('cow1', s_cows), ('riv1', s_rival), ('hea1', s_heart), ('bra1', s_brain), ('jar1', s_jar), ('oil1', s_oil), ('tun1', s_tuna),
-         ('cha1', s_lamp), ('shi1', s_shill), ('pen1', s_wheel), ('gift1', s_page), ('sto1', s_stores), ('hou1', s_open)]
+         ('cha1', s_lamp), ('shi1', s_shill), ('pen1', s_wheel), ('gift1', s_page), ('sto1', s_stores), ('hou1', s_house), ('out1', s_out), ('end1', s_end)]
 
 
 def draw(f):
     shot, first = shot_of(N, SHOTS, f.i)
     shot(f, first)
+
+
+def cover(f):
+    f.view(10.4, 2.7, 74, 600)
+    f.sky([(-40, '#0a1a3a'), (-6, '#245090'), (14, '#16356e'), (34, '#060f2a')], .9)
+    gorge(f, 12)
+    night_hall(f, people=False, lamps=())
+    with f.world() as p:
+        A.falls(p, .8, 11.9, -.35, 62, out=12, thick=2.6)
+        water(p, .8, -66, 11.9, lambda x: -.05 * max(0, x - 2), -15, speed=5.5, amp=.24, streaks=90)
+        p.lamp(18.6, 6.6, 8.5, (.6, 1, .75), .6)
+        p.line([(18.6, 30), (18.6, 8.2)], '#f3e0b0', .14)
+        A.bill(p, 18.6, 6.4, 1.62, -7)
+        A.boat(p, 9.6, 1.3, -13, .62, 1, grab=(7.5, 5.5), s=1.12)
+        for n in range(6):
+            A.splash(p, 3.0 + 2.2 * n, .1, .5 + n * .31, 1.3, seed=n)
+    f.bloom(.7, 172)
+    f.s.text('IT STARTED', 560, 250, 210, WHITE, outline=.07, fit=900)
+    f.s.pill(1060, 735, 680, 230, (.90, .16, .22), 1, 34)
+    f.s.text('AT $1', 1400, 920, 200, WHITE, outline=.05, fit=600)
+
+
+def sound(m):
+    at = lambda k, d=0.: m.at(N(k), d)
+    moods = [('tide', 'open1', .9), ('lounge', 'par1', .9), ('office', 'run1', .9), ('clock', 'run5', .9), ('tension', 'run8', .8), ('noir', 'run11', .8), ('desert', 'low1', .5), ('carnival', 'cow1', .8), ('clock', 'riv1', .9),
+             ('tension', 'hea1', .8), ('night', 'bra1', .7), ('tide', 'bra7', .8), ('dream', 'jar1', .8), ('deep', 'oil1', .7), ('time', 'tun1', .8), ('noir', 'cha1', .9), ('machine', 'shi6', .7), ('carnival', 'pen1', .9),
+             ('office', 'gift1', .9), ('fire', 'sto1', .8), ('earth', 'hou1', .6), ('tension', 'hou3', .7), ('tide', 'hou5', .8), ('dream', 'out1', .9), ('clock', 'out8', .8), ('tide', 'end1', .8), ('dream', 'end6', .6), ('lounge', 'end9', .5)]
+    for (mood, a, energy), nxt in zip(moods, moods[1:] + [None]):
+        m.score(mood, at(a) if a != 'open1' else 0, at(nxt[1]) if nxt else None, energy)
+    # the first picture: a fall, a hammer, a price
+    m.fx(m.knock(120), .30, 1.3)
+    m.fx(m.boom(2.4, 36), .32, .9)
+    for a, b, lo, hi, g in (('open1', 'open4', 200, 2400, .22), ('open6', 'par1', 200, 1500, .16), ('run3', 'run9', 250, 1700, .13), ('run13', 'mot1', 250, 2000, .18), ('riv6', 'hea1', 200, 3000, .36), ('bra5', 'bra6', 120, 1400, .34),
+                            ('bra11', 'jar1', 200, 2600, .28), ('hou8', 'out1', 200, 2000, .18), ('out1', 'out3', 200, 2600, .24), ('end4', 'end6', 200, 2000, .18), ('end7', 'end9', 200, 2200, .2)):
+        m.fx(m.rush(at(b) - at(a), lo, hi), at(a) if a != 'open1' else 0, g)
+    for k, _ in SHOTS[1:]:
+        m.fx(m.whoosh(.7, 250, 3600), at(k) - .35, .32)
+    for k in ('open4', 'open6', 'par3', 'run2', 'run10', 'run11', 'low3', 'low7', 'cow2', 'cow6', 'cow7', 'riv2', 'riv4', 'hea6', 'hea7', 'bra3', 'bra6', 'bra7', 'jar3', 'jar7', 'oil4', 'oil5', 'tun6', 'tun7', 'tun9', 'cha4', 'cha5', 'cha6',
+              'shi4', 'shi6', 'shi9', 'pen4', 'pen6', 'pen7', 'pen10', 'gift2', 'gift4', 'gift6', 'sto6', 'hou2', 'hou4', 'hou5', 'hou6', 'hou7', 'out3', 'out5', 'out6', 'out8', 'out10', 'end2', 'end3', 'end6', 'end8', 'end9'):
+        m.fx(m.whoosh(.45, 500, 5000), at(k) - .2, .16)
+    for n in range(9):                                                                 # the boards turn up
+        m.fx(m.knock(210 - 9 * n), at('open6') + .35 + .2 * n, .5, -.6 + .15 * n)
+    for n in range(5):
+        m.fx(m.ping(67 + 3 * n, .9), at('par5') + .2 + .33 * n, .16, (-1) ** n * .5)
+        m.fx(m.ping(79 + 2 * n, .5), at('par6') + .3 + .25 * n, .22)
+    for n in range(18):                                                                  # numbers go up, later they go down
+        m.fx(m.tick(700 + 50 * n), at('run2') + .95 + n * .07, .26, (n % 5 - 2) * .2)
+        m.fx(m.tick(1500 - 50 * n), at('run4') + .5 + n * .14, .20, (n % 5 - 2) * .2)
+    for k, d in (('run3', .05), ('run3', .55), ('run3', 1.1), ('run5', .1), ('run6', .15), ('run6', .95), ('run7', .25), ('run8', .05), ('run8', .7), ('tun5', .1)):        # every price has its bell
+        m.fx(m.bell(1.1, 660 if k != 'run8' else 520), at(k, d), .22)
+    for k, d in (('run6', 2.1), ('run7', 1.5), ('run9', .05), ('run10', .8), ('open3', 1.1), ('bra5', .15), ('jar6', .55), ('shi4', 1.25), ('shi5', .5), ('sto7', 1.8), ('hou7', .8), ('hou3', 2.9), ('pen9', .9), ('gift4', .9), ('out10', 2.1), ('cha1', 2.0), ('tun5', .15),
+                 ('cow4', 1.7), ('riv5', .75), ('oil3', 1.1), ('end3', 1.5)):
+        m.fx(m.boom(1.9, 40), at(k, d), .8)
+    for k, d in (('mot1', .2), ('bra8', 1.1), ('sto7', .6), ('hou7', .8)):
+        m.fx(m.groan(1.7, 76, 50), at(k, d), .8)
+    for n in range(24):
+        m.fx(m.tick(900 + 30 * n), at('run12') + .1 + n * .06, .22)
+        m.fx(m.tick(800 + 30 * n), at('cow4') + .5 + n * .05, .24)
+        m.fx(m.tick(1100 + 20 * n), at('tun4') + .2 + n * .12, .20)
+    for n in range(4):                                                                     # a bell at the neck
+        m.fx(m.clank(560 + 40 * (n % 2)), at('cow1') + .3 + .7 * n, .14, (-1) ** n * .5)
+    for k in ('riv5', 'hea2', 'pen3', 'pen5', 'hou4', 'out8', 'pen4'):                       # clocks
+        for n in range(7):
+            m.fx(m.tick(2100 if n % 2 else 1700), at(k) + .15 + n * .32, .34)
+    for k, n_ in (('riv6', 2), ('hea1', 2), ('hea5', 2), ('bra4', 1), ('out9', 1), ('end4', 2)):
+        for n in range(n_):
+            m.fx(m.heart(), at(k) + .2 + n * 1.0, .7)
+    for n in range(3):
+        m.fx(m.ping(72 + 5 * n, 2.0), at('hea3') + .4 + n * .6, .24, (-1) ** n * .4)
+    m.fx(m.crack(), at('hea6', .5), .2)
+    m.fx(m.crack(), at('bra3', .5), .12)
+    m.fx(m.rumble(1.6, 120), at('bra5'), .9)
+    for n in range(12):
+        m.fx(m.ping(88 + (n * 5) % 9, .4), at('hea4') + .5 + n * .07, .10)
+        m.fx(m.ping(90 + (n * 5) % 9, .4), at('jar2') + .3 + n * .08, .12)
+        m.fx(m.ping(90 + (n * 7) % 9, .4), at('pen2') + .3 + n * .18, .12, (n % 3 - 1) * .5)
+    m.fx(m.horn(2.0, 82), at('oil1') + .3, .22)
+    m.fx(m.bell(2.4, 523), at('oil5') + 1.7, .34)
+    m.fx(m.boom(2.4, 34), at('oil5') + 1.7, .8)
+    for k in ('tun3', 'tun4', 'tun8'):
+        m.fx(m.crowd(at('tun5') - at('tun4') if k != 'tun8' else 2.4), at(k), .22)
+    for n in range(10):                                                                       # flash lights
+        m.fx(m.tick(3200), at('tun8') + .2 + n * .21, .34, (-1) ** n * .7)
+    for n in range(7):
+        m.fx(m.ping(86 + 2 * n, 1.4), at('cha3') + .6 + n * .07, .16, (n % 3 - 1) * .5)
+    m.fx(m.clank(330), at('cha1', 2.0), .2)
+    m.fx(m.rush(1.2, 300, 1800), at('shi3') + .2, .3)
+    m.fx(m.clank(120), at('shi5') + .5, .9)
+    for n in range(20):
+        m.fx(m.tick(1500), at('shi5') + .95 + n * .07, .24)
+        m.fx(m.tick(500 + 12 * n), at('shi6') + .1 + n * .11, .16)
+    for n in range(6):
+        m.fx(m.alarm(.14, 760), at('shi7') + .3 + n * .62, .25)
+    m.fx(m.knock(90), at('shi9') + 2.5, 1.5)
+    m.fx(m.boom(2.0, 38), at('shi9') + 2.5, .9)
+    for k, d in (('pen5', .75), ('pen5', 1.45), ('pen5', 2.1)):
+        m.fx(m.ping(81, .9), at(k, d), .34)
+    m.fx(m.alarm(.6, 300), at('pen4', 1.7), .5)
+    m.fx(m.ping(84, .7), at('gift3') + 1.8, .32)
+    for k, f0 in (('sto1', 98), ('sto3', 98), ('sto4', 73), ('sto5', 110)):
+        m.fx(m.horn(1.8, f0), at(k) + .4, .30)
+    for n in range(4):
+        m.fx(m.alarm(.28, 880), at('hou3') + .15 + n * .5, .30)
+    m.fx(m.crack(), at('hou8') + .3, .3)
+    m.fx(m.whoosh(.5, 800, 7000), at('hou8') + .3, .35)
+    for n in range(6):
+        m.fx(m.tick(2600 + 90 * (n % 3)), at('out4') + 1.2 + n * .15, .14)
+        m.fx(m.tick(2600 + 90 * (n % 3)), at('out5') + 1.1 + n * .15, .14)
+    for n in range(3):
+        m.fx(m.clank(420 + 60 * n), at('out10') + .45 + n * .98, .5, (-1) ** n * .3)
+        m.fx(m.ping(76 + 4 * n, 1.6), at('out3') + 1.3 + n * .14, .26)
+        m.fx(m.ping(74 + 4 * n, 1.8), at('end6') + 1.3 + n * .16, .24)
+    m.fx(m.bell(2.4, 587), at('end7') + 2.2, .3)
+    m.fx(m.ping(69, 2.6), at('end8') + 2.1, .3)
+    m.fx(m.knock(130), at('end9') + 1.5, .9)
+    for n in range(5):
+        m.fx(m.tick(800 + 70 * n), at('end9') + 2.75 + n * .2, .3, (n - 2) * .3)
