@@ -27,11 +27,12 @@ SOURCES = [
     ('Six studies (2018): certainty about the interest of the other person raised desire, uncertainty lowered it', 'https://www.sciencedaily.com/releases/2018/06/180608003206.htm'),
     ('Harry Reis on the idea that keeping people guessing works', 'https://www.rochester.edu/newscenter/relationships-uncertainty-are-you-really-in-to-me-323512/'),
 ]
+ONE_LIGHT = dict(tint=(22, 14, 54))
 LINES = [
     ('*Maybe* they like you.|That *maybe* keeps you up.', None, .28),
     ('One petal says *yes.*|The next says *no.*', None, .28),
     ('But look in the middle.|Every pull winds a *spring.*', None, .32),
-    ('So you pull *again.*|And you think of them *more.*', None, .30),
+    ('', None, 0),
     ('In a small study, *forty-seven* women|looked at profiles of men.', None, .26),
     ('Some heard: he likes you *best.*|Some heard: *maybe.*', None, .30),
     ('The *maybes* won.', None, .62),

@@ -27,6 +27,7 @@ SOURCES = [
     ('Overclaiming among couples and in teams, and how to reduce it', 'https://anderson-review.ucla.edu/overclaiming-credit/'),
     ('How small the surplus was (about 103 percent), and a later group study', 'https://conyso.com/biases/bias/egocentric-bias/'),
 ]
+ONE_LIGHT = dict(tint=(10, 34, 50))
 LINES = [
     ('You do most of the *housework.*|So do *they.*', None, .32),
     ("You both *believe* it.|You can't both be *right.*", None, .30),
@@ -36,7 +37,7 @@ LINES = [
     ('One study asked *thirty-seven* couples|for their share.', None, .28),
     ('On most chores, the two shares|made more than *everything.*', None, .28),
     ('Even for *starting fights.*', None, .44),
-    ("So it isn't always *lying.*|It's what you got to *see.*", None, .30),
+    ('', None, 0),
     ('And if one of you really does *more?*|Ask tonight:', None, .18),
     ("*'What do you do*|*that I never see?'*", 'What do you do that I never see?', .14),
 ]

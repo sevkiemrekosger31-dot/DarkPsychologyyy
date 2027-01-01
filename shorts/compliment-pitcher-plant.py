@@ -25,14 +25,15 @@ SOURCES = [
     ('Readers overwhelmingly recognised the flattery and its sales motive, and gut attitudes were still more positive', 'https://www.scientificamerican.com/article/flattery-will-get-you-far/'),
     ('Pitcher plants secrete nectar at the rim, and the wet rim is slippery for insects', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC521129'),
 ]
+ONE_LIGHT = dict(tint=(18, 46, 34))
 LINES = [
     ('That compliment was *fake.*|You still *liked* it.', None, .28),
     ('It works like a *pitcher plant.*|Sweet on top. *Slippery* at the rim.', None, .28),
     ("In one study, a store flyer gushed|about its readers' great *taste.*", None, .26),
     ('Nearly everyone saw *through* it.|This thing just wants my *money.*', None, .30),
-    ('Given time to think,|people stayed *cool.*', None, .24),
-    ('Given *five seconds,*|their answers came out much *warmer.*', None, .32),
-    ('There are two of you in there.|One *judges.* One just likes the *nectar.*', None, .32),
+    ('', None, 0),
+    ('', None, 0),
+    ('', None, 0),
     ('Days later, the doubt had *dried.*|The sweetness *stuck.*', None, .32),
     ('What helped? First, write down|something *good* about yourself.', None, .30),
     ("A full fly|doesn't *land.*", None, .34),

@@ -221,12 +221,15 @@ def _soft(d, e):
 
 
 # --- one frame ----------------------------------------------------------------
+_NIGHT, _DEEP = {}, np.clip(255 * (np.arange(256) / 255) ** 1.34 * .97, 0, 255).astype(np.uint8)
+
+
 class Frame:
     def __init__(self, scene, t, fps):
         self.scene, self.t, self.q, self.total = scene, t, scene.q, scene.total
         self.i = max([k for k, (a, _) in enumerate(self.q) if t >= a - .04] or [0])
         self.x, self.img, self.clean = None, np.zeros((H, W, 3), np.uint8), False
-        self.late, self.corner = [], False
+        self.late, self.corner, self.dark = [], False, False
         self.view(0, 0, 1)
 
     # time
@@ -530,7 +533,30 @@ class Frame:
         self.s.pill(x0, sy - size * .72, w, size * 1.36, (.01, .02, .05), .82 * k, 12)
         self.s.text(text, x0 + w / 2, sy + size * .32, size, col(colour)[:3], k, outline=0, shadow=False)
 
+    def night(self, tint=(34, 14, 48), y=640, width=830, height=1030, floor=.10):
+        """One light on the subject, everything else falls into the dark. The look of the channel: dark, one figure, one thing glowing."""
+        self._bake()
+        key = (tint, y, width, height, floor)
+        if key not in _NIGHT:
+            v, u = np.mgrid[0:H // 8, 0:W // 8].astype(np.float32) * 8
+            k = np.clip(1 - np.hypot((u - W / 2) / width, (v - y) / height), 0, 1)
+            k = np.clip(k * k * (3 - 2 * k) * 1.7, 0, 1)
+            light = cv2.resize(floor + (1 - floor) * k, (W, H))[..., None].repeat(3, 2)
+            _NIGHT[key] = light, (1 - light) * np.float32(tint[::-1]) * .8
+        light, shadow = _NIGHT[key]
+        grey = cv2.cvtColor(self.img, cv2.COLOR_BGR2GRAY)
+        calm = cv2.LUT(cv2.addWeighted(self.img, .84, cv2.merge([grey] * 3), .16, 0), _DEEP)       # less candy, deeper mid tones
+        depth = (.3 + .7 / 255 * grey.astype(np.float32))[..., None]
+        self.img = np.clip(calm * light + shadow * depth, 0, 255).astype(np.uint8)
+
+    def darken(self):
+        """Once per frame, before captions and headlines, so that words stay bright."""
+        if getattr(self.scene, 'night', None) and not self.dark:
+            self.dark = True
+            self.night(**self.scene.night)
+
     def done(self):
+        self.darken()
         if self.late:
             self._headlines()
         self._bake()
@@ -549,6 +575,8 @@ class Scene:
         self.total = math.ceil((self.q[-1][1] + tail) * 60) / 60
         self.caps = []
         for (caption, _, _), (a, b) in zip(lines, self.q):
+            if not caption:                              # a cut line: ('', None, 0) keeps the numbers of the others
+                continue
             parts = caption.split('|')
             weights = [len(p.replace('*', '')) + 3 for p in parts]
             at = a
@@ -564,7 +592,7 @@ def plain(text):
 
 def guess(lines):
     """Lengths from the text, good enough to draw before the narration exists."""
-    return [max(.6, len(plain(s or c)) / 18.5) for c, s, _ in lines]
+    return [max(.6, len(plain(s or c)) / 18.5) if c else 0. for c, s, _ in lines]
 
 
 def load(path):

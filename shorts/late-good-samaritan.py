@@ -26,6 +26,7 @@ SOURCES = [
     ('The same results in a summary by Stanford SPARQ', 'https://sparq.stanford.edu/solutions/take-time-be-good-samaritan'),
     ('Scammers pressure you to act immediately, before you have time to think', 'https://consumer.ftc.gov/articles/how-avoid-scam'),
 ]
+ONE_LIGHT = dict(tint=(16, 26, 56))
 LINES = [
     ("You're a good person.|Until you're running *late.*", None, .28),
     ("There's a man in this doorway.|*Slumped.* Groaning.", None, .30),
@@ -35,8 +36,8 @@ LINES = [
     ('Told they had *time?*|Sixty-three percent helped.', None, .24),
     ('Told they were *late?*|*Ten.*', None, .46),
     ('A few, off to give that very talk,|stepped right *over* him.', None, .36),
-    ("The researchers didn't call them cold. Just *torn.*|Somebody ahead was *waiting.*", None, .28),
-    ("That's why some people *rush* you:|*act now,* last chance, hurry.", None, .28),
+    ('', None, 0),
+    ('', None, 0),
     ('So *stop* the hand.|Then look *down.*', None, .34),
     ("You'd have stopped, *of course...*", None, .08),
 ]

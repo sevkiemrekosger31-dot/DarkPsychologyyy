@@ -27,6 +27,7 @@ SOURCES = [
     ('The paper: six studies; people with high self-control report more burden from the reliance of coworkers and partners', 'https://pubmed.ncbi.nlm.nih.gov/25915137/'),
     ('People tend to underestimate how much effort go-getters put in', 'https://weforum.org/stories/2015/05/the-disadvantage-of-being-good-at-your-job'),
 ]
+ONE_LIGHT = dict(tint=(14, 24, 44))
 LINES = [
     ("You're *good* at this.|That's your *punishment.*", None, .28),
     ("'Can you take this one, too?'|*Click.*", 'Can you take this one, too? Click.', .22),

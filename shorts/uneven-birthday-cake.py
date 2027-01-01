@@ -26,13 +26,14 @@ SOURCES = [
     ('Agreeable and responsible children were favored, daughters slightly more than sons, older siblings got more autonomy and less control', 'https://news.byu.edu/intellect/do-parents-really-have-a-favorite-child-heres-what-new-research-from-byu-says'),
     ('The tilt toward daughters came from the reports of parents; children generally did not notice it', 'https://www.bps.org.uk/research-digest/what-makes-favourite-child'),
 ]
+ONE_LIGHT = dict(tint=(66, 14, 34))
 LINES = [
     ('Your mom says she has no *favorite.*|Look at the *cake.*', None, .32),
     ("Same frosting. Same candles.|The *layers* aren't even.", None, .32),
     ('Psychologists pooled data|on more than *nineteen thousand* people.', None, .28),
     ('On average, parents went|a *little* easier on daughters.', None, .28),
     ("The parents said so themselves.|The kids mostly hadn't *noticed.*", None, .32),
-    ('Responsible, easygoing kids|got a bit *more,* too.', None, .28),
+    ('', None, 0),
     ('And the oldest often got|something else: *freedom.*', None, .32),
     ("It's a pattern, not a rule.|And not a verdict on *you.*", None, .32),
     ('So skip the *ranking.*|Ask for the slice you need:', None, .22),

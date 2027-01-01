@@ -28,12 +28,13 @@ SOURCES = [
     ("A close other's better performance threatens us where the field matters to us", 'https://sk.sagepub.com/ency/edvol/embed/socialpsychology/chpt/selfevaluation-maintenance'),
     ('Word game: harder clues for a friend than for a stranger when the task was said to matter', 'https://socialsci.libretexts.org/Bookshelves/Psychology/Introductory_Psychology/Psychology_(Noba)/Chapter_12%3A_Social_Part_II/12.7%3A_Social_Comparison'),
 ]
+ONE_LIGHT = dict(tint=(60, 12, 48))
 LINES = [
     ('Your best friend got the *job.*|You said congrats. It *stung.*', None, .28),
-    ("You're on the podium, *too.*|One step *down.*", None, .30),
+    ('', None, 0),
     ('When a *stranger* wins,|your floor *holds.*', None, .24),
     ('When your *friend* wins,|somebody pulls the *bolt.*', None, .32),
-    ('But only for a prize|*you* wanted, too.', None, .32),
+    ('', None, 0),
     ('In one experiment, men gave *clues*|in a word game.', None, .26),
     ("Called *just a game,*|friends got the *easy* ones.", None, .28),
     ("Called a *test of skill,*|strangers *did.*", None, .36),

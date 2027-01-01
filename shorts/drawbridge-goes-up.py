@@ -26,6 +26,7 @@ SOURCES = [
     ('It made no difference which partner played which role: the harm was the same', 'https://magazine.tcu.edu/2019/fall/understanding-the-silent-treatment/'),
     ('Partners get locked in the pattern because each sees the other as the cause (Paul Schrodt)', 'https://www.sciencedaily.com/releases/2014/08/140804122903.htm'),
 ]
+ONE_LIGHT = dict(tint=(20, 22, 58))
 LINES = [
     ("You ask what's *wrong.*|They go quiet.|You ask *louder.*", None, .30),
     ('But every knock|turns a *winch.*', None, .24),
@@ -33,9 +34,9 @@ LINES = [
     ('You see someone|shutting you *out.*', None, .24),
     ('They see someone|breaking *in.*', None, .34),
     ("So you push. They pull up.|Each of you is the other's *reason.*", None, .32),
-    ("It's called|*demand and withdraw.*", None, .28),
+    ('', None, 0),
     ('A review of *seventy-four* studies|tied it to unhappier couples.', None, .28),
-    ('And it was just as harmful,|*whoever* did the pushing.', None, .34),
+    ('', None, 0),
     ('Stop *knocking,*|and the winch stops turning.', None, .30),
     ("Then say: 'Can we talk at *eight?*|We're doing it *again.*'", "Then say: Can we talk at eight? We're doing it again.", .10),
 ]

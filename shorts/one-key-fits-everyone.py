@@ -25,6 +25,7 @@ SOURCES = [
     ('The experiment, later repetitions, and how fortune tellers use such statements', 'https://en.wikipedia.org/wiki/Barnum_effect'),
     ('Review: generic statements are reliably accepted, favorable ones more readily', 'https://cortecs.org/wp-content/uploads/2014/12/the-barnum-effect-in-personality-assessment-a-review-of-the-literature.pdf'),
 ]
+ONE_LIGHT = dict(tint=(52, 16, 52))
 LINES = [
     ('That horoscope was about *you.*|And about everybody *else.*', None, .28),
     ('A professor gave his class|a personality *test.*', None, .22),
@@ -32,9 +33,9 @@ LINES = [
     ('Thirty-four of *thirty-nine*|said it was a good *fit.*', None, .28),
     ('It was the *same* page.|Mostly from an *astrology* book.', None, .30),
     ('So why did it fit?|Saw open the *lock.*', None, .34),
-    ('A real lock has *pins.*|The wrong key gets *stuck.*', None, .26),
+    ('', None, 0),
     ('But read what is on this key:|at times *outgoing,* at times *shy.*', None, .28),
-    ('What could that bump into?|There are *no pins.*', None, .30),
+    ('', None, 0),
     ('So try it on somebody else.|Say, your *worst boss.*', None, .28),
     ('Still *fits?*|Then it never knew *you.*', None, .30),
     ('But yours was *different,* right?', None, .08),

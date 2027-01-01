@@ -24,6 +24,7 @@ SOURCES = [
     ('The authors trace it to the desire not to appear wasteful', 'https://cognition.aau.at/bg/BA/Arkes%20%26%20Blumer%201985.pdf'),
     ('Meta-analysis: clear evidence for the effect across 98 effect sizes, with large differences between studies', 'https://link.springer.com/article/10.1007/s40685-014-0014-8'),
 ]
+ONE_LIGHT = dict(tint=(58, 20, 10))
 LINES = [
     ("You're not staying because it's *good.*|You're staying because you *paid.*", None, .28),
     ('Look what feeds the fire:|old money. Old *years.*', None, .30),
@@ -31,8 +32,8 @@ LINES = [
     ('In one study, people pictured|two paid ski trips. *Same* weekend.', None, .26),
     ('One cost *double.*|The cheap one sounded like more *fun.*', None, .28),
     ("More than half still picked the trip|they'd enjoy *less.*", None, .30),
-    ('But the money was gone|*either way.*', None, .28),
-    ("The ticket could only *whisper:*|*don't waste me.*", None, .32),
+    ('', None, 0),
+    ('', None, 0),
     ('If you stood on this platform today,|would you still get *on?*', None, .34),
     ('No? Then the next stop|is *yours.*', None, .30),
     ("The ticket is spent.|Your next year *isn't.*", None, .08),

@@ -26,6 +26,7 @@ SOURCES = [
     ('Physical resemblance and gender played little role; children got the names of siblings of another gender', 'https://www.scientificamerican.com/article/mom-i-m-joey-not-jennie/'),
     ('Overwhelmingly the wrong name was in the same category; a normal slip that has nothing to do with a bad memory', 'https://www.npr.org/transcripts/509353565'),
 ]
+ONE_LIGHT = dict(tint=(40, 20, 58))
 LINES = [
     ('Your mom called you *Buddy.*|Buddy is the *dog.*', None, .30),
     ('First she tried your *sister.*|Then your *brother.*', None, .28),
@@ -34,7 +35,7 @@ LINES = [
     ('And in a hurry,|her hand lands one *hook* off.', None, .32),
     ('Researchers surveyed more than|*seventeen hundred* people.', None, .26),
     ('The wrong name usually came|from the *same group.*', None, .28),
-    ("Looks hardly mattered.|Sons got their *sister's* name.", None, .32),
+    ('', None, 0),
     ('And the dog?|He has his *own* hook.', None, .28),
     ('Nobody got called the *cat.*', None, .36),
     ("So when she yells for the dog,|*come.* You're on the *rail.*", None, .14),

@@ -4,6 +4,24 @@ This channel cuts one mind trick open, so you see the machine before it works on
 
 The model to copy for quality is `shorts/slot-machine.py`. Copy its care, never its story, its objects or its order of scenes.
 
+## 0. What the first ten Shorts taught us (1 January 2027)
+
+| Short | Length | Look of the first picture | Views |
+|---|---|---|---|
+| slot-machine (can't leave someone who hurts you) | 29 s | dark, one big head, one red thing glowing | 906 |
+| cloth-mother | 41 s | dark, two big figures | 596 |
+| gaslight-origin | 41 s | dark house, one lamp | 360 |
+| cloned-voice-phone | 37 s | bright, small figures | 160 |
+| because-copier, repeat-a-lie, doctors-smoke-camels, project-iliad, spam-filter, bugs-bunny | 35 to 42 s | bright or crowded, tiny figures | 27 to 127 |
+
+The narrator is the same voice as on FactShock, where the median is 842, so the voice is not the problem. Three things are, and every new Short must get all three right:
+
+1. **Subject: two people who love, need or hurt each other.** No companies, ads, prices, emails, cults or con men. Finished Shorts of that kind lie in `parked/`; don't put them back into the queue, and don't use their subjects again.
+2. **Short: 24 to 32 seconds, 75 to 90 words. The checks refuse more than 34.**
+3. **Dark and simple.** The channel is called Dark Psychology, so it must look like it at first sight: night or a dark room, one big person or object, one thing that glows. No sunny pastel worlds, no children's-book look, no crowds of tiny figures. `ONE_LIGHT = dict(tint=(r, g, b))` above `LINES` puts one light on the subject and lets the rest fall into a coloured dark; give neighbours different tints. Design the scene dark from the start, the switch only helps.
+
+Seven more Shorts of this kind, then compare the views after 48 hours again.
+
 ## 1. Nothing repeats (the most important rule)
 
 YouTube does not pay channels whose videos look like one template with swapped words. The owner has asked for this rule himself, twice.
@@ -25,7 +43,7 @@ Every trick has a machine behind it, and we cut it open. **The machine must sit 
 - Test before writing: would somebody send it to a friend and write "this is you" or "this is him"? If not, drop it.
 - It must be worth cutting open: hidden gears, a trap, a building, a chain of causes.
 - It must have a turn: the fact that reverses what people expect. And a way out: one sentence the viewer could say or do tonight.
-- Mix for a week of 14 Shorts: 10 about people (love 3, ex 1, family 2, friends 2, work 2), 2 everyday traps, 1 famous case, 1 wild card. Never two about the same relationship side by side, and never the same `KIND` twice in a row.
+- Mix for a week of 14 Shorts: all about people (love 5, ex 2, family 3, friends 2, work 2). No traps, cases or wild cards until section 0 says otherwise. Never two about the same relationship side by side, and never the same `KIND` twice in a row.
 - We show how a trick works on the person it works on, so that it stops working. Never instructions for using it on somebody. Never "how to manipulate", "how to control", "make them obey".
 - Never diagnose the viewer or their partner ("your ex is a narcissist"). Describe behaviour. Never tell people to cut everybody off.
 - Leave out: suicide and self-harm, graphic abuse, abuse of children, politics, living private people, conspiracy claims, medical advice.
@@ -77,7 +95,7 @@ A = a source page was opened. R = research first, open the paper itself (the nam
 29. **When Love Moves Too Fast, Look Down.** A hot-air balloon with no ladder. R: "love bombing"; the research is thin, so describe behaviour only.
 30. **The Oldest Kid Never Stops Being the Parent.** A circus tent held up by its smallest pole. R: parentification. Calmly, no neglect or abuse scenes.
 
-For the few trap, case and wild card places (all R): who invented "Stockholm syndrome" and never asked the hostages, the small sticker and the big sign, the absurd request first, the second mint, the shelf you built yourself, the mall that makes you lose your way, the free sample, the good cop, the reply that ends "no offense", the unlimited vacation nobody takes.
+Not now, see section 0 (all R): who invented "Stockholm syndrome" and never asked the hostages, the small sticker and the big sign, the absurd request first, the second mint, the shelf you built yourself, the mall that makes you lose your way, the free sample, the good cop, the reply that ends "no offense", the unlimited vacation nobody takes.
 
 ### Films to make, in this order
 
@@ -101,7 +119,7 @@ Later (all R): inside a casino without its roof (far away from the slot machine 
 
 ## 4. Write it to be heard
 
-**Length.** A Short: 25 to 35 seconds, 75 to 100 words, 9 to 12 lines. Once a week one longer test, a small story from life, up to 55 seconds (the checks refuse more than 58). A film: 8 to 14 minutes, 130 to 230 lines, 7 to 13 chapters.
+**Length.** A Short: 24 to 32 seconds, 75 to 90 words, 9 to 11 lines (the checks refuse more than 34 seconds). The second line makes the sting worse; it never explains where, when or who. To shorten a finished Short, replace a line by `('', None, 0)`: it is skipped, and the numbers of the other lines stay valid. A film: 8 to 14 minutes, 130 to 230 lines, 7 to 13 chapters.
 
 **Facts in a Short.** One study, at most two numbers. The scientist, the year and the place go into the description, or into one short line after second 10.
 

@@ -26,6 +26,7 @@ SOURCES = [
     ('We are bad at judging who our friends are, says Erez Shmueli', 'https://sciencedaily.com/releases/2016/05/160505140917.htm'),
     ('Criticism: one business class, a subjective cut-off, and a missing nomination is not dislike', 'https://theconversation.com/research-check-is-it-true-only-half-your-friends-actually-like-you-63763'),
 ]
+ONE_LIGHT = dict(tint=(16, 18, 34))
 LINES = [
     ("You'd call them a *friend.*|Would they say your *name?*", None, .30),
     ("You can't see the other end.|So you just *assume.*", None, .30),
