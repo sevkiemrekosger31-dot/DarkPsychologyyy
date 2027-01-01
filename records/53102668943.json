@@ -1,0 +1,36 @@
+{
+  "kind": "shorts",
+  "episode": "room-that-tilts",
+  "title": "You Know the Right Answer. You Say Theirs.",
+  "run_id": "53102668943",
+  "attempt": "1",
+  "code": "2609e36fc4b4820007bca4fbffb680116267e302",
+  "duration_s": 34.72,
+  "quality": {
+    "id": "room-that-tilts",
+    "duration": 34.72,
+    "size": [
+      1080,
+      1920
+    ],
+    "frames": 2083,
+    "loudness": -14.2,
+    "peak": -1.4,
+    "moving": 1.0,
+    "darkest_contrast": 56.8,
+    "cover_bytes": 375227,
+    "voice_db": -19.1,
+    "bed_db": -28.7,
+    "passed": true,
+    "problems": []
+  },
+  "estimated_usd": 0,
+  "publication": {
+    "id": "0sB2jLB5JFw",
+    "title": "You Know the Right Answer. You Say Theirs.",
+    "privacy": "private",
+    "publish_at": "2027-01-02T13:00:00Z",
+    "uploaded_at": "2027-01-01T06:51:44Z",
+    "cover": "accepted"
+  }
+}
