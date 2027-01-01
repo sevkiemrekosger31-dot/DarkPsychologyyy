@@ -114,14 +114,14 @@ N = Script([
     ('bra1', "So what is it|that you can't *stand?*", None, .30),
     ('bra2', 'Seventeen people played in a *brain scanner.*|Sometimes a lottery, sometimes an auction.', None, .30),
     ('bra3', 'Lose the *lottery?*|Almost nothing happens.', None, .35),
-    ('bra4', 'Lose to a *person?*', None, .30),
-    ('bra5', 'The floor drops *out.*', None, .40),
+    ('bra4', 'Lose to a *person?*', None, .55),
+    ('bra5', 'The floor drops *out.*', None, .60),
     ('bra6', 'A small study. But the deeper that drop,|the more people had *overbid.*', None, .35),
     ('bra7', 'So they built a new auction. Here are|fifteen dollars. They are *yours.*', None, .30),
     ('bra8', 'If you win.|If you lose, we take them *back.*', None, .35),
     ('bra9', 'Others got the same fifteen|as a *prize.* The math is identical.', None, .30),
     ('bra10', 'But the first group|bid *more.*', None, .35),
-    ('bra11', 'Half the time, you don\'t bid to *get* it.|You bid so that nobody takes it away.', "Sometimes, you don't bid to get it. You bid so that nobody takes it away.", .60),
+    ('bra11', "Sometimes, you don't bid to *get* it.|You bid so that nobody takes it away.", None, .60),
 
     ('jar1', 'Fine. Say you stay perfectly *calm.*|No rival. No clock. One secret bid.', None, .30),
     ('jar2', 'How much money|is in this *jar?*', None, .40),
@@ -1597,7 +1597,7 @@ def s_brain(f, i0):
         f.big(i, '17 PEOPLE', 150, 120, WHITE, delay=1.0)
     elif i <= N('bra5'):
         five = i == N('bra5')
-        f.view(*f.track([(N('bra3'), (-5.0, .55, 86)), (N('bra4'), (10.0, .55, 86)), (N('bra5'), (10.0, -1.4, 74))], .9), 560)
+        f.view(*f.track([(N('bra3'), (-5.0, .55, 86)), (N('bra4'), (10.0, .55, 86)), (N('bra5'), (10.0, -1.4, 74))], .55), 560)
         f.sky([(-12, '#021416'), (2, '#0f5450'), (12, '#06282b')])
         drop = f.k(N('bra5'), .15, .8)
         with f.world() as p:
@@ -2745,7 +2745,7 @@ def s_wheel(f, i0):
             if not nine:
                 p.box(-20, -20, 20, -4.2, '#14281c')
                 p.box(-7, -4.2, 7, -3.4, WOOD, edge=DARKWOOD, ew=.1)
-                money(p, 0, -3.4, int(40 * f.k(i, .1, 1.0)), 8, 1.02)
+                money(p, 0, -3.4, 8 + int(32 * f.k(i, .0, .9)), 8, 1.02)
                 post(p, 9.3, -4.2, 'FOR SALE', CREAM, INK, 5.6, .78)
             else:
                 k = [eo(f.k(i, .3 + .5 * n, .35)) for n in range(3)]
@@ -2868,7 +2868,7 @@ def s_page(f, i0):
                 c, row = n % 20, n // 20
                 x, y = -12.1 + 1.27 * c, 3.0 - 1.75 * row
                 over = n < 42
-                k = cl(f.since(N('gift4'), .2) * 3.2 - n * .028)
+                k = cl(f.since(N('gift4'), -.5) * 3.2 - n * .028)
                 hot = over * cl(f.since(N('gift4'), .9) * 3 - n * .05)
                 tone = mix_hex('#8fb8c8', ALERT, hot)
                 off = five and n == 41
@@ -3000,7 +3000,7 @@ def s_stores(f, i0):
             flags = ('' if i < N('sto3') else '$4.2 BILLION' if i < N('sto4') else ('$5.5', '$5.9', '$6.1')[min(2, int(f.since(N('sto4')) * .9))] + ' BILLION' if f.since(N('sto5')) < 2.2 else 'HIGHER', '' if i < N('sto4') else 'MORE' if f.since(N('sto5')) < 2.6 else 'HIGHER')
             if i == N('sto2'):                                                            # the whole family he wants
                 for n in range(5):
-                    k = eo(f.k(i, .5 + .25 * n, .35))
+                    k = eo(f.k(i, -.1 + .28 * n, .35))
                     xx = -14 + 7.0 * n
                     h = (6.2, 8.0, 9.6, 7.2, 6.6)[n] * k
                     tone = ('#c9574a', '#3f8f86', '#d8a040', '#7a5aa8', '#4a7ab0')[n]
@@ -3392,7 +3392,7 @@ def s_out(f, i0):
                 p.line([(-12, -5 + 1.25 * n), (12, -5 + 1.25 * n + .2 * math.sin(n))], '#b8945c', .06)
             k = f.k(i, 1.1, 1.0)
             note(p, 0, .1, 1.42, -2, '$19', 1, k)
-            x = mix(-4.2, 4.6, k)
+            x = mix(mix(5.4, -4.2, f.k(i, .65, .4)), 4.6, k)
             p.line([(x, -2.3), (x + 2.4, .6)], GOLD, .46)
             p.line([(x, -2.3), (x + .22, -2.02)], INK, .3)
             p.disc(x + 2.9, .5, .75, A.SKIN, edge=shade(A.SKIN, .6), ew=.07)
