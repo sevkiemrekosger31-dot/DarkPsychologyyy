@@ -15,7 +15,7 @@ KIND = 'why you do this'
 OBJECT = 'an auction hall with a river for a floor'
 TITLE = 'Why Someone Smart Paid $2,000 for a $20 Bill'
 ABOUT = ('A twenty-dollar bill goes up for auction in a class on negotiation. It sells for 2,000 dollars, and the person who came second pays 1,950 for nothing. We take up the floor of the auction house and follow the river '
-         'under it: the one-dollar start, the last rival, the jar nobody should win, the record tuna, the bids that came from a lamp, and the clock that never runs out. Then we look for dry land. '
+         'under it: the one-dollar start, the last rival, the jar nobody should win, the record tuna, the bids that came from a lamp, and the clock that never runs out. Then we look for dry land, and find the same boat in an ordinary kitchen. '
          'The river and the boat are a picture. The studies, the cases and the prices are documented. General information, not financial advice.')
 TAGS = ['Auction Fever', 'Dollar Auction', 'Psychology', 'Winners Curse', 'Bidding War', 'Decision Making', 'Behavioral Economics', 'Shill Bidding', 'Documentary']
 SOURCES = [
@@ -211,6 +211,12 @@ N = Script([
     ('out9', 'ask yourself: if nobody else wanted this,|would *I?*', None, .45),
     ('out10', "If the answer is no, you aren't buying.|You're *fighting.*", None, .60),
 
+    ('kit1', 'And you know this boat|from your own *kitchen.*', None, .35),
+    ('kit2', 'A fight about the dishes.|Each of you pays one more *sentence.*', None, .35),
+    ('kit3', 'An hour later, nobody even remembers|the *dishes.*', None, .35),
+    ('kit4', 'Nobody is winning.|Neither of you wants to be the one who *stops.*', None, .40),
+    ('kit5', "It has the same exit. And it costs|one sentence: I don't need to *win* this.", None, .70),
+
     ('end1', 'Back to the twenty.|Afterward, both of them *wrote* about it.', None, .30),
     ('end2', 'The winner: "I personally got caught up|in the competitive bidding *process.*"', 'The winner: I personally got caught up in the competitive bidding process.', .35),
     ('end3', 'The loser:|"I was not thinking *clearly.*"', 'The loser: I was not thinking clearly.', .45),
@@ -224,7 +230,7 @@ N = Script([
 LINES = N.lines
 CHAPTERS = {N(k): v for k, v in dict(open1='A twenty for 2,000 dollars', par1='The party game', run1='Two people left', low1='Why it starts at one dollar', cow1='The cows of Chicago', hea1='Your heart bids, too',
                                      jar1='The jar nobody should win', tun1='The most expensive fish', cha1='The bidder who is a lamp', pen1='A river that runs in a circle', sto1='Two stores, one river',
-                                     hou1='Your street', out1='Dry land', end1='Back to the twenty').items()}
+                                     hou1='Your street', out1='Dry land', kit1='The same boat at home', end1='Back to the twenty').items()}
 ENDING = 3.4
 
 
@@ -3512,6 +3518,118 @@ def landscape(f, k, back=False):
     f.bloom(.35, 222)
 
 
+# --- the same boat at home ------------------------------------------------------------------------------------------------------------------------------------
+LOVE = '#e0a93e'
+
+
+def partner(p, x, y, h, **k):
+    guest(p, x, y, h, **{**dict(top=LOVE, hair='#3a2018', style='long', skin=A.SKIN2, face=-1), **k})
+
+
+def dishes(p, x, y, s=1., a=1., t=0., apart=0.):
+    """Plates, a pan and a cup that nobody wants to wash. apart lets them float away."""
+    r = np.random.default_rng(5)
+    for n in range(7):
+        u, v, e = r.random(3)
+        dx, dy = (u - .5) * (.5 + 13 * apart) + .2 * math.sin(t + n) * apart, .30 * n * (1 - apart) + .10 * math.sin(t * 1.6 + n) * apart
+        with p.at(x + dx * s, y + dy * s, (e - .5) * (12 + 50 * apart), s):
+            p.disc(0, 0, 1.25 - .06 * n, CREAM if n % 2 else '#bfe0e6', a, edge='#6a7f84', ew=.07, squash=.17)
+            p.disc(0, .03, .8 - .05 * n, '#e4d8bc' if n % 2 else '#9cc8d0', a, squash=.15)
+    with p.at(x + s * (.1 + 4.6 * apart), y + 2.25 * s * (1 - apart) + .1 * math.sin(t * 1.3) * apart, 8 * math.sin(t) * apart, s):
+        p.box(-.42, 0, .42, .85, ALERT, a, edge='#8a1f2c', ew=.06, r=.1)
+        p.disc(.55, .45, .25, None, a, edge=ALERT, ew=.12)
+
+
+def kitchen_wall(f, warm=1.):
+    f.sky([(-8, '#0c2a2c'), (1, '#3f7f7a'), (12, '#7ab0a0')])
+    with f.world() as p:
+        p.box(-30, 0, 30, 15, p.shade(0, 13, 0, 0, [(0, mix_hex('#2a4a5a', '#9cc8b4', warm)), (1, mix_hex('#4a6a74', '#dcecd0', warm))]))
+        for x in np.arange(-30, 30, 1.5):                                                            # tiles
+            for y in np.arange(3.1, 5.4, .75):
+                p.box(x + (.75 if int(y * 4) % 2 else 0), y, x + 1.42 + (.75 if int(y * 4) % 2 else 0), y + .68, mix_hex('#5a7a84', '#f4f8ec', warm), .55)
+        p.box(-3.1, 5.9, 3.1, 10.4, '#0c1838', edge=CREAM, ew=.26)
+        p.disc(1.7, 9.2, .5, '#fdf0d8')
+        for x in (-3.1, 0, 3.1):
+            p.line([(x, 5.9), (x, 10.4)], CREAM, .16)
+        for x in (-10.8, -7.6, 7.6, 10.8):
+            p.box(x - 1.45, 6.4, x + 1.45, 10.2, mix_hex('#2f4a5a', '#3f8f86', warm), edge='#1a4a44', ew=.1)
+            p.disc(x + (1.0 if x < 0 else -1.0), 6.9, .12, BRASS)
+
+
+def s_kitchen(f, i0):
+    i = f.i
+    done = f.k(N('kit5'), 1.5, .8)
+    f.view(*f.track([(N('kit1'), (0, 4.5, 66)), (N('kit2'), (0, 4.4, 86)), (N('kit3'), (0, 4.5, 74)), (N('kit4'), (0, 3.7, 76)), (N('kit5'), (0, 3.9, 84))], .9), 560)
+    f.cx += .25 * math.sin(f.t * .5)
+    kitchen_wall(f, mix(.75, .18, f.k(N('kit3'), 0, 1.2)) + .75 * done)
+    t = f.t
+    level = f.track([(N('kit1'), (.15,)), (N('kit2'), (.9,)), (N('kit3'), (1.7,)), (N('kit4'), (.4,)), (N('kit5'), (.2,))], 1.4)[0] - .7 * done
+    with f.world() as p:
+        p.lamp(0, 10.8, 9, (1, .85, .5), .30 + .25 * done)
+        if i < N('kit4'):
+            p.box(-30, 0, 30, 2.9, '#3f8f86', edge='#1a4a44', ew=.1)                                     # the counter and the sink
+            for x in np.arange(-28.5, 29, 3.):
+                p.box(x - 1.3, .3, x + 1.3, 2.5, None, edge='#1a4a44', ew=.09)
+            p.box(-30, 2.8, 30, 3.2, '#fffdf4', edge='#b8a888', ew=.07)
+            p.box(-2.4, 2.5, 2.4, 3.1, '#8a98a0', edge='#4a565c', ew=.08)
+            p.line(curve([(1.6, 3.2), (1.6, 5.2), (.9, 5.6), (.5, 5.0)], 7, False), '#8a98a0', .22)
+            k3 = f.k(N('kit3'), .3, 1.5)
+            if i < N('kit3'):
+                p.lamp(0, 4, 4, (1, .5, .35), .35)
+                dishes(p, 0, 3.3, .92, 1, t)
+            talk = math.sin(t * 7) * (i >= N('kit2'))
+            guest(p, -5.0, 0, 6.0, top=YOU, lean=4 * (i >= N('kit2')), near=(-3.3, 4.2 + .5 * talk), far=(-5.9, 3.0))
+            partner(p, 5.0, 0, 5.8, lean=4 * (i >= N('kit2')), near=(3.3, 4.2 - .5 * talk), far=(5.9, 3.0))
+            if i == N('kit3'):
+                dishes(p, 0, mix(3.3, level + .22, min(1, k3 * 2)), .95, 1, t, k3)
+        else:                                                                                            # the kitchen table has become the boat
+            y = level + 1.15 + .15 * math.sin(t * 2.2) * (1 - done)
+            still = 1 - done
+            for s_, who in ((-1, guest), (1, partner)):
+                sx = 3.7 * s_
+                ph = t * 5 * still + (0 if s_ < 0 else math.pi)
+                hand = (sx - s_ * mix(.9, 1.5, done) + .5 * math.cos(ph) * still, y + mix(2.6, 1.7, done))
+                kw = dict(top=YOU, face=1) if s_ < 0 else {}
+                who(p, sx, y - .35, 5.9, sit=True, lean=7 * still, near=hand, far=(sx - s_ * .8, y + mix(3.1, 1.6, done)), **kw)
+            p.poly(curve([(-7.6, y + 1.7), (-7.0, y + .2), (-5, y - .9), (5, y - .9), (7.0, y + .2), (7.6, y + 1.7), (0, y + 1.05)], 9), p.shade(0, y + 1.7, 0, y - 1, [(0, '#dca868'), (1, '#8a5228')]), edge=DARKWOOD, ew=.11)
+            for x in (-3.6, 3.6):                                                                          # it still has the drawers of a table
+                p.box(x - 1.6, y - .45, x + 1.6, y + .65, '#c98a4e', edge=DARKWOOD, ew=.08)
+                p.disc(x, y + .1, .16, BRASS)
+            for s_, tone in ((-1, YOU), (1, LOVE)):                                                         # wooden spoons for paddles
+                sx = 3.7 * s_
+                ph = t * 5 * still + (0 if s_ < 0 else math.pi)
+                if s_ < 0:
+                    a = (mix(sx + .9 + .5 * math.cos(ph) * still, -3.6, done), mix(y + 2.9, y + 1.45, done))
+                    b = (mix(sx + 1.9 + 1.5 * math.cos(ph), .6, done), mix(y - 1.7 + .6 * math.sin(ph), y + 1.35, done))
+                else:
+                    a = (sx - .9 + .5 * math.cos(ph) * still, y + 2.9)
+                    b = (sx - 1.9 + 1.5 * math.cos(ph) * still, y - 1.7 + .6 * math.sin(ph) * still)
+                p.line([a, b], DARKWOOD, .36)
+                p.line([a, b], '#e0b070', .22)
+                an = math.degrees(math.atan2(b[1] - a[1], b[0] - a[0]))
+                with p.at(b[0], b[1], an):
+                    p.disc(0, 0, 1.0, '#e0b070', edge=DARKWOOD, ew=.09, squash=.66)
+                    p.disc(.1, 0, .66, '#c08a4a', squash=.6)
+                p.disc(*a, .22, A.SKIN if s_ < 0 else A.SKIN2, edge='#6a4430', ew=.04)
+        water(p, t, -30, 30, level, -12, speed=mix(2.6, .7, done), amp=mix(.14, .05, done), streaks=80, a=.84)
+        if i in (N('kit2'), N('kit3')):                                                                     # every sentence costs a coin
+            for n in range(5):
+                u = (f.since(N('kit2'), .5 + .55 * n) * .8) % 2.2
+                s_ = -1 if n % 2 else 1
+                if f.since(N('kit2'), .5 + .55 * n) > 0 and u < 1:
+                    coin(p, s_ * (-3.4 + 1.2 * u), 6.0 + 1.6 * math.sin(math.pi * min(1, u * 1.1)) - (6.0 - level) * u ** 2.2, .36)
+        if i == N('kit2'):
+            for n, (word, s_) in enumerate((('I ALWAYS DO THEM.', -1), ('NO, I DO.', 1), ('SINCE WHEN?', -1))):
+                q = f.k(i, .5 + .95 * n, .2) * (1 - f.k(i, 1.5 + .95 * n, .2))
+                A.say(p, 4.2 * s_, 7.9, word, q, .78, tail=(.3 * s_, -1))
+        if i == N('kit5'):
+            A.say(p, -2.2, 7.9, "I DON'T NEED TO WIN THIS.", f.k(i, 2.0, .3), .86, '#d8ffe4', tail=(-.5, -1))
+    f.bloom(.4, 205)
+    f.big(N('kit1'), 'YOUR KITCHEN', 160, 130, WHITE, delay=.7)
+    f.big(N('kit3'), 'WHAT DISHES?', 160, 130, WHITE, delay=1.3)
+    f.big(N('kit4'), 'WHO STOPS FIRST?', 160, 125, RED, delay=1.0)
+
+
 # --- back to the twenty -----------------------------------------------------------------------------------------------------------------------------------
 def letter_page(f, i, who, tone, lines, big_, bg):
     f.view(0, 0, 84 + 2.5 * f.since(i), 540)
@@ -3685,7 +3803,7 @@ def s_end(f, i0):
 
 
 SHOTS = [('open1', s_open), ('par1', s_party), ('run1', s_run), ('mot1', s_motive), ('low1', s_low), ('cow1', s_cows), ('riv1', s_rival), ('hea1', s_heart), ('bra1', s_brain), ('jar1', s_jar), ('oil1', s_oil), ('tun1', s_tuna),
-         ('cha1', s_lamp), ('shi1', s_shill), ('pen1', s_wheel), ('gift1', s_page), ('sto1', s_stores), ('hou1', s_house), ('out1', s_out), ('end1', s_end)]
+         ('cha1', s_lamp), ('shi1', s_shill), ('pen1', s_wheel), ('gift1', s_page), ('sto1', s_stores), ('hou1', s_house), ('out1', s_out), ('kit1', s_kitchen), ('end1', s_end)]
 
 
 def draw(f):
@@ -3718,7 +3836,7 @@ def sound(m):
     m.score('tide', 0, at('par1'), .9)
     moods = [('lounge', 'par1', .9), ('office', 'run1', .9), ('clock', 'run5', .9), ('tension', 'run8', .8), ('noir', 'run11', .8), ('desert', 'low1', .5), ('carnival', 'cow1', .8), ('clock', 'riv1', .9),
              ('tension', 'hea1', .8), ('night', 'bra1', .7), ('tide', 'bra7', .8), ('dream', 'jar1', .8), ('deep', 'oil1', .7), ('time', 'tun1', .8), ('noir', 'cha1', .9), ('machine', 'shi6', .7), ('carnival', 'pen1', .9),
-             ('office', 'gift1', .9), ('fire', 'sto1', .8), ('earth', 'hou1', .6), ('tension', 'hou3', .7), ('tide', 'hou5', .8), ('dream', 'out1', .9), ('clock', 'out8', .8), ('tide', 'end1', .8), ('dream', 'end6', .6), ('lounge', 'end9', .5)]
+             ('office', 'gift1', .9), ('fire', 'sto1', .8), ('earth', 'hou1', .6), ('tension', 'hou3', .7), ('tide', 'hou5', .8), ('dream', 'out1', .9), ('clock', 'out8', .8), ('night', 'kit1', .6), ('tide', 'end1', .8), ('dream', 'end6', .6), ('lounge', 'end9', .5)]
     for (mood, a, energy), nxt in zip(moods, moods[1:] + [None]):
         m.score(mood, at(a), at(nxt[1]) if nxt else None, energy)
     # the first picture: a fall, a hammer, a price
@@ -3730,7 +3848,7 @@ def sound(m):
     for k, _ in SHOTS[1:]:
         m.fx(m.whoosh(.7, 250, 3600), at(k) - .35, .32)
     for k in ('open4', 'open6', 'par3', 'run2', 'run10', 'run11', 'low3', 'low7', 'cow2', 'cow6', 'cow7', 'riv2', 'riv4', 'hea6', 'hea7', 'bra3', 'bra6', 'bra7', 'jar3', 'jar7', 'oil4', 'oil5', 'tun6', 'tun7', 'tun9', 'cha4', 'cha5', 'cha6',
-              'shi4', 'shi6', 'shi9', 'pen4', 'pen6', 'pen7', 'pen10', 'gift2', 'gift4', 'gift6', 'sto6', 'hou2', 'hou4', 'hou5', 'hou6', 'hou7', 'out3', 'out5', 'out6', 'out8', 'out10', 'end2', 'end3', 'end6', 'end8', 'end9'):
+              'shi4', 'shi6', 'shi9', 'pen4', 'pen6', 'pen7', 'pen10', 'gift2', 'gift4', 'gift6', 'sto6', 'hou2', 'hou4', 'hou5', 'hou6', 'hou7', 'out3', 'out5', 'out6', 'out8', 'out10', 'kit2', 'kit3', 'kit4', 'kit5', 'end2', 'end3', 'end6', 'end8', 'end9'):
         m.fx(m.whoosh(.45, 500, 5000), at(k) - .2, .16)
     for n in range(9):                                                                 # the boards turn up
         m.fx(m.knock(210 - 9 * n), at('open6') + .35 + .2 * n, .5, -.6 + .15 * n)
@@ -3804,6 +3922,13 @@ def sound(m):
         m.fx(m.clank(420 + 60 * n), at('out10') + .45 + n * .98, .5, (-1) ** n * .3)
         m.fx(m.ping(76 + 4 * n, 1.6), at('out3') + 1.3 + n * .14, .26)
         m.fx(m.ping(74 + 4 * n, 1.8), at('end6') + 1.3 + n * .16, .24)
+    for n in range(5):                                                                        # plates, and every sentence is a coin
+        m.fx(m.clank(900 + 70 * (n % 3)), at('kit1') + .5 + n * .22, .10, (-1) ** n * .4)
+        m.fx(m.ping(83 + 3 * (n % 2), .7), at('kit2') + .55 + n * .55, .26, (-1) ** n * .5)
+    m.fx(m.groan(1.8, 70, 52), at('kit4') + .1, .6)
+    m.fx(m.knock(230), at('kit5') + 1.5, .9)
+    for n in range(3):
+        m.fx(m.ping(71 + 4 * n, 2.0), at('kit5') + 2.2 + n * .18, .26)
     m.fx(m.bell(2.4, 587), at('end7') + 2.2, .3)
     m.fx(m.ping(69, 2.6), at('end8') + 2.1, .3)
     m.fx(m.knock(130), at('end9') + 1.5, .9)
