@@ -1404,7 +1404,7 @@ def s_heart(f, i0):
     i = f.i
     if i == N('hea1'):
         beat = max(0, math.sin(f.t * 8.5)) ** 3
-        f.view(0, 1.0, 84 + 6 * f.k(i, 0, 2), 560)
+        f.view(0, .1, 84 + 6 * f.k(i, 0, 2), 560)
         f.sky([(-8, '#2a0f24'), (0, '#7a2a3c'), (8, '#2a0f24')])
         with f.world() as p:
             A.rays(p, 0, .2, 16, f.t, '#ff8a6a', .09)
@@ -1628,8 +1628,8 @@ def s_brain(f, i0):
                     guest(p, 9.2, y - 2.6, 4.6, top=YOU, near=(10.4, y + 1.6), far=(8.2, y + .4))
                     water(p, f.t, 6.5, 13.5, .0 + .25 * sh * math.sin(f.t * 23), -3.4, speed=1 + 4 * sh, amp=.06 + .2 * sh, streaks=6, a=.55, n=30)
                 k4 = f.k(N('bra4'), .5, .6)                                                      # somebody takes it from above
-                hx, hy = mix(17, 11.5, eo(k4)), mix(7, 2.9, eo(k4)) + 1.6 * f.k(N('bra4'), 1.3, .5)
-                A.bill(p, 11.3, hy - .6 if f.since(N('bra4')) > 1.1 else 2.3, .5, 5)
+                hx, hy = mix(18, 13.0, eo(k4)), mix(7, 2.9, eo(k4)) + 1.6 * f.k(N('bra4'), 1.3, .5)
+                A.bill(p, 12.2, hy - .6 if f.since(N('bra4')) > 1.1 else 2.3, .5, 5)
                 p.line([(19, hy + 3.2), (hx + .4, hy + .3)], shade(SHE, .6), 1.25)
                 p.line([(19, hy + 3.2), (hx + .4, hy + .3)], SHE, 1.05)
                 p.disc(hx, hy, .62, A.SKIN2, edge=shade(A.SKIN2, .6), ew=.07)
@@ -1737,7 +1737,7 @@ def dawn(f):
     f.sky([(-16, '#5a8a9a'), (0, '#f8d8b8'), (8, '#e8a8a0'), (22, '#6a6a9a')])
 
 
-BIDS = np.sort(np.clip(np.random.default_rng(31).normal(6.7, 1.9, 46), 2.6, 11.2))
+BIDS = np.sort(np.clip(np.random.default_rng(31).normal(6.9, 2.0, 24), 2.8, 11.4))
 
 
 def scale_line(p, y=-3.2):
@@ -1866,13 +1866,13 @@ def s_jar(f, i0):
         with f.world() as p:
             water(p, f.t, -30, 30, -1.5, -14, speed=.8, amp=.06, streaks=70)
             p.line([(at(8), -6), (at(8), 4.6)], GOLD, .13, .9, dash=[.5, .35])
-            ink(p, 'WORTH $8', at(8), 4.9, .8, INK)
+            ink(p, 'WORTH $8', at(8) - .4, 3.7, .8, INK, align='r')
             for n, v in enumerate(BIDS):
                 near = abs(v - 8) < .55
                 last = n >= len(BIDS) - 1
                 x = at(v)
-                r_ = .36
-                y = -1.35 - .62 * (n % 3) + .09 * math.sin(f.t * 2 + n) + (2.9 * eo(f.k(N('jar8'), .6, .6)) if last and eight else 0)
+                r_ = .52
+                y = -1.45 - .8 * (n % 2) + .09 * math.sin(f.t * 2 + n) + (.75 * eo(f.k(N('jar8'), .6, .6)) if last and eight else 0)
                 tone = ALERT if last and eight else '#5fd08a' if near and not eight else '#c8d0c8'
                 with p.at(x, y, 7 * math.sin(f.t * 1.6 + n)):
                     p.poly([(-r_, 0), (r_, 0), (r_ * .5, 1.5 * r_ + .5), (-r_ * .5, 1.5 * r_ + .5)], tone, edge=INK, ew=.05)
@@ -1881,10 +1881,11 @@ def s_jar(f, i0):
                 x = at(BIDS[-1])
                 k = f.k(i, .8, .4)
                 p.lamp(x, 2, 4, (1, .3, .3), .5 * k)
-                p.poly(curve([(x - 1.1, 4.2), (x - .9, 3.0), (x, 2.4), (x + .9, 3.0), (x + 1.1, 4.2)], 7), BRASS, k, edge='#8a6420', ew=.08)                    # his cup
-                p.box(x - .18, 1.9, x + .18, 2.5, BRASS, k)
+                ink(p, 'TOO HIGH', x + 2.0, .2, 1.1, ALERT, k, align='l', edge=CREAM, ew=.07)
+                p.poly(curve([(x - 1.1, 3.6), (x - .9, 2.4), (x, 1.8), (x + .9, 2.4), (x + 1.1, 3.6)], 7), BRASS, k, edge='#8a6420', ew=.08)                    # his cup
+                p.box(x - .18, .9, x + .18, 1.9, BRASS, k)
                 for e in (-1, 1):
-                    p.line(curve([(x + e * 1.0, 4.0), (x + e * 1.6, 3.7), (x + e * .9, 3.0)], 6, False), BRASS, .16, k)
+                    p.line(curve([(x + e * 1.0, 3.4), (x + e * 1.6, 3.1), (x + e * .9, 2.4)], 6, False), BRASS, .16, k)
             else:
                 k = f.k(i, 1.1, .3)
                 p.disc(at(8), -1.4, 1.7, None, k, edge='#5fd08a', ew=.16)
@@ -1924,14 +1925,14 @@ def rig(p, x, y, s=1., t=0.):
 def s_oil(f, i0):
     i = f.i
     if i <= N('oil3'):
-        f.view(*f.track([(N('oil1'), (1.0, 2.6, 50)), (N('oil2'), (0, -11.5, 42)), (N('oil3'), (0, -9.5, 48))], 1.1), 560)
+        f.view(*f.track([(N('oil1'), (1.0, 2.6, 50)), (N('oil2'), (0, -11.5, 42)), (N('oil3'), (0, -12.7, 50))], 1.1), 560)
         f.sky([(-4, '#0a1a3a'), (1, '#3a4a86'), (7, '#7a5a8a'), (24, '#0b1233')], .7)
         with f.world() as p:
             p.disc(-12, 11, 1.7, '#fdf0d8')
             p.lamp(-12, 11, 7, (1, .9, .8), .3)
-            rig(p, 0, 3.6, .92, f.t)
+            rig(p, 0, 3.0, .76, f.t)
             water(p, f.t, -40, 40, 0, -9, speed=1.6, amp=.22, streaks=70, a=.93)
-            p.line([(.9, 3.2), (.9, -13.5 * f.k(N('oil2'), 0, 1.2) - 3)], '#c8b8a8', .22)
+            p.line([(.76, 2.6), (.76, -13.5 * f.k(N('oil2'), 0, 1.2) - 3)], '#c8b8a8', .22)
             if i == N('oil1'):                                                                # one sign after the other
                 for n in range(5):
                     k = f.k(i, .5 + .35 * n, .25)
@@ -2030,6 +2031,8 @@ def s_oil(f, i0):
             water(p, f.t, -30, 30, -1.5, -20, speed=1.4, amp=.14, streaks=70, a=.80)
             for n in range(12):
                 u = (f.t * .5 + n * .083) % 1
+                if y + 4.6 > -2.2:
+                    break
                 p.disc(.6 * math.sin(n * 2.3), mix(y + 5.2, -1.7, u), .10 + .08 * (n % 3), None, k * (1 - u) + .01, edge=FOAM, ew=.05)
         f.rain(90, 2.4, .09, '#ffd25a', 9, -1.2, -14, 14, .95, seed=5, slant=.08)
         f.rain(70, 2.0, .09, '#ff6b4f', 9, -1.2, -14, 14, .95, seed=6, slant=-.06)
@@ -2180,8 +2183,6 @@ def s_tuna(f, i0):
                 with p.clip(fish):
                     for q in range(5):
                         p.line([(x - 1.3 + .6 * q, -.2), (x - .8 + .6 * q, 1.3)], '#ffe0dc', .07, .75)
-            for q in (0, .3):
-                p.line([(5.2, 3.4 + q), (-2.4 + 1.2 * math.sin(f.t), 1.75 + q * .4)], '#8a4a2c', .15)
             k = eo(f.k(i, 2.2, .35))
             with p.at(0, 3.5 + .1 * math.sin(f.t * 2), -3):
                 p.box(-3.4, -.75, 3.4, .95, CREAM, k, edge=ALERT, ew=.12, r=.15)
@@ -2228,7 +2229,7 @@ def s_tuna(f, i0):
         f.bloom(.35, 218)
         f.big(i, 'THE FRONT PAGE', 130, 105, GOLD, delay=1.5)
     else:
-        f.view(0, 3.0, 82 + 2 * f.since(i), 560)
+        f.view(0, 4.7, 78 + 2 * f.since(i), 560)
         f.sky([(-20, '#03191c'), (10, '#0b2b2c')])
         f.art(A.hall_wall(False), 6.5)
         with f.world() as p:
@@ -2247,7 +2248,823 @@ def s_tuna(f, i0):
         f.big(i, 'WHAT ARE YOU BUYING?', 150, 105, WHITE, delay=.9)
 
 
-SHOTS = [('open1', s_open), ('par1', s_party), ('run1', s_run), ('mot1', s_motive), ('low1', s_low), ('cow1', s_cows), ('riv1', s_rival), ('hea1', s_heart), ('bra1', s_brain), ('jar1', s_jar), ('oil1', s_oil), ('tun1', s_tuna), ('cha1', s_open)]
+# --- the bidder who is a lamp ----------------------------------------------------------------------------------------------------
+def dim_hall(f, a=.4, shift=0.):
+    f.sky([(-20, '#03191c'), (10, '#0b2b2c')])
+    f.art(A.hall_wall(False), shift)
+    with f.world() as p:
+        p.box(-70, -6, 70, 31, '#03191c', a)
+
+
+def arm_out(p, x0, y0, x1, y1, tone, n, k=1., s=1., skin=A.SKIN):
+    """Only an arm with a number."""
+    x, y = mix(x0, x1, k), mix(y0, y1, k)
+    p.line([(x0, y0), (x, y)], shade(tone, .5), .95 * s)
+    p.line([(x0, y0), (x, y)], tone, .78 * s)
+    an = math.atan2(y1 - y0, x1 - x0)
+    hx, hy = x + .45 * s * math.cos(an), y + .45 * s * math.sin(an)
+    p.disc(hx, hy, .46 * s, skin, edge=shade(skin, .6), ew=.05)
+    p.line([(hx, hy), (hx, hy + 1.3 * s)], '#c98a4e', .2 * s)
+    A.disc_paddle(p, hx, hy + 2.1 * s, 1.05 * s, n, tone)
+
+
+def s_lamp(f, i0):
+    i = f.i
+    if i == N('cha1'):
+        on = f.k(i, 2.0, .25)
+        f.view(0, 7.6, 62, 560)
+        dim_hall(f, mix(.72, .30, on))
+        with f.world() as p:
+            p.box(-40, -2, 40, .2, '#3c2a20')
+            A.held(p, -9.0, .2, 7.6, 7, YOU, .8 + .2 * math.sin(f.t * 5), r=1.1)
+            if on < .5:                                                            # a shadow that lifts its number
+                p.disc(6.5, 9.0, 4.4, '#dff2ff', .10)
+            A.chandelier(p, 6.5, 10.4, f.t, 1.5, mix(.05, 1, on), a=mix(.10, 1, on))
+            if on < .98:
+                A.held(p, 6.5, .2, 8.4, '?', '#0a1618', .85 + .15 * math.sin(f.t * 5 + 2), face=-1, r=1.2, skin='#0a1618', hair='#0a1618', a=1 - on)
+            if on > .1:
+                arm_out(p, 3.0, 6.0, -.6, 7.6 + .5 * math.sin(f.t * 5), BRASS, 0, on, 1.1, '#dff6ff')
+        f.bloom(.6, 180)
+        f.big(i, 'A LAMP?', 160, 150, GOLD, delay=2.1)
+    elif i in (N('cha2'), N('cha3')):
+        up = f.k(N('cha3'), 0, .9)
+        f.view(*f.track([(N('cha2'), (-1, 4.6, 54)), (N('cha3'), (7.5, 12.2, 74))], 1.0), 560)
+        dim_hall(f, .28)
+        with f.world() as p:
+            p.box(-60, -6, 60, .1, '#7a4a2c', edge=DARKWOOD, ew=.1)
+            A.chandelier(p, 8.5, 14.6, f.t, 1.25, 1)
+            for x in (-17.5,):
+                A.chandelier(p, x, 17.5, f.t, .9, .7)
+            p.box(-17.2, 0, -8.2, 1.0, '#8a5228', edge=DARKWOOD, ew=.1)
+            A.rostrum(p, -15.5, 1.0, f.t, price='BID')
+            k = f.k(N('cha2'), .2, .35)
+            p.line([(-15.6, 5.7), (-13.6, 6.6 + 1.8 * up)], '#232a38', .5)
+            p.disc(-13.4, 6.7 + 1.85 * up, .24, A.SKIN)
+            for n in range(3):                                                             # the front rows are full, the last row is empty
+                someone(p, n + 3, -5.5 + 3.4 * n, .1, 5.5, sit=True, face=-1, dress=False, near=(-7.0 + 3.4 * n, 2.5), far=(-6.8 + 3.4 * n, 2.3))
+                A.chair(p, -5.5 + 3.4 * n, 0, 1.0, -1)
+            for n in range(4):
+                A.chair(p, 6.0 + 3.4 * n, 0, 1.0, -1, tone='#8a3a40')
+            p.lamp(11, 2.5, 7, (1, .9, .6), .3 * (1 - up))
+            A.say(p, -8.2, 9.9, 'NEW BID!', k, 1.5, tail=(-2.2, -1))
+            if i == N('cha2'):
+                q = f.k(i, .9, .6)
+                pts = [(mix(-12.8, 11, u), 6.7 + 2.2 * math.sin(math.pi * u) - 3.2 * u) for u in np.linspace(0, q, 16)]
+                p.line(pts, GOLD, .18, .9, dash=[.6, .4])
+                ink(p, '?', 11.3, 4.2, 2.6, GOLD, f.k(i, 1.7, .25), edge=INK, ew=.05)
+            else:
+                pts = [(mix(-12.8, 6.2, u), 8.6 + 2.6 * u) for u in np.linspace(0, f.k(i, .1, .6), 12)]
+                p.line(pts, GOLD, .18, .9, dash=[.6, .4])
+                for n in range(8):
+                    u = (f.t * .9 + n * .31) % 1
+                    an = n * .785
+                    p.line([(8.5 + 6.4 * math.cos(an), 13.0 + 4.2 * math.sin(an)), (8.5 + (6.9 + u) * math.cos(an), 13.0 + (4.6 + u) * math.sin(an))], '#fff0c0', .14, 1 - u)
+        f.bloom(.6, 182)
+        f.big(N('cha2'), 'WHO BID?', 165, 135, WHITE, delay=1.6)
+    elif i == N('cha4'):
+        f.view(0, 0, 76 + 2 * f.since(i), 560)
+        f.sky([(-8, '#04282b'), (0, '#12625a'), (8, '#04282b')])
+        with f.world() as p:
+            A.rays(p, -5.5, 1.5, 18, f.t, '#ffd98a', .09)
+            A.chandelier(p, -6.0, 1.6, f.t, .92, 1)
+            with p.at(4.6, -.4, 2 + math.sin(f.t)):
+                A.card(p, 0, 0, 9.8, 7.0, '#fffdf2', '#b8a888')
+                p.box(-4.9, 2.1, 4.9, 3.5, EMERALD)
+                ink(p, 'BIDDER REGISTER', 0, 2.4, .95, CREAM, fit=9)
+                for n, (k_, v, tone) in enumerate((('NUMBER', '0', INK), ('NAME', 'NOBODY', ALERT), ('SEAT', 'THE CEILING', INK))):
+                    y = .85 - 1.5 * n
+                    ink(p, k_, -4.3, y - .2, .72, '#8a8470', align='l')
+                    ink(p, v, -1.3, y - .3, 1.05, tone, f.k(i, .5 + .55 * n, .2), align='l', fit=5.8)
+                    p.line([(-4.4, y - .6), (4.4, y - .6)], '#d8ccb0', .05)
+        f.bloom(.45, 205)
+        f.big(i, 'A BID FROM NOBODY', 150, 120, GOLD, delay=1.9)
+    elif i == N('cha5'):
+        f.view(0, 0, 62, 560)
+        f.sky([(-9, '#04282b'), (0, '#0f5650'), (9, '#04282b')])
+        k = f.k(i, .2, .3)
+        level = -4.2 + 5.6 * min(1, int(f.since(i, .8) * 2.2) / 6) if f.since(i) > .8 else -4.2
+        with f.world() as p:
+            A.rays(p, 0, 0, 20, f.t, '#5fd0c0', .05)
+            p.box(-3.4, -4.9, 3.4, 4.8, '#041c1e', edge=BRASS, ew=.2, r=.2)                       # the price as a water level
+            with p.clip([(-3.2, -4.7), (3.2, -4.7), (3.2, 4.6), (-3.2, 4.6)]):
+                water(p, f.t, -3.2, 3.2, level, -4.7, speed=2, amp=.1, streaks=12, n=30)
+            p.line([(-4.6, 1.9), (4.6, 1.9)], ALERT, .2, k, dash=[.7, .35])
+            p.box(-13.6, 1.1, -4.8, 2.7, ALERT, k, r=.2)
+            ink(p, 'SECRET MINIMUM', -9.2, 1.45, 1.05, CREAM, k, fit=8)
+            for s_ in (-1, 1):                                                                     # curtains around the secret
+                for n in range(3):
+                    p.poly(curve([(s_ * (4.9 + .8 * n), 4.9), (s_ * (5.6 + .8 * n), 4.9), (s_ * (5.5 + .8 * n), 3.6), (s_ * (4.8 + .8 * n), 3.6)], 5), '#5a2a4a', .0)
+            for n in range(6):                                                                       # every step comes from the lamp
+                q = f.k(i, .8 + .455 * n, .25)
+                y = -4.2 + 5.6 * (n + 1) / 6
+                if q > 0:
+                    A.disc_paddle(p, mix(11.5, 4.7 + .0 * n, eo(q)), mix(4.2, y, eo(q)), .62, 0, BRASS, 0, 1)
+            A.chandelier(p, 10.6, 3.0, f.t, .55, 1)
+        f.bloom(.45, 200)
+        f.big(i, 'LEGAL, UP TO HERE', 150, 115, WHITE, delay=1.6)
+    else:
+        f.view(0, 0, 66, 560)
+        f.sky([(-9, '#16203c'), (0, '#3a5484'), (9, '#16203c')])
+        with f.world() as p:
+            r = np.random.default_rng(6)
+            for n in range(26):                                                                       # the city at night
+                x, h = -18 + 1.45 * n, 3 + 7.5 * r.random()
+                p.box(x, -12, x + 1.35, -4.8 + h, '#0e1830')
+                for q in range(int(h * 1.3)):
+                    if r.random() < .6:
+                        p.box(x + .3, -4.6 + .75 * q, x + .65, -4.3 + .75 * q, '#ffd98a', .8)
+            fall = f.k(i, 1.0, .9)
+            with p.at(-4.2, .1 - 13 * fall ** 2, -4 - 34 * fall):
+                A.card(p, 0, 0, 6.6, 7.6, CREAM, '#b8a888')
+                ink(p, 'THE RULE', 0, 2.2, 1.3, INK, fit=5.6)
+                for n in range(4):
+                    p.line([(-2.5, 1.2 - .75 * n), (2.5 - (n == 3) * 1.6, 1.2 - .75 * n)], '#b8a888', .2)
+                p.disc(1.7, -2.5, .8, ALERT)
+            k = f.k(i, 2.7, .4)
+            for n in range(2):
+                x = 3.4 + 7.2 * n
+                p.poly([(x - 2.9, 1.6), (x, 3.3), (x + 2.9, 1.6)], '#f0e4c8', k, edge='#8a7a56', ew=.1)
+                p.box(x - 2.7, -4.6, x + 2.7, 1.5, '#e4d6b4', k, edge='#8a7a56', ew=.1)
+                for q in (-1.9, -.65, .65, 1.9):
+                    p.box(x + q - .3, -4.2, x + q + .3, 1.3, '#fffaf0', k, edge='#b8a888', ew=.05)
+                p.box(x - 2.2, -2.5, x + 2.2, -.8, EMERALD, k, edge=BRASS, ew=.1)
+                ink(p, 'NO CHANGE', x, -2.1, .95, CREAM, k, fit=3.9)
+        f.bloom(.4, 205)
+        f.big(i, '2022: RULE GONE', 150, 125, WHITE, delay=.9)
+
+
+def strings(p, x, y0, y1):
+    p.line([(x, y0), (x, y1)], '#f3e0b0', .06, .85)
+
+
+def s_shill(f, i0):
+    i = f.i
+    if i == N('shi1'):
+        f.view(0, mix(3.9, 7.4, f.k(i, 0, 2)), 60, 560)
+        dim_hall(f, .5)
+        with f.world() as p:
+            p.box(-40, -6, 40, 0, '#3c2a20')
+            p.box(-40, 12.2, 40, 20, '#14100e')                                     # the loft above the ceiling
+            p.box(-40, 11.8, 40, 12.3, WOOD, edge=DARKWOOD, ew=.1)
+            for n in range(7):
+                x = -14.4 + 4.8 * n
+                pull = .6 * math.sin(f.t * 3 + n * 1.3)
+                A.chair(p, x, 0, 1.0, tone='#8a3a40')
+                strings(p, x, 12, 5.0 + pull)
+                p.line([(x, 5.0 + pull), (x, 3.4 + pull)], '#c98a4e', .17)
+                A.disc_paddle(p, x, 5.9 + pull, .95, 31 + 8 * n, '#8a9aa0')
+                p.disc(x, 12.9, .36, A.SKIN)
+                p.line([(x, 13.0), (x + .8, 15.0)], '#232a38', .6)
+        f.bloom(.5, 185)
+        f.big(i, 'EMPTY CHAIRS', 880, 120, RED, delay=.4)
+    elif i in (N('shi2'), N('shi3')):
+        k = eo(f.k(N('shi3'), .3, 1.0))
+        f.view(*f.track([(N('shi2'), (0, 4.9, 72)), (N('shi3'), (0, 5.2, 66))], .9), 560)
+        f.sky([(-8, '#1c100c'), (6, '#5a3220'), (16, '#2a1610')])
+        with f.world() as p:
+            p.box(-40, 0, 40, 18, p.shade(0, 16, 0, 0, [(0, '#3a2014'), (1, '#7a4a2c')]))
+            p.box(-40, -8, 40, 0, '#2a1610')
+            if k > 0:                                                                  # what is behind the cabinets
+                p.box(-13.5, .4, 13.5, 11.2, '#0c0808')
+                p.lamp(0, 6, 11, (1, .3, .25), .5 * k)
+                for n in range(5):
+                    x = -10.4 + 5.2 * n
+                    up = .5 + .5 * math.sin(f.t * 4 + n * 1.7)
+                    guest(p, x, .5, 5.9, top='#3a2f38', legs='#1c1620', hair=('#2a1a14', '#8a8078', '#5a3018', '#141018', '#b9b0a4')[n], tie=ALERT, near=(x + .9, 5.4 + .9 * up), far=(x - .8, 2.8), skin=A.SKIN)
+                    p.line([(x + .9, 5.5 + .9 * up), (x + .95, 6.6 + .9 * up)], '#c98a4e', .16)
+                    A.disc_paddle(p, x + .95, 7.4 + .9 * up, .95, 52 + 9 * n, ALERT)
+            for s_ in (-1, 1):                                                             # the cabinets slide to the sides
+                dx = s_ * 12.5 * k
+                x0, x1 = sorted((dx, dx + s_ * 13.6))
+                p.box(x0, .3, x1, 11.4, WOOD, edge=DARKWOOD, ew=.16)
+                for c in range(2):
+                    cx = dx + s_ * (3.5 + 6.5 * c)
+                    for row in range(2):
+                        y = .9 + 5.2 * row
+                        p.box(cx - 2.8, y, cx + 2.8, y + 4.6, '#f4dca4', edge=DARKWOOD, ew=.14)
+                        p.lamp(cx, y + 3.6, 3, (1, .95, .7), .5)
+                        m = (c + 2 * row + (s_ > 0)) % 4
+                        if m == 0:                                                         # an old ball
+                            p.disc(cx, y + 1.7, 1.3, '#f4e8d0', edge='#a88a5a', ew=.08)
+                            for e in (-1, 1):
+                                p.line(curve([(cx + e * .95, y + 2.7), (cx + e * .45, y + 1.7), (cx + e * .95, y + .7)], 8, False), ALERT, .09)
+                        elif m == 1:                                                         # a bat
+                            p.line([(cx - 1.9, y + .8), (cx + 1.0, y + 3.0)], '#a8683a', .34)
+                            p.line([(cx - .2, y + 2.1), (cx + 1.7, y + 3.55)], '#a8683a', .62)
+                        elif m == 2:                                                         # a card of a player who never was
+                            p.box(cx - 1.1, y + .4, cx + 1.1, y + 3.7, '#f8f0dc', edge='#8a7a56', ew=.08)
+                            p.box(cx - .9, y + 1.1, cx + .9, y + 3.5, '#e88a4a')
+                            guest(p, cx, y + .6, 3.0, top='#dfe8ec', cap='#1f4a6a', hair='#2a1a14')
+                            p.box(cx - .9, y + .55, cx + .9, y + 1.1, '#1f4a6a')
+                        else:                                                                # a cap
+                            p.poly(curve([(cx - 1.3, y + .9), (cx - 1.2, y + 2.3), (cx, y + 2.9), (cx + 1.1, y + 2.2), (cx + 1.2, y + .9)], 7), '#1f4a6a', edge='#0c2236', ew=.08)
+                            p.poly(curve([(cx + .9, y + 1.0), (cx + 2.4, y + .8), (cx + 2.3, y + .5), (cx + .6, y + .7)], 6), '#163650')
+                        p.box(cx - 2.7, y + .1, cx + 2.7, y + .4, '#c9854a')
+        f.bloom(.45, 195)
+        f.big(N('shi2'), 'OLD TREASURES', 150, 120, GOLD, delay=1.0)
+        if i == N('shi3'):
+            f.hud('FAKE BIDS', '2002-2009', 'SEVEN YEARS', colour=RED)
+    elif i == N('shi4'):
+        f.view(0, 0, 78 + 2 * f.since(i), 560)
+        f.sky([(-8, '#1c100c'), (0, '#7a4a2c'), (8, '#1c100c')])
+        k = f.k(i, 1.25, .18)
+        with f.world() as p:
+            with p.at(0, 0, -3 + math.sin(f.t) + 2 * k):
+                A.card(p, 0, 0, 12.5, 7.2, '#fffdf2', '#b8a888')
+                ink(p, 'SALE No. 418', -5.5, 2.1, 1.1, INK, align='l')
+                p.disc(3.9, 1.0, 1.35, '#f4e8d0', edge='#a88a5a', ew=.08)
+                for e in (-1, 1):
+                    p.line(curve([(3.9 + e * 1.0, 2.0), (3.9 + e * .5, 1.0), (3.9 + e * 1.0, 0)], 8, False), ALERT, .09)
+                for n in range(3):
+                    p.line([(-5.4, .9 - .8 * n), (.9 - .9 * n, .9 - .8 * n)], '#c9bfa8', .24)
+                ink(p, 'WINNER: OUR OWN PEOPLE', -5.5, -2.7, .95, '#8a8470', align='l', fit=10.5)
+                if k > 0:
+                    with p.at(0, -.1, 12, mix(1.8, 1, k)):
+                        p.box(-5.3, -1.35, 5.3, 1.35, None, k, edge=ALERT, ew=.3, r=.2)
+                        ink(p, 'CANCELED', 0, -.95, 2.3, ALERT, k, fit=9.6)
+        f.shake(9 * max(0, 1 - f.since(i, 1.4) * 4) * (k > .9))
+        f.bloom(.35, 215)
+        f.big(i, 'IF THE FAKE WINS', 130, 110, WHITE, delay=.2)
+    elif i == N('shi5'):
+        f.view(0, 4.2, 74, 560)
+        f.sky([(-8, '#0c1014'), (5, '#2c3640'), (14, '#0c1014')])
+        with f.world() as p:
+            p.box(-40, 0, 40, 12, p.shade(0, 12, 0, 0, [(0, '#3a4650'), (1, '#5a6872')]))
+            for y in np.arange(0, 12, 1.5):
+                for x in np.arange(-20 + (1.5 if int(y / 1.5) % 2 else 0), 20, 3):
+                    p.box(x, y, x + 2.9, y + 1.4, None, edge='#2a343c', ew=.06)
+            p.box(-40, -8, 40, 0, '#1a2026')
+            p.poly([(6.5, 9), (9.5, 9), (4.5, 0), (-3.5, 0)], '#dff2ff', .14)
+            p.box(6.4, 7.0, 9.6, 9.4, '#8fb8d0', edge='#1a2026', ew=.2)
+            guest(p, 1.2, .9, 5.9, top='#c9864a', legs='#a86a34', hair='#c8c0b4', sit=True, lean=7, near=(2.7, 2.3), far=(2.5, 2.2))
+            p.box(-1.5, 1.2, 4.4, 1.9, '#4a5660', edge='#1a2026', ew=.08)
+            n_ = int(20 * f.k(i, .9, 1.4))                                                    # one stroke a month
+            for n in range(n_):
+                g, c = divmod(n, 5)
+                x, y = -11.3 + 2.3 * (g % 2), 7.2 - 2.1 * (g // 2)
+                if c < 4:
+                    p.line([(x + .36 * c, y), (x + .36 * c + .05, y + 1.4)], CREAM, .11)
+                else:
+                    p.line([(x - .25, y + .2), (x + 1.4, y + 1.2)], CREAM, .11)
+            slam = mix(-30, 0, eo(f.k(i, .1, .5)))
+            for q in np.arange(-13, 14, 1.35):                                                 # the door closes
+                p.line([(q + slam, 0), (q + slam, 12)], '#8a98a4', .30)
+                p.line([(q + slam - .07, 0), (q + slam - .07, 12)], '#c8d4dc', .07)
+            p.box(-14 + slam, 5.6, 14 + slam, 6.1, '#8a98a4')
+        f.bloom(.4, 200)
+        f.big(i, '20 MONTHS', 150, 140, RED, delay=1.0)
+    elif i == N('shi6'):
+        f.view(-2.2, .4, 72 + 2 * f.since(i), 560)
+        f.sky([(-8, '#0a1030'), (0, '#26306a'), (8, '#0a1030')])
+        with f.world() as p:
+            A.rays(p, 0, 0, 18, f.t, '#8fa8ff', .06)
+            p.box(-20, -12, 20, -4.2, '#0a1030')
+            p.poly([(-8.2, -4.9), (8.2, -4.9), (6.4, -3.7), (-6.4, -3.7)], '#8a98b8', edge='#3a4670', ew=.1)
+            p.box(-6.4, -3.7, 6.4, 3.6, '#1a2040', edge='#8a98b8', ew=.22, r=.3)
+            p.box(-5.9, -3.2, 5.9, 3.1, '#0c1230')
+            for n in range(9):                                                                       # lines of code
+                w = 1.2 + 3.6 * ((n * .618) % 1)
+                y = 2.5 - .62 * ((n + f.t * 1.4) % 9)
+                p.line([(-5.3, y), (-5.3 + w, y)], ('#5fd0c0', '#8fa8ff', '#ffb03a')[n % 3], .17, .8)
+            up = .5 + .5 * math.sin(f.t * 5)
+            pts = [(2.6, -2.9), (4.4, .6), (2.4, 2.8 + .8 * up)]                                          # an arm grows out of it
+            p.line(pts, '#3a4670', .95)
+            p.line(pts, '#c8d4f0', .7)
+            for q in pts:
+                p.disc(*q, .6, '#8a98b8', edge='#3a4670', ew=.12)
+                p.disc(*q, .2, ALERT)
+            p.line([(2.4, 3.0 + .8 * up), (2.4, 4.0 + .8 * up)], '#c98a4e', .18)
+            A.disc_paddle(p, 2.4, 4.6 + .8 * up, 1.05, 99, '#5a6ae0')
+        f.bloom(.5, 190)
+        f.s.text('NO HANDS', 330, 400, 120, WHITE, f.k(i, 1.0, .2), fit=520)
+        f.s.text('AT ALL', 330, 530, 120, GOLD, f.k(i, 1.25, .2), fit=520)
+    elif i in (N('shi7'), N('shi8')):
+        eight = i == N('shi8')
+        t7 = f.since(N('shi7'))
+        f.view(*f.track([(N('shi7'), (0, 3.6, 58)), (N('shi8'), (0, 4.4, 66))], .9), 560)
+        f.sky([(-8, '#10162e'), (4, '#3a4a80'), (14, '#10162e')])
+        with f.world() as p:
+            p.box(-40, -10, 40, 0, '#1a2240')
+            p.line([(-40, -2.4), (40, -2.4)], '#ffd25a', .14, .7, dash=[2, 1.4])
+            for x in np.arange(-21, 24, 7.0):
+                p.line([(x, 0), (x, 12.5)], '#26305a', .35)
+                p.lamp(x, 12.3, 4, (.8, .88, 1), .5)
+            if not eight:
+                for n in range(6):                                                             # used cars, one after the other
+                    x = (n * 9.2 - f.t * 2.2) % 55.2 - 27.6
+                    tone = ('#8a9ab0', '#c9574a', '#3f8f86', '#d8b04a', '#7a6ab0', '#dfe4ea')[n]
+                    p.poly(curve([(x - 3.6, .6), (x - 3.7, 1.7), (x - 2.3, 2.1), (x - 1.3, 3.2), (x + 1.2, 3.2), (x + 2.2, 2.1), (x + 3.6, 1.7), (x + 3.7, .6)], 6), tone, edge=shade(tone, .45), ew=.09)
+                    p.poly([(x - 1.9, 2.15), (x - 1.1, 2.95), (x - .1, 2.95), (x - .1, 2.15)], '#dff2ff', .85)
+                    p.poly([(x + .15, 2.15), (x + .15, 2.95), (x + 1.0, 2.95), (x + 1.8, 2.15)], '#dff2ff', .85)
+                    for q in (-2.2, 2.2):
+                        p.disc(x + q, .65, .68, '#14182a')
+                        p.disc(x + q, .65, .32, '#8a98b0')
+                    jump = int(t7 * 1.6 + n * .4)
+                    p.box(x - 1.9, 4.0, x + 1.9, 5.6, CREAM, edge='#3a4670', ew=.08, r=.15)
+                    ink(p, f'${6000 + 100 * ((n * 7) % 13) + 200 * jump:,}', x, 4.35, 1.1, ALERT if (t7 * 1.6 + n * .4) % 1 < .3 else INK, fit=3.4)
+                p.box(-3.2, 7.4, 3.2, 9.9, '#1a2040', edge='#8fa8ff', ew=.16, r=.25)               # the program that ticks
+                ink(p, f'+$200', 0, 7.9, 1.5, '#8fa8ff' if (t7 * 1.6) % 1 > .3 else ALERT)
+                for n in range(5):
+                    p.line([(-2.4 + 1.2 * n, 7.3), (-12 + 6 * n, 5.8)], '#8fa8ff', .09, .35 + .6 * ((t7 * 1.6) % 1 < .3))
+            else:
+                for n in range(4):                                                               # borrowed names in front of one machine
+                    x = -11.0 + 7.3 * n
+                    hop = .22 * math.sin(f.t * 3 + n * 1.4)
+                    k = eo(f.k(i, .2 + .28 * n, .35))
+                    pts = [(0, 1.0), (x * .55, .4 + .5 * abs(n - 1.5)), (x, 2.6 + hop)]
+                    p.line(curve(pts, 9, False), '#8a98b8', .55)
+                    p.disc(x, 5.0 + hop, 1.9 * k, '#e8c8a8', edge='#8a5a3a', ew=.1, squash=1.12)               # a mask
+                    for e in (-1, 1):
+                        p.disc(x + e * .68, 5.3 + hop, .3 * k, '#10162e', squash=.7)
+                    p.line(curve([(x - .7 * k, 4.2 + hop), (x, 3.95 + hop), (x + .7 * k, 4.2 + hop)], 6, False), '#8a3a34', .16)
+                    p.box(x - 2.6, 1.9 + hop, x + 2.6, 3.1 + hop, CREAM, k, edge='#3a4670', ew=.08, r=.12)
+                    ink(p, ('A DEALER', 'B MOTORS', 'C AUTOS', 'D CARS')[n], x, 2.15 + hop, .8, INK, k, fit=4.7)
+                p.box(-2.6, -1.6, 2.6, 1.6, '#1a2040', edge='#8fa8ff', ew=.18, r=.3)
+                for e in (-1, 1):
+                    p.disc(e * .9, .3, .34, ALERT, .6 + .4 * math.sin(f.t * 6))
+                p.line([(-1.2, -.7), (1.2, -.7)], '#8fa8ff', .16)
+        f.bloom(.5, 190)
+        f.big(N('shi7'), 'RAISED BY SOFTWARE', 130, 110, WHITE, delay=1.6)
+        f.big(N('shi8'), 'BORROWED NAMES', 135, 120, RED, delay=.6)
+    else:
+        f.view(0, 0, 70 + 1.5 * f.since(i), 560)
+        f.sky([(-9, '#14202c'), (0, '#3f5a70'), (9, '#14202c')])
+        hit = ss(1 - abs(f.since(i, 2.5)) / .22)
+        with f.world() as p:
+            A.rays(p, 0, -1, 20, f.t, '#dff2ff', .06)
+            p.box(-20, -20, 20, -4.4, '#14202c')
+            p.box(-6.6, -4.4, 2.6, -3.4, WOOD, edge=DARKWOOD, ew=.12, r=.15)
+            k = f.k(i, .9, .9)
+            for n in range(int(24 * k)):
+                money(p, -2.0, -3.4 + .62 * (n // 4) + 0 * n, 4, 4, .95) if n % 4 == 0 else None
+            with p.at(7.4, -1.3, mix(-46, 4, hit)):                                                       # a judge's hammer
+                p.line([(0, 0), (-5.4, 0)], '#8a4a2c', .55)
+                p.box(-6.9, -1.5, -4.6, 1.5, WOOD, edge=DARKWOOD, ew=.14, r=.2)
+                for q in (-.9, .9):
+                    p.box(-7.0, q - .16, -4.5, q + .16, BRASS)
+        f.shake(10 * hit)
+        f.bloom(.4, 205)
+        f.big(i, 'MORE THAN $3 MILLION', 150, 115, GOLD, 'JANUARY 2026', delay=1.5)
+
+
+# --- a river that runs in a circle ----------------------------------------------------------------------------------------------------
+def ring(p, f, r0, r1, speed=.5, n=70, seed=3, x=0., y=0.):
+    """A round canal from above."""
+    p.disc(x, y, r1 + .5, '#e8d8a8', edge='#8a7a4a', ew=.12)
+    p.disc(x, y, r1, '#1c8a7e')
+    p.disc(x, y, (r0 + r1) / 2 + .6, '#24a594', .7)
+    r = np.random.default_rng(seed)
+    for u, v, e in r.random((n, 3)):
+        q, an = r0 + .3 + (r1 - r0 - .6) * v, 2 * math.pi * u - f.t * speed * (1.2 - .4 * v)
+        p.line([(x + q * math.cos(an - d), y + q * math.sin(an - d)) for d in np.linspace(0, .10 + .18 * e, 5)], FOAM, .07, .5)
+    p.disc(x, y, r0, '#3f8a5c', edge='#e8d8a8', ew=.4)
+
+
+def top_boat(p, x, y, turn, tones, s=1., a=1.):
+    with p.at(x, y, turn, s):
+        p.poly(curve([(-1.5, 0), (-.5, .72), (1.7, 0), (-.5, -.72)], 7), WOOD, a, edge=DARKWOOD, ew=.1)
+        for q, tone in zip((-.55, .45), tones):
+            p.disc(q, 0, .36, tone, a, edge=CREAM, ew=.07)
+
+
+def coin(p, x, y, r=.5, a=1., word='$'):
+    p.disc(x, y, r, BRASS, a, edge='#8a6420', ew=r * .14)
+    ink(p, word, x, y - r * .5, r * 1.25, '#6a4a14', a, fit=r * 1.5)
+
+
+def s_wheel(f, i0):
+    i = f.i
+    if i in (N('pen1'), N('pen2'), N('pen3')):
+        f.view(*f.track([(N('pen1'), (0, 0, 54)), (N('pen2'), (-5.2, -3.4, 92)), (N('pen3'), (0, .2, 66))], 1.0), 540)
+        f.sky([(-12, '#2f6a4a'), (0, '#3f8a5c'), (12, '#2f6a4a')])
+        with f.world() as p:
+            r = np.random.default_rng(3)
+            for u, v, e in r.random((50, 3)):
+                q, an = 9.6 + 9 * u, 6.283 * v
+                p.disc(q * math.cos(an), q * math.sin(an), .5 + .5 * e, ('#2f7a4a', '#4a9a60', '#26683f')[int(e * 3)], .9)
+            ring(p, f, 3.7, 7.9, .55)
+            spd = f.t * .42
+            for n in range(6):
+                an = 2 * math.pi * n / 6 - spd
+                q = 5.8 + .7 * math.sin(n * 2.4)
+                tones = (SHE, YOU) if n == 4 else (A.LOOKS[n][0], A.LOOKS[n + 3][0])
+                top_boat(p, q * math.cos(an), q * math.sin(an), math.degrees(an) - 90, tones, .82)
+                if i == N('pen2'):                                                       # every stroke throws a coin into the middle
+                    u = (f.t * .8 + n * .37) % 1
+                    w = mix(q, 1.6, u)
+                    coin(p, w * math.cos(an), w * math.sin(an) + .9 * math.sin(math.pi * u), .36, min(1, 5 * (1 - u)))
+            if i == N('pen3'):
+                u = (f.since(i) * .55) % 1
+                back = cl(u * 5) * (u < .5)
+                A.face_clock(p, 0, 0, 2.9, .12 + (.55 * (1 - ss((u - .2) / .8)) if u > .0 else 0), ALERT)
+                k = math.sin(math.pi * cl(u * 2.2))
+                ink(p, '+ SECONDS', 0, 3.25, 1.05, GOLD, k, edge=INK, ew=.07)
+                ink(p, '+ CENTS', 0, -4.25, 1.05, '#8fffb0', k, edge=INK, ew=.07)
+            else:
+                p.disc(0, 0, 2.5, '#2a6a48')
+                for n in range(28):
+                    an, q = n * 2.4, .38 * math.sqrt(n) * 1.1
+                    coin(p, q * math.cos(an), q * math.sin(an), .42)
+        f.bloom(.35, 212)
+        f.big(N('pen1'), 'IT NEVER ENDS', 150, 130, WHITE, delay=.9)
+        f.big(N('pen2'), '75 CENTS A STROKE', 150, 120, GOLD, delay=1.4)
+    elif i in (N('pen4'), N('pen5')):
+        t = f.since(N('pen5'))
+        f.view(0, 0, 72, 560)
+        f.sky([(-8, '#04282b'), (0, '#0f5650'), (8, '#04282b')])
+        four = i == N('pen4')
+        left = max(0, 1 - f.since(i) / 1.7) * .34 if four else 0
+        saves = (.75, 1.45, 2.1)
+        secs = 10
+        if not four:
+            last = max([q for q in saves if t >= q] or [-9])
+            secs = max(1, 9 - int((t - last) * 12)) if last > 0 else max(1, 3 - int(t * 4))
+            left = secs / 15
+        with f.world() as p:
+            A.rays(p, 0, .2, 18, f.t, '#ff8a6a' if secs < 3 or four else '#5fd0c0', .07)
+            A.face_clock(p, 0, .2, 4.2, left, ALERT)
+            if four and f.since(i) > 1.7:
+                k = eo(f.k(i, 1.7, .3))
+                arm_out(p, 12, -6.5, 7.6, -1.4, YOU, 7, k, 1.25)
+            if not four:
+                for n, q in enumerate(saves):                                                   # the next one always comes
+                    k = eo(cl((t - q + .22) / .22))
+                    if k > 0:
+                        s_ = (1, -1, 1)[n]
+                        arm_out(p, s_ * 15, -7 + 2.5 * n, s_ * 7.4, (-3.4, -.6, 1.6)[n], A.LOOKS[(2, 4, 5)[n]][0], (34, 58, 12)[n], k, 1.15)
+        sx, sy = f.px(0, -5.6)
+        f.s.text('0:00' if four and f.since(i) > 1.7 else f'0:{max(1, 4 - int(f.since(i) * 2.2)) if four else secs:02d}', sx, sy + 20, 110, RED if four else WHITE, 1)
+        f.bloom(.45, 200)
+        f.big(N('pen4'), 'THE LAST ONE WINS', 145, 110, WHITE, delay=1.6)
+        f.big(N('pen5'), 'ONE MORE HAND', 145, 110, GOLD, delay=.7)
+    elif i == N('pen6'):
+        k = f.k(i, 0, 2.8)
+        f.view(0, 0, mix(52, 15, k), 560)
+        f.sky([(-40, '#2f6a4a'), (0, '#3f8a5c'), (40, '#2f6a4a')])
+        with f.world() as p:
+            for gx in range(-4, 5):
+                for gy in range(-2, 3):
+                    x, y = gx * 15.5 + (7.7 if gy % 2 else 0), gy * 13.4
+                    if abs(x) * f.z > 1100 or abs(y) * f.z > 640:
+                        continue
+                    ring(p, f, 2.9, 5.8, .8, 16, gx * 7 + gy + 60, x, y)
+                    p.disc(x, y, 1.6, BRASS)
+                    for n in range(4):
+                        an = n * 1.571 - f.t * .6 + gx
+                        top_boat(p, x + 4.3 * math.cos(an), y + 4.3 * math.sin(an), math.degrees(an) - 90, (A.LOOKS[(n + gx) % 10][0], A.LOOKS[(n * 3 + gy) % 10][0]), .7)
+        f.bloom(.3, 220)
+        f.big(i, '166,000 AUCTIONS', 160, 130, WHITE, delay=1.0, back=True)
+    elif i == N('pen7'):
+        f.view(0, 0, 64, 560)
+        f.sky([(-9, '#04282b'), (0, '#0f5650'), (9, '#04282b')])
+        with f.world() as p:
+            p.box(-30, -20, 30, -4.6, '#062022')
+            for s_, h, tone, word in ((-1, 5.0, '#8fb8c8', 'WORTH'), (1, 7.55, ALERT, 'PAID')):
+                x = 4.6 * s_
+                k = eo(f.k(i, .2 if s_ < 0 else .9, .8))
+                p.box(x - 2.5, -4.6, x + 2.5, -4.6 + h * k, p.shade(0, 3, 0, -4.6, [(0, tone), (1, shade(tone, .5))]), edge=CREAM, ew=.14)
+                ink(p, word, x, -4.1, 1.2, CREAM)
+            for n, q in enumerate((-11.6, 11.6)):                                                # things in boxes
+                p.box(q - 2.0, -4.6, q + 2.0, -1.2, '#c9a070', edge='#6a4a24', ew=.1)
+                p.box(q - .4, -4.6, q + .4, -1.2, '#e8cfa0')
+                p.box(q - 1.4, -1.2, q + 1.4, 1.0, '#a8c8c0' if n else '#d8b0a0', edge=INK, ew=.1)
+                p.box(q - .3, -1.2, q + .3, 1.0, ALERT)
+            k = f.k(i, 1.8, .3)
+            p.line([(2.1, .4), (8.6, .4)], CREAM, .12, k, dash=[.4, .3])
+            ink(p, '+51%', 9.0, 1.2, 1.9, GOLD, k, align='l', edge=INK, ew=.05)
+        f.bloom(.4, 205)
+        f.big(i, 'HALF MORE', 150, 130, WHITE, delay=1.0)
+    elif i in (N('pen8'), N('pen9')):
+        nine = i == N('pen9')
+        f.view(0, *f.track([(N('pen8'), (.6, 70)), (N('pen9'), (.3, 78))], .8), 560)
+        f.sky([(-8, '#14381f'), (0, '#3f8a5c'), (8, '#14381f')])
+        with f.world() as p:
+            A.rays(p, 0, 0, 20, f.t, '#c8ffd0', .07)
+            if not nine:
+                p.box(-20, -20, 20, -4.2, '#14281c')
+                p.box(-7, -4.2, 7, -3.4, WOOD, edge=DARKWOOD, ew=.1)
+                money(p, 0, -3.4, int(40 * f.k(i, .1, 1.0)), 8, 1.02)
+                post(p, 9.4, -4.2, 'FOR SALE', CREAM, INK, 4.6, .9)
+            else:
+                k = [eo(f.k(i, .3 + .5 * n, .35)) for n in range(3)]
+                A.bill(p, -6.2, 0, 1.15, -3 + math.sin(f.t), value='1', a=max(k[0], .01))
+                for n in range(2):
+                    A.bill(p, 6.4 + .5 * n, .9 - 2.2 * n, 1.15, 3 - 4 * n + math.sin(f.t + n), value='1', a=max(k[1 + n], .01), tone='#f0b8a8')
+                p.poly([(1.9, .9), (-.9, .9), (-.9, 1.6), (-2.4, 0), (-.9, -1.6), (-.9, -.9), (1.9, -.9)], GOLD, edge=INK, ew=.1)
+                ink(p, 'YOU GET', -6.2, -3.1, 1.2, CREAM)
+                ink(p, 'PEOPLE PAID', 6.6, -3.9, 1.2, CREAM)
+        f.bloom(.4, 205)
+        f.big(N('pen8'), 'PLAIN CASH', 160, 140, GREEN, delay=.8)
+        f.big(N('pen9'), '$2 FOR $1', 150, 150, RED, delay=.9)
+    else:                                                                                           # two people at the same exit
+        f.view(0, 3.0, 62, 560)
+        dim_hall(f, .45)
+        with f.world() as p:
+            water(p, f.t, -40, 40, -1.4, -14, speed=3, amp=.18, streaks=80)
+            out = f.k(i, .5, 1.4)
+            p.box(-14.5, -.9, -9.2, .1, '#c9854a', edge=DARKWOOD, ew=.1)                          # an exit for the one with three coins
+            post(p, -13.4, .1, 'EXIT', '#1f8a74', CREAM, 5.6, .9)
+            someone(p, 4, mix(-5.6, -11.6, out), mix(-.2, .1, out) + 1.0 * math.sin(math.pi * out), 5.5, face=-1, step=.6 * math.sin(f.t * 8) * (0 < out < 1))
+            A.boat(p, -4.2, -.25 + .1 * math.sin(f.t * 2), 1, f.t, 1, you=False, she=False, s=.62)
+            for n in range(3):
+                coin(p, -5.3 + .9 * n, 6.2, .42)
+            A.boat(p, 7.4, -.25 + .15 * math.sin(f.t * 2.4), 1.5 * math.sin(f.t * 1.8), f.t, 1.5, she=False)
+            for n in range(70):                                                                      # and the one with hundreds
+                c, row = n % 14, n // 14
+                coin(p, 2.6 + .74 * c, 5.6 + .8 * row, .36, cl(f.since(i, .6) * 3 - n * .03))
+            for n in range(5):                                                                          # his coins tie him to the boat
+                p.disc(9.0 + .1 * n, 4.9 - .55 * n, .28, None, edge='#8a98a0', ew=.12, squash=1.3 if n % 2 else .7)
+        f.bloom(.45, 195)
+        f.big(i, 'THE LONGER, THE HARDER', 150, 105, WHITE, delay=1.6)
+
+
+# --- on your own screen -----------------------------------------------------------------------------------------------------------------
+def phone(p, x, y, s=1., turn=0., tone='#fffdf6'):
+    with p.at(x, y, turn, s):
+        p.box(-3.1, -5.9, 3.1, 5.9, '#1c242c', edge='#0a0e12', ew=.14, r=.7)
+        p.box(-2.75, -5.35, 2.75, 5.35, tone, r=.35)
+        p.box(-.7, 5.45, .7, 5.65, '#3a464e', r=.1)
+
+
+def game_box(p, x, y, s=1., a=1.):
+    """A board game that is about getting rich. Not the real one."""
+    with p.at(x, y, 0, s):
+        p.box(-3.0, -2.2, 3.0, 2.2, '#3a7ac8', a, edge='#143a6a', ew=.12, r=.12)
+        p.poly([(-3, 1.0), (3, 1.9), (3, 2.1), (-3, 2.1)], '#5a9ae0', a)
+        ink(p, 'MONEY SMART', 0, .5, 1.15, CREAM, a, fit=5.2)
+        for n in range(8):
+            an = n * math.pi / 4
+            p.disc(1.35 * math.cos(an), -.85 + .75 * math.sin(an), .24, ('#ffd25a', '#8fcf98', ALERT, CREAM)[n % 4], a)
+        coin(p, 0, -.85, .42, a)
+
+
+def s_page(f, i0):
+    i = f.i
+    if i == N('gift1'):
+        f.view(0, 3.6, 78 + 1.5 * f.since(i), 560)
+        f.sky([(-6, '#2a2040'), (6, '#5a4a80'), (14, '#2a2040')])
+        with f.world() as p:
+            p.box(-30, 0, 30, 14, p.shade(0, 12, 0, 0, [(0, '#4a3f78'), (1, '#8a78b0')]))
+            p.box(-30, -8, 30, 0, '#3a2a4a')
+            p.box(-11.5, 5.4, -6.0, 10.4, '#1a2048', edge=CREAM, ew=.24)                       # a quiet evening
+            p.disc(-7.6, 9.0, .6, '#fdf0d8')
+            p.line([(9.6, 0), (9.6, 7.2)], DARKWOOD, .18)
+            p.poly([(8.3, 7.0), (10.9, 7.0), (10.3, 8.8), (8.9, 8.8)], '#ffe0a0', edge='#a8783a', ew=.06)
+            p.lamp(9.6, 6.9, 7, (1, .82, .5), .5)
+            p.box(-6.0, .5, 6.0, 2.4, '#3f7f9a', edge='#1a3a4a', ew=.12, r=.5)
+            p.box(-5.6, 2.0, 5.6, 5.6, '#4f97b4', edge='#1a3a4a', ew=.12, r=.9)
+            for e in (-1, 1):
+                p.box(e * 6.0 - .8, .3, e * 6.0 + .8, 3.9, '#3f7f9a', edge='#1a3a4a', ew=.12, r=.6)
+            guest(p, -.4, .55, 6.2, top=YOU, sit=True, lean=-4, near=(1.5, 3.7), far=(1.6, 3.5))
+            with p.at(1.85, 4.1, -14):
+                p.box(-.35, -.7, .35, .7, '#1c242c', r=.1)
+                p.box(-.28, -.58, .28, .58, '#bff4ea')
+            p.lamp(1.7, 4.2, 2.4, (.6, 1, .9), .6)
+            A.say(p, -3.9, 7.6, "I'M NOT LIKE THAT.", f.k(i, .3, .3), .95, tail=(1.6, -1))
+            lv = -1.9 + 1.6 * f.k(i, 1.4, 1.6)                                                     # and under the sofa...
+            water(p, f.t, -30, 30, lv, -9, speed=1.4, amp=.08, streaks=40, a=.85)
+        f.bloom(.5, 190)
+    elif i in (N('gift2'), N('gift3')):
+        f.view(0, 0, 66 + f.since(N('gift2')), 560)
+        f.sky([(-9, '#0f3a5a'), (0, '#3f8ab4'), (9, '#0f3a5a')])
+        k2, k3 = f.k(N('gift2'), 0, .5), f.k(N('gift3'), .2, .5)
+        with f.world() as p:
+            A.rays(p, 0, 0, 20, f.t, '#dff2ff', .06)
+            p.box(-12.6, -5.2, 12.6, 4.6, '#fffdf6', edge='#1c3a50', ew=.18, r=.35)
+            p.box(-12.6, 3.5, 12.6, 4.6, '#1c5a7a', r=.3)
+            for n in range(3):
+                p.disc(-11.8 + .75 * n, 4.05, .22, (ALERT, GOLD, '#5fd08a')[n])
+            x = mix(0, -6.2, k3)
+            game_box(p, x, -.2 + .1 * math.sin(f.t * 2), mix(1.25, 1.0, k3) * (.6 + .4 * eo(k2)))
+            if i == N('gift2'):
+                q = f.k(i, 1.0, .3)
+                with p.at(6.7, 1.9, 8 + 2 * math.sin(f.t * 3)):
+                    p.disc(0, 0, 1.75, ALERT, q)
+                    ink(p, '14 BIDS', 0, -.45, 1.1, CREAM, q, fit=3)
+                with p.at(-7.4, -2.4, -6):
+                    p.box(-2.1, -.75, 2.1, .85, GOLD, q, r=.2)
+                    ink(p, 'AUCTION', 0, -.4, 1.05, INK, q)
+            else:
+                for n, (word, sub, tone) in enumerate((('AUCTION', 'DAYS OF BIDDING', '#8a98a0'), ('FIXED PRICE', 'ONE CLICK', '#1f8a74'))):
+                    q = eo(f.k(i, .35 + .8 * n, .35))
+                    y = .9 - 3.6 * n
+                    p.box(.2, y - 1.3, 11.6, y + 1.5, tone, q, r=.3)
+                    ink(p, word, .9, y - .1, 1.35, CREAM, q, align='l')
+                    ink(p, sub, .9, y - .95, .62, CREAM, q, align='l', font='Fira Sans SemiBold')
+                    if n:
+                        g = f.k(i, 1.8, .2)
+                        p.poly([(9.6, y + .5), (9.6, y - 1.5), (10.1, y - 1.05), (10.5, y - 1.8), (10.9, y - 1.6), (10.5, y - .9), (11.1, y - .85)], '#ffffff', q, edge=INK, ew=.09)
+        f.bloom(.3, 225)
+        f.big(N('gift2'), 'A GAME ABOUT MONEY', 130, 110, WHITE, delay=.6)
+        f.big(N('gift3'), 'RIGHT NEXT TO IT', 130, 115, GREEN, delay=1.2)
+    elif i in (N('gift4'), N('gift5')):
+        five = i == N('gift5')
+        f.view(0, 0, 66, 560)
+        f.sky([(-9, '#0f2a44'), (0, '#2a6284'), (9, '#0f2a44')])
+        with f.world() as p:
+            for n in range(100):
+                c, row = n % 20, n // 20
+                x, y = -11.9 + 1.25 * c, 2.4 - 1.45 * row
+                over = n < 42
+                k = cl(f.since(N('gift4'), .2) * 3.2 - n * .028)
+                hot = over * cl(f.since(N('gift4'), .9) * 3 - n * .05)
+                tone = mix_hex('#8fb8c8', ALERT, hot)
+                off = five and n == 41
+                q = eo(f.k(N('gift5'), 1.3, .6)) if off else 0
+                if five and n in (5, 17, 26, 33, 41):
+                    p.disc(x, y + 1.2 * q, .74, None, f.k(i, .4 + .1 * (n % 5), .2), edge=GOLD, ew=.13)
+                tone = mix_hex(tone if isinstance(tone, str) else '#ff3d4a', '#8fb8c8', q) if off else tone
+                p.box(x - .48, y - .48 + 1.2 * q * 0, x + .48, y + .48, tone, k, edge=INK, ew=.06, r=.12)
+                if hot > .5 and not (off and q > .5):
+                    p.poly([(x - .25, y - .2), (x + .25, y - .2), (x, y + .28)], CREAM, hot)
+        f.bloom(.35, 215)
+        f.big(N('gift4'), '42% PAID MORE', 165, 145, RED, delay=.9)
+        if five:
+            a = f.k(i, 1.7, .2)
+            f.s.text('42%', 700, 190, 140, WHITE, 1, fit=400)
+            f.s.pill(560, 132, 280, 14, mix_hex('#ff3d4a', '#ff3d4a', 0), a, 7)
+            f.s.text('41%', 1220, 190, 140, GOLD, a, fit=400)
+            f.s.text('CHECKED', 960, 180, 54, WHITE, f.k(i, .5, .2), fit=300)
+    elif i == N('gift6'):
+        f.view(0, 0, 70 + 1.5 * f.since(i), 560)
+        f.sky([(-8, '#3a1230'), (0, '#a83a6a'), (8, '#3a1230')])
+        with f.world() as p:
+            A.rays(p, 0, 0, 18, f.t, '#ffd0e0', .07)
+            for n in range(10):
+                c, row = n % 5, n // 5
+                x, y = -9.2 + 4.6 * c, 1.6 - 3.9 * row
+                hot = n in (1, 3, 5, 9)
+                k = eo(f.k(i, .1 + .05 * n, .3))
+                lift = .55 * eo(f.k(i, 1.0, .4)) if hot else 0
+                with p.at(x, y + lift, 2.5 * math.sin(f.t * 1.5 + n), k + .001):
+                    p.box(-1.95, -1.3, 1.95, 1.3, '#2f8fa8' if not hot else '#ffd25a', 1, edge=INK, ew=.08, r=.22)
+                    p.box(-.22, -1.3, .22, 1.3, ALERT)
+                    p.box(-1.95, .15, 1.95, .5, ALERT)
+                    for e in (-1, 1):
+                        p.poly(curve([(0, .35), (e * .8, 1.15), (e * 1.1, .55), (e * .6, .2)], 6), '#ff6a7a', edge='#a81f2c', ew=.05)
+                    ink(p, '$', 1.3, -1.0, .95, INK)
+                if hot:
+                    a = f.k(i, 1.2, .3)
+                    p.box(x - 1.3, y + 1.45 + lift, x + 1.3, y + 2.35 + lift, ALERT, a, r=.15)
+                    ink(p, 'PAID MORE', x, y + 1.62 + lift, .66, CREAM, a, fit=2.4)
+        f.bloom(.35, 212)
+        f.big(i, '4 IN 10', 130, 125, WHITE, delay=.9)
+    else:
+        f.view(0, mix(0, .4, f.k(i, 0, 2)), 70 + 2 * f.since(i), 560)
+        f.sky([(-9, '#04282b'), (0, '#0f5650'), (9, '#04282b')])
+        with f.world() as p:
+            A.rays(p, 0, .4, 20, f.t, '#8fffb0', .08)
+            p.lamp(0, .6, 8, (.6, 1, .75), .4)
+            with p.at(0, .2, -3 + 1.5 * math.sin(f.t)):
+                phone(p, 0, 0, .98)
+                A.bill(p, 0, 1.5, .92, 0)
+                p.box(-2.2, -1.5, 2.2, -.3, ALERT, r=.2)
+                ink(p, 'BID NOW', 0, -1.2, .85, CREAM)
+                ink(p, '$21.00', 0, -3.5, 1.5, INK)
+                u = (f.t * 1.2) % 1
+                p.disc(0, -.9, .6 + 1.6 * u, None, 1 - u, edge=CREAM, ew=.1)
+            for n in range(6):
+                s_ = -1 if n < 3 else 1
+                A.disc_paddle(p, s_ * (6.6 + 2.4 * (n % 3)), -1.5 + 2.4 * (n % 3) + .3 * math.sin(f.t * 3 + n), 1.0, 11 + 13 * n, A.LOOKS[n][0])
+        f.bloom(.45, 200)
+        f.big(i, 'THE TWENTY AGAIN', 130, 110, GOLD, delay=.4)
+
+
+# --- two stores on the river ------------------------------------------------------------------------------------------------------------------
+def store_ship(p, x, y, t, tone, flag, s=1., tilt=0., open_=0., a=1., steam=True, fire=1.):
+    """A department store with a paddle wheel. open_ cuts the hull to show what it carries."""
+    with p.at(x, y, tilt, s):
+        hull = curve([(-10.5, 2.2), (-9.8, -.4), (-7, -1.9), (0, -2.1), (7, -1.9), (10, -.2), (11.8, 2.6), (0, 2.0)], 9)
+        for q in (-2.6, 1.6):                                                     # chimneys
+            p.box(q - .55, 10.5, q + .55, 14.2, '#2a2430', a, edge='#120e16', ew=.08)
+            p.box(q - .75, 13.8, q + .75, 14.4, tone, a)
+        p.box(-7.6, 2, 7.6, 10.6, p.shade(0, 10, 0, 2, [(0, '#f4e8cc'), (1, '#d8c49a')]), a, edge='#6a5a3a', ew=.12)
+        p.box(-8.0, 10.2, 8.0, 11.0, tone, a, edge=shade(tone, .5), ew=.1)
+        for row in range(3):
+            for n in range(7):
+                q = -6.6 + 2.2 * n
+                yy = 4.9 + 1.75 * row
+                p.box(q - .62, yy, q + .62, yy + 1.15, '#ffe0a0' if (n * 3 + row * 5 + int(t * 1.3)) % 7 else '#8a9ab0', a, edge='#6a5a3a', ew=.06)
+        for n in range(4):                                                          # shop windows
+            q = -5.4 + 3.6 * n
+            p.box(q - 1.5, 2.3, q + 1.5, 4.2, '#fff0c8', a, edge='#6a5a3a', ew=.08)
+            p.poly([(q - 1.7, 4.2), (q + 1.7, 4.2), (q + 1.9, 3.65), (q - 1.9, 3.65)], tone if n % 2 else CREAM, a)
+            someone(p, n + 3, q, 2.3, 1.5, a=a)
+        p.poly(hull, p.shade(0, 2, 0, -2, [(0, shade(tone, .9)), (1, shade(tone, .4))]), a, edge=INK, ew=.12)
+        if open_ > 0:
+            p.poly(curve([(-8.6, 1.4), (-8.0, -.5), (-5.5, -1.4), (5.5, -1.4), (8.3, -.4), (9.2, 1.4)], 7), '#180c0e', open_, edge=CREAM, ew=.12)
+        p.line([(10.6, 2.4), (10.6, 8.8)], DARKWOOD, .18, a)                            # the number on its flag
+        if flag:
+            w = 1.1 + .52 * len(flag)
+            wave_ = [(10.6 + q, 8.7 + .18 * math.sin(q * 1.6 - t * 5)) for q in np.linspace(0, w, 9)]
+            p.poly(wave_ + [(u, v - 2.0) for u, v in wave_[::-1]], CREAM, a, edge=DARKWOOD, ew=.08)
+            ink(p, flag, 10.6 + w / 2, 7.15, 1.35, INK, a, fit=w - .4)
+        with p.at(-8.9, 1.1, -t * 90):                                                  # the wheel
+            for n in range(10):
+                an = n * math.pi / 5
+                p.line([(0, 0), (2.9 * math.cos(an), 2.9 * math.sin(an))], '#8a4a2c', .2, a)
+                p.box(2.2 * math.cos(an) - .3, 2.2 * math.sin(an) - .3, 2.9 * math.cos(an) + .3, 2.9 * math.sin(an) + .3, ALERT, .0)
+                p.line([(2.9 * math.cos(an - .16), 2.9 * math.sin(an - .16)), (2.9 * math.cos(an + .16), 2.9 * math.sin(an + .16))], tone, .55, a)
+            p.disc(0, 0, 2.3, None, a, edge='#8a4a2c', ew=.18)
+            p.disc(0, 0, .5, BRASS, a)
+
+
+def night_river(f, speed=3., level=0., people=False):
+    f.sky([(-14, '#0a1236'), (1, '#4a3a7a'), (9, '#8a4a7a'), (22, '#101640')], .7)
+    with f.world() as p:
+        p.disc(12, 17, 1.8, '#fdf0d8')
+        p.lamp(12, 17, 8, (1, .9, .8), .35)
+        r = np.random.default_rng(18)
+        for n in range(44):
+            x, h = -44 + 2.0 * n, 2 + 5.5 * r.random()
+            x = (x - f.t * speed * .25 + 44) % 88 - 44
+            p.box(x, -1, x + 1.8, h, '#1a1c48')
+            for q in range(int(h)):
+                if r.random() < .5:
+                    p.box(x + .4, .6 + q, x + .8, .95 + q, '#ffcf8a', .7)
+
+
+def s_stores(f, i0):
+    i = f.i
+    bad = 5.5 * math.sin(f.t * 1.1)
+    if i <= N('sto5'):
+        f.view(*f.track([(N('sto1'), (0, 5.4, 36)), (N('sto2'), (1.0, 4.8, 56)), (N('sto3'), (4.5, 5.6, 50)), (N('sto4'), (-2, 5.4, 36)), (N('sto5'), (3, 5.4, 38))], 1.0), 560)
+        night_river(f, 4)
+        with f.world() as p:
+            t = f.t
+            x1 = f.track([(N('sto1'), (9.5,)), (N('sto2'), (0.,)), (N('sto4'), (11.5,)), (N('sto5'), (10.5,))], 1.0)[0]
+            x2 = f.track([(N('sto1'), (-13.5,)), (N('sto2'), (-60.,)), (N('sto4'), (-13.5,)), (N('sto5'), (-12.0,))], 1.2)[0] + 1.2 * math.sin(t * 1.3)
+            k5 = f.k(N('sto5'), 1.5, .2)
+            flags = ('' if i < N('sto3') else '$4.2 BILLION' if i < N('sto4') else ('$5.5', '$5.9', '$6.1', '$6.4', '$6.6')[min(4, int(f.since(N('sto4')) * .8))] + ' BILLION', '' if i < N('sto4') else 'MORE')
+            if i == N('sto2'):                                                            # the whole family he wants
+                for n in range(5):
+                    k = eo(f.k(i, .5 + .25 * n, .35))
+                    xx = -14 + 7.0 * n
+                    h = (6.2, 8.0, 9.6, 7.2, 6.6)[n] * k
+                    tone = ('#c9574a', '#3f8f86', '#d8a040', '#7a5aa8', '#4a7ab0')[n]
+                    p.box(xx - 3.1, .2, xx + 3.1, .2 + h, '#efe2c4', edge='#6a5a3a', ew=.12)
+                    p.box(xx - 3.4, .2 + h, xx + 3.4, .9 + h, tone, k, edge=shade(tone, .5), ew=.08)
+                    for row in range(int(h / 1.7) - 1):
+                        for q in (-2, -.7, .7, 2):
+                            p.box(xx + q - .4, 3.2 + 1.55 * row, xx + q + .4, 4.1 + 1.55 * row, '#ffdf9a', k, edge='#6a5a3a', ew=.05)
+                    p.poly([(xx - 3.3, 2.5), (xx + 3.3, 2.5), (xx + 3.7, 1.8), (xx - 3.7, 1.8)], tone, k)
+                    p.box(xx - 2.6, .2, xx + 2.6, 1.8, '#fff0c8', k)
+                p.box(-19, -1.6, 19, .3, WOOD, edge=DARKWOOD, ew=.14)
+            else:
+                store_ship(p, x2, 1.6 + .2 * math.sin(t * 1.5 + 2), t * 1.2, '#4a7ab0', flags[1], .86, math.sin(t * 1.2 + 1))
+            if i == N('sto5'):                                                                 # the line that should have been the end
+                xx = mix(26, -26, cl(f.since(i) / 3.9))
+                for n in range(12):
+                    p.box(xx - .6, -.5 + n * 1.2, xx + .6, .7 + n * 1.2, CREAM if n % 2 else INK)
+                p.box(xx - 5.5, 13.6, xx + 5.5, 16.2, ALERT, edge=CREAM, ew=.16, r=.2)
+                ink(p, 'DEADLINE', xx, 14.1, 1.8, CREAM)
+            if i != N('sto2'):
+                store_ship(p, x1, .3 + .2 * math.sin(t * 1.7), t * 1.3, '#c9574a', flags[0], .86, .9 * math.sin(t * 1.3))
+            water(p, t, -50, 50, -.6, -18, speed=5, amp=.26, streaks=120, light='#5a9ad0', mid='#1f4a8a', deep='#0a1638')
+            if i != N('sto2'):
+                for n in range(9):
+                    A.splash(p, x1 - 8.5 + .5 * n, -.4, t + .17 * n, 1.7, seed=n)
+                    A.splash(p, x2 - 8.5 + .5 * n, -.4, t + .21 * n, 1.7, seed=n + 20)
+        if i != N('sto2'):
+            for xx in (x1, x2):
+                for q in (-2.6, 1.6):
+                    f.puffs(xx + q * .86, 13.6, 7, 9, 2.0, 1.5, '#c8b8d8', .22, .35, -7, seed=int(q * 10) + 50)
+        f.bloom(.5, 188)
+        f.big(N('sto1'), 'TWO COMPANIES', 150, 125, WHITE, delay=.4)
+        f.big(N('sto2'), '1988', 150, 140, GOLD, delay=.2)
+        f.big(N('sto3'), '$4.2 BILLION', 150, 135, GOLD, delay=.9)
+        f.big(N('sto4'), 'A RIVAL', 150, 145, RED, delay=.6)
+        f.big(N('sto5'), 'THEY KEPT GOING', 150, 125, RED, delay=2.6)
+    else:
+        seven = i == N('sto7')
+        sink = f.k(N('sto7'), .5, 2.6)
+        f.view(*f.track([(N('sto6'), (0, 3.6, 56)), (N('sto7'), (0, 2.6, 50))], 1.0), 560)
+        night_river(f, 1)
+        with f.world() as p:
+            y, tilt = .6 - 7.5 * sink, -13 * sink
+            store_ship(p, 0, y, f.t * (1 - sink), '#c9574a', '' if seven else '$6.6 BILLION', 1., tilt, 1.)
+            with p.at(0, y, tilt):                                                              # barrel after barrel of debt
+                for n in range(18):
+                    k = eo(cl(f.since(N('sto6'), .5) * 2.2 - n * .09))
+                    q = -7.1 + 1.62 * (n % 10 if n < 10 else (n - 10) + .5)
+                    yy = -1.15 + (1.1 if n >= 10 else 0) + .3 * (abs(q) > 6)
+                    p.box(q - .68, yy, q + .68, yy + 1.02, '#a8202c', k, edge='#4a0c14', ew=.07, r=.2)
+                    ink(p, 'DEBT', q, yy + .26, .55, CREAM, k, fit=1.1)
+            water(p, f.t, -50, 50, -1.3, -18, speed=2, amp=.24, streaks=110, light='#5a9ad0', mid='#1f4a8a', deep='#0a1638', a=.66)
+            if seven:
+                for n in range(16):
+                    u = (f.t * .7 + n * .063) % 1
+                    p.disc(-6 + 12 * ((n * .618) % 1), mix(-7, -1.4, u), .18 + .3 * ((n * .37) % 1), None, sink * (1 - u) + .01, edge=FOAM, ew=.07)
+                k = f.k(i, 1.9, .4)
+                p.box(-20 + 3, 7.9, -6.5, 10.3, ALERT, k, edge=CREAM, ew=.14, r=.2)
+                ink(p, 'JANUARY 1990', -11.75, 8.45, 1.5, CREAM, k, fit=9.4)
+        f.bloom(.5, 188)
+        f.big(N('sto6'), '97% BORROWED', 150, 130, RED, delay=1.6)
+        f.big(N('sto7'), 'BANKRUPT', 150, 150, RED, delay=1.8)
+
+
+SHOTS = [('open1', s_open), ('par1', s_party), ('run1', s_run), ('mot1', s_motive), ('low1', s_low), ('cow1', s_cows), ('riv1', s_rival), ('hea1', s_heart), ('bra1', s_brain), ('jar1', s_jar), ('oil1', s_oil), ('tun1', s_tuna),
+         ('cha1', s_lamp), ('shi1', s_shill), ('pen1', s_wheel), ('gift1', s_page), ('sto1', s_stores), ('hou1', s_open)]
 
 
 def draw(f):
