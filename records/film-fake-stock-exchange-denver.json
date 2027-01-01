@@ -26,6 +26,13 @@
   },
   "estimated_usd": 0,
   "day": "2027-01-01",
-  "status": "reserved",
-  "publication": null
+  "status": "uploaded",
+  "publication": {
+    "id": "rCvDsOinwO8",
+    "title": "Everyone in This Stock Exchange Was an Actor, Except the Victim",
+    "privacy": "private",
+    "publish_at": "2027-01-01T19:00:00Z",
+    "uploaded_at": "2027-01-01T15:44:42Z",
+    "cover": "accepted"
+  }
 }
