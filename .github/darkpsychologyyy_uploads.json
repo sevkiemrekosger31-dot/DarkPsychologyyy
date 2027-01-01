@@ -156,8 +156,10 @@
     "video_id": "6ira8lRY2NM"
   },
   "2027-01-02-08": {
+    "publish_at": "2027-01-02T13:00:00Z",
     "run": "53102668943",
-    "status": "pending"
+    "status": "scheduled",
+    "video_id": "0sB2jLB5JFw"
   },
   "manual-50147393534": {
     "run": "50147393534",
