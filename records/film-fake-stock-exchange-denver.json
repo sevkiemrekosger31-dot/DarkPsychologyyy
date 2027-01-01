@@ -1,0 +1,31 @@
+{
+  "kind": "films",
+  "episode": "fake-stock-exchange-denver",
+  "title": "Everyone in This Stock Exchange Was an Actor, Except the Victim",
+  "run_id": "53158545488",
+  "attempt": "1",
+  "code": "82fa4d9857eb52cccf660dc9c751819e3c0f2358",
+  "duration_s": 526.13,
+  "quality": {
+    "id": "fake-stock-exchange-denver",
+    "duration": 526.13,
+    "size": [
+      1920,
+      1080
+    ],
+    "frames": 15784,
+    "loudness": -14.2,
+    "peak": -1.0,
+    "moving": 0.924,
+    "darkest_contrast": 15.6,
+    "cover_bytes": 166455,
+    "voice_db": -19.1,
+    "bed_db": -30.8,
+    "passed": true,
+    "problems": []
+  },
+  "estimated_usd": 0,
+  "day": "2027-01-01",
+  "status": "reserved",
+  "publication": null
+}
