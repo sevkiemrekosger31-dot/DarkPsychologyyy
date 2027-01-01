@@ -746,14 +746,14 @@ def s_run(f, i0):
         bid(f, '$18')
         f.big(i, 'TWO LEFT', 190, 150, WHITE, delay=.6)
     elif i in (N('run6'), N('run7')):
-        race(f, f.track([(N('run6'), (.4, 1.85, 92)), (N('run7'), (-.6, 1.95, 87))], .7), 18, .8, 3.2, offset=6 + 2.4 * f.since(N('run6')))
+        race(f, f.track([(N('run6'), (.4, 1.85, 92)), (N('run7'), (-2.9, 2.3, 112))], .7), 18, .8, 3.2, offset=6 + 2.4 * f.since(N('run6')))
         f.bloom(.45, 190)
         six = i == N('run6')
         k = f.k(N('run7'), .25, .25)
         over_head(f, 2.9, 6.1, '$19' if k > .5 else '$17', YOU, f.k(N('run6'), .15, .2), 92)
         over_head(f, -3.0, 6.1, '$18', SHE, f.k(N('run6'), .95, .2), 92)
-        bid(f, '$19' if k > .5 else '$18')
         if six:
+            bid(f, '$18')
             f.tag('STOP NOW: -$17', 2.6, .0, RED, f.k(i, 2.1, .2), 76, 'c')
         else:
             f.tag('STOP NOW: -$18', -3.2, .1, RED, f.k(i, 1.5, .2), 72, 'c')
@@ -856,7 +856,7 @@ def s_run(f, i0):
 def s_motive(f, i0):
     """A bridge across the river, a hook, and a question."""
     i = f.i
-    cam = f.track([(N('mot1'), (.6, 4.3, 66)), (N('mot2'), (1.2, 5.0, 77)), (N('mot3'), (.2, 5.0, 81))], .9)
+    cam = f.track([(N('mot1'), (.6, 4.3, 66)), (N('mot2'), (1.2, 5.0, 77)), (N('mot3'), (.6, 7.1, 124))], .9)
     f.view(*cam, 560)
     f.sky([(-20, '#03191c'), (10, '#0b2b2c')])
     f.art(A.hall_wall(False), 6.5)
@@ -1308,7 +1308,7 @@ def s_rival(f, i0):
             bump = .5 * (two[0] + two[1])
             for n, x in enumerate((-9.9, 9.9)):                                      # two halves that only work together
                 k = two[n]
-                p.disc(x, .6, 4.5, mix_hex('#2f5558', (SHE, ALERT)[n], k), edge=mix_hex('#4a6a6a', '#fff0c0', k), ew=.28)
+                p.disc(x, .6, 4.5, mix_hex('#3f7074', (SHE, ALERT)[n], k), edge=mix_hex('#4a6a6a', '#fff0c0', k), ew=.28)
                 p.lamp(x, .6, 8, (.5, .6, 1) if n == 0 else (1, .4, .35), .4 * k)
                 if n == 0:
                     with p.clip([(x + 4.3 * math.cos(q), .6 + 4.3 * math.sin(q)) for q in np.linspace(0, 6.3, 40)]):
@@ -1560,7 +1560,7 @@ def s_brain(f, i0):
             guest(p, -3.6, 0, 5.7, top=YOU, lean=7, near=(-2.7, 2.6), far=(-4.2, 2.5))
             bank(p, -40, 40, .05, 8)
         f.bloom(.5, 190)
-        f.big(i, 'WHAT HURTS SO MUCH?', 150, 110, WHITE, delay=1.0)
+        f.big(i, 'WHAT HURTS SO MUCH?', 150, 110, WHITE, delay=.4)
     elif i == N('bra2'):
         f.view(0, 2.4, 58 + f.since(i), 560)
         f.sky([(-10, '#0d2f38'), (1, '#8fc8c8'), (14, '#d8f0e8')])
@@ -1838,7 +1838,7 @@ def s_jar(f, i0):
                 ink(p, '$10', x + .45, -1.15 + y, 1.5, CREAM)
         f.bloom(.4, 205)
         f.big(N('jar4'), 'GUESSED TOO LOW', 160, 125, WHITE, delay=1.9)
-        f.big(N('jar6'), 'THE WINNER LOST $2', 160, 125, RED, delay=.9)
+        f.big(N('jar6'), 'THE WINNER LOST $2', 160, 125, RED, delay=.65)
     elif i == N('jar5'):
         f.view(0, 2.9, 78, 560)
         dawn(f)
@@ -1889,8 +1889,8 @@ def s_jar(f, i0):
             else:
                 k = f.k(i, 1.1, .3)
                 p.disc(at(8), -1.4, 1.7, None, k, edge='#5fd08a', ew=.16)
-                ink(p, 'BEST GUESS', at(8) - 2.2, 1.3, .9, '#1f6a3a', k, align='r')
-                ink(p, 'NOT THE WINNER', at(8) - 2.2, .2, .7, ALERT, f.k(i, 1.6, .3), align='r')
+                ink(p, 'BEST GUESS', at(8) - 2.2, 1.9, .9, '#1f6a3a', k, align='r')
+                ink(p, 'NOT THE WINNER', at(8) - 2.2, .95, .7, ALERT, f.k(i, 1.6, .3), align='r')
         f.bloom(.3, 222)
         f.big(N('jar7'), 'NOT THE BEST ONE', 150, 110, WHITE, delay=.5)
         f.big(N('jar8'), 'THE WRONGEST ONE', 150, 120, RED, delay=.9)
@@ -2111,7 +2111,7 @@ def s_tuna(f, i0):
         f.bloom(.5, 185)
         f.big(i, 'TOKYO, 2026', 165, 140, WHITE, delay=.3)
     elif i in (N('tun2'), N('tun3'), N('tun4'), N('tun5')):
-        f.view(*f.track([(N('tun2'), (.4, 2.8, 104)), (N('tun3'), (0, 4.0, 70)), (N('tun4'), (1.8, 4.6, 82)), (N('tun5'), (0, 4.2, 64))], .9), 560)
+        f.view(*f.track([(N('tun2'), (.4, 2.8, 104)), (N('tun3'), (0, 4.0, 70)), (N('tun4'), (4.9, 4.7, 106)), (N('tun5'), (0, 4.2, 64))], .9), 560)
         market(f, False)
         t4 = f.k(N('tun4'), .1, 3.0)
         sold = f.k(N('tun5'), .2, .3)
@@ -2374,12 +2374,14 @@ def s_lamp(f, i0):
                     if r.random() < .6:
                         p.box(x + .3, -4.6 + .75 * q, x + .65, -4.3 + .75 * q, '#ffd98a', .8)
             fall = f.k(i, 1.0, .9)
-            with p.at(-4.2, .1 - 13 * fall ** 2, -4 - 34 * fall):
+            with p.at(-4.2 - 3.6 * fall, .1 - .9 * fall, -4 - 14 * fall):
                 A.card(p, 0, 0, 6.6, 7.6, CREAM, '#b8a888')
                 ink(p, 'THE RULE', 0, 2.2, 1.3, INK, fit=5.6)
                 for n in range(4):
                     p.line([(-2.5, 1.2 - .75 * n), (2.5 - (n == 3) * 1.6, 1.2 - .75 * n)], '#b8a888', .2)
                 p.disc(1.7, -2.5, .8, ALERT)
+                for e in (-1, 1):                                                                    # crossed out
+                    p.line([(-2.9 * fall, -3.2 * e * fall), (2.9 * fall, 3.2 * e * fall)], ALERT, .5, fall)
             k = f.k(i, 2.7, .4)
             for n in range(2):
                 x = 3.4 + 7.2 * n
@@ -2419,7 +2421,7 @@ def s_shill(f, i0):
         f.big(i, 'EMPTY CHAIRS', 880, 120, RED, delay=.4)
     elif i in (N('shi2'), N('shi3')):
         k = eo(f.k(N('shi3'), .3, 1.0))
-        f.view(*f.track([(N('shi2'), (0, 4.9, 72)), (N('shi3'), (0, 5.2, 66))], .9), 560)
+        f.view(*f.track([(N('shi2'), (0, 4.9, 72)), (N('shi3'), (1.9, 5.2, 66))], .9), 560)
         f.sky([(-8, '#1c100c'), (6, '#5a3220'), (16, '#2a1610')])
         with f.world() as p:
             p.box(-40, 0, 40, 18, p.shade(0, 16, 0, 0, [(0, '#3a2014'), (1, '#7a4a2c')]))
@@ -2744,7 +2746,7 @@ def s_wheel(f, i0):
                 p.box(-20, -20, 20, -4.2, '#14281c')
                 p.box(-7, -4.2, 7, -3.4, WOOD, edge=DARKWOOD, ew=.1)
                 money(p, 0, -3.4, int(40 * f.k(i, .1, 1.0)), 8, 1.02)
-                post(p, 9.4, -4.2, 'FOR SALE', CREAM, INK, 4.6, .9)
+                post(p, 9.3, -4.2, 'FOR SALE', CREAM, INK, 5.6, .78)
             else:
                 k = [eo(f.k(i, .3 + .5 * n, .35)) for n in range(3)]
                 A.bill(p, -6.2, 0, 1.15, -3 + math.sin(f.t), value='1', a=max(k[0], .01))
@@ -3033,7 +3035,7 @@ def s_stores(f, i0):
         f.big(N('sto1'), 'TWO COMPANIES', 150, 125, WHITE, delay=.4)
         f.big(N('sto2'), '1988', 150, 140, GOLD, delay=.2)
         f.big(N('sto3'), '$4.2 BILLION', 150, 135, GOLD, delay=.9)
-        f.big(N('sto4'), 'A RIVAL', 150, 145, RED, delay=.6)
+        f.big(N('sto4'), 'A RIVAL', 150, 145, RED, delay=.35)
         f.big(N('sto5'), 'THEY KEPT GOING', 150, 125, RED, delay=2.6)
     else:
         seven = i == N('sto7')
@@ -3046,9 +3048,9 @@ def s_stores(f, i0):
             with p.at(0, y, tilt):                                                              # barrel after barrel of debt
                 for n in range(18):
                     k = eo(cl(f.since(N('sto6'), .5) * 2.2 - n * .09))
-                    q = -7.1 + 1.62 * (n % 10 if n < 10 else (n - 10) + .5)
+                    q = -5.6 + 1.42 * (n % 10 if n < 10 else (n - 10) + .5)
                     yy = -1.15 + (1.1 if n >= 10 else 0) + .3 * (abs(q) > 6)
-                    p.box(q - .68, yy, q + .68, yy + 1.02, '#a8202c', k, edge='#4a0c14', ew=.07, r=.2)
+                    p.box(q - .62, yy, q + .62, yy + 1.02, '#a8202c', k, edge='#4a0c14', ew=.07, r=.2)
                     ink(p, 'DEBT', q, yy + .26, .55, CREAM, k, fit=1.1)
             water(p, f.t, -50, 50, -1.3, -18, speed=2, amp=.24, streaks=110, light='#5a9ad0', mid='#1f4a8a', deep='#0a1638', a=.66)
             if seven:
@@ -3363,7 +3365,7 @@ def s_out(f, i0):
                 p.line([(hx - .2, 4.5), (hx + .75, 4.05)], GOLD, .16)
                 A.boat(p, 12.6, .35 + .06 * math.sin(f.t * 2), .8 * math.sin(f.t), f.t, you=False, she=False, s=.8)
             else:
-                x = -2.0 - 1.15 * f.since(i)                                                                # somebody else bids, you take the dog out
+                x = .8 - .95 * f.since(i)                                                                # somebody else bids, you take the dog out
                 A.boat(p, 11.2, .55 + .06 * math.sin(f.t * 2), .8 * math.sin(f.t), f.t, you=False, she=False)
                 someone(p, 6, 10.3, .2, 5.9, sit=True, dress=False, face=-1, near=(8.5, 4.2), far=(8.8, 2.6))
                 note(p, 8.1, 4.7, .30, 6, '$19')
@@ -3713,11 +3715,12 @@ def cover(f):
 
 def sound(m):
     at = lambda k, d=0.: m.at(N(k), d)
-    moods = [('tide', 'open1', .9), ('lounge', 'par1', .9), ('office', 'run1', .9), ('clock', 'run5', .9), ('tension', 'run8', .8), ('noir', 'run11', .8), ('desert', 'low1', .5), ('carnival', 'cow1', .8), ('clock', 'riv1', .9),
+    m.score('tide', 0, at('par1'), .9)
+    moods = [('lounge', 'par1', .9), ('office', 'run1', .9), ('clock', 'run5', .9), ('tension', 'run8', .8), ('noir', 'run11', .8), ('desert', 'low1', .5), ('carnival', 'cow1', .8), ('clock', 'riv1', .9),
              ('tension', 'hea1', .8), ('night', 'bra1', .7), ('tide', 'bra7', .8), ('dream', 'jar1', .8), ('deep', 'oil1', .7), ('time', 'tun1', .8), ('noir', 'cha1', .9), ('machine', 'shi6', .7), ('carnival', 'pen1', .9),
              ('office', 'gift1', .9), ('fire', 'sto1', .8), ('earth', 'hou1', .6), ('tension', 'hou3', .7), ('tide', 'hou5', .8), ('dream', 'out1', .9), ('clock', 'out8', .8), ('tide', 'end1', .8), ('dream', 'end6', .6), ('lounge', 'end9', .5)]
     for (mood, a, energy), nxt in zip(moods, moods[1:] + [None]):
-        m.score(mood, at(a) if a != 'open1' else 0, at(nxt[1]) if nxt else None, energy)
+        m.score(mood, at(a), at(nxt[1]) if nxt else None, energy)
     # the first picture: a fall, a hammer, a price
     m.fx(m.knock(120), .30, 1.3)
     m.fx(m.boom(2.4, 36), .32, .9)
