@@ -3619,7 +3619,7 @@ def s_kitchen(f, i0):
                 if f.since(N('kit2'), .5 + .55 * n) > 0 and u < 1:
                     coin(p, s_ * (-3.4 + 1.2 * u), 6.0 + 1.6 * math.sin(math.pi * min(1, u * 1.1)) - (6.0 - level) * u ** 2.2, .36)
         if i == N('kit2'):
-            for n, (word, s_) in enumerate((('I ALWAYS DO THEM.', -1), ('NO, I DO.', 1), ('SINCE WHEN?', -1))):
+            for n, (word, s_) in enumerate((('YOU SAID TONIGHT.', -1), ('I SAID LATER.', 1), ('LATER WHEN?', -1))):
                 q = f.k(i, .5 + .95 * n, .2) * (1 - f.k(i, 1.5 + .95 * n, .2))
                 A.say(p, 4.2 * s_, 7.9, word, q, .78, tail=(.3 * s_, -1))
         if i == N('kit5'):
