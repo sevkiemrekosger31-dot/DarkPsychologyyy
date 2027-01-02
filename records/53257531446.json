@@ -1,0 +1,36 @@
+{
+  "kind": "shorts",
+  "episode": "clockwork-daisy",
+  "title": "Why You Want the One Who Keeps You Guessing",
+  "run_id": "53257531446",
+  "attempt": "1",
+  "code": "3a9d4c7186d41cd52faa7d3064b1cd944916111d",
+  "duration_s": 25.93,
+  "quality": {
+    "id": "clockwork-daisy",
+    "duration": 25.93,
+    "size": [
+      1080,
+      1920
+    ],
+    "frames": 1556,
+    "loudness": -14.2,
+    "peak": -1.2,
+    "moving": 1.0,
+    "darkest_contrast": 24.7,
+    "cover_bytes": 256550,
+    "voice_db": -19.0,
+    "bed_db": -30.5,
+    "passed": true,
+    "problems": []
+  },
+  "estimated_usd": 0,
+  "publication": {
+    "id": "qfsoJYwTh9E",
+    "title": "Why You Want the One Who Keeps You Guessing",
+    "privacy": "private",
+    "publish_at": "2027-01-03T13:00:00Z",
+    "uploaded_at": "2027-01-02T06:05:56Z",
+    "cover": "accepted"
+  }
+}
